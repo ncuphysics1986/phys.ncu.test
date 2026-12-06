@@ -3,9 +3,15 @@
 <meta charset="UTF-8">
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: https: http:; font-src 'self' data:; connect-src 'self'; frame-src https://www.youtube.com; object-src 'none'; base-uri 'self'; form-action 'self'">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="description" content="國立中央大學物理學系官方網站：系所簡介、師資陣容、學術成果、學生專區、EMI 專區、高中生專區與最新公告。">
+<meta name="theme-color" content="#1a2a4a">
+<meta property="og:title" content="國立中央大學物理學系">
+<meta property="og:description" content="系所簡介、師資陣容、學術成果、招生資訊與最新公告。">
+<meta property="og:image" content="https://ncuphysics1986.github.io/phys.ncu.test/files/shared/branding/NCUPHYS_Logo.webp">
+<meta property="og:type" content="website">
 <title>獎學金｜國立中央大學物理學系</title>
-<link rel="icon" type="image/webp" href="../files/NCUPHYS_Logo.webp">
-<link rel="apple-touch-icon" href="../files/NCUPHYS_Logo.webp">
+<link rel="icon" type="image/webp" href="../files/shared/branding/NCUPHYS_Logo.webp">
+<link rel="apple-touch-icon" href="../files/shared/branding/NCUPHYS_Logo.webp">
 
 <style>
 /* ════ Variables ════ */
@@ -42,6 +48,9 @@ code,kbd,samp,button,input,select,textarea{font-family:inherit}
 #topbar{background:var(--navy);color:#b8c8e8;font-size:.8rem;padding:6px 32px;display:flex;justify-content:space-between;align-items:center}
 #topbar a{color:#b8c8e8;text-decoration:none;margin-left:12px}
 #topbar a:hover{color:#fff}
+#topbar .lang-btn{background:none;border:1px solid #b8c8e8;color:#b8c8e8;border-radius:12px;padding:1px 10px;font:inherit;cursor:pointer}
+#topbar .lang-btn:hover{color:#fff;border-color:#fff}
+.mnav-lang{display:block;width:100%;margin:4px 0 10px;padding:8px;border:1px solid var(--border);border-radius:8px;background:#fff;color:var(--blue);font:inherit;cursor:pointer}
 
 /* ── Header ── */
 #site-header{background:#fff;border-bottom:3px solid var(--gold);padding:14px 32px;display:flex;align-items:center;gap:18px;position:sticky;top:0;z-index:100;box-shadow:0 2px 8px rgba(0,0,0,.08)}
@@ -308,6 +317,16 @@ body.nav-open{overflow:hidden}
 .req-elec{background:#dbeafe;color:#1d4ed8}
 .cat-inline{font-size:.68rem;padding:1px 7px;border-radius:10px;font-weight:600;vertical-align:middle;white-space:nowrap}
 /* 大學部課程表：固定欄寬，統一各年級分頁版面 */
+.ug-grade-row th{background:var(--light);color:var(--navy);font-size:.95rem;letter-spacing:.12em;border-left:5px solid var(--gold);padding:9px 14px}
+.ugc-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(380px,1fr));gap:18px;align-items:start;margin-top:6px}
+.ugc-card{border:1px solid var(--border);border-radius:10px;padding:14px 16px 8px;background:#fff}
+.ugc-wide{grid-column:1/-1}
+.ugc-grade{margin:0 0 10px;color:var(--navy);font-size:1.02rem;letter-spacing:.1em;border-left:5px solid var(--gold);padding-left:10px}
+.ugc-table{width:100%}
+.ugc-table th,.ugc-table td{padding:6px 9px;font-size:.9rem}
+.ugc-table th:first-child,.ugc-table td:first-child,.ugc-table th:nth-child(3),.ugc-table td:nth-child(3),.ugc-table th:nth-child(4),.ugc-table td:nth-child(4){width:1%;white-space:nowrap}
+.ugc-cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(330px,1fr));gap:0 24px;align-items:start}
+.ugc-cols .table-wrap{margin:0}
 .ug-course-table{table-layout:fixed;width:100%}
 .ug-course-table .ug-c-cat{width:6.5em;text-align:center}
 .ug-course-table .ug-c-course{width:32%}
@@ -639,22 +658,23 @@ a.vid-item-link{display:block;padding:14px 18px;color:inherit;text-decoration:no
 <div id="topbar">
   <span>國立中央大學物理學系 Department of Physics, NCU</span>
   <div>
+    <button id="lang-toggle" class="lang-btn" type="button" aria-label="切換語言 Switch language">EN</button>
     <a href="https://www.facebook.com/NCUphy" target="_blank" rel="noopener noreferrer">Facebook</a>
   </div>
 </div>
 
 <header id="site-header" role="banner">
-  <img class="logo-img" src="../files/NCUPHYS_Logo.webp" alt="國立中央大學物理學系系徽" data-onerr="hide">
+  <img class="logo-img" src="../files/shared/branding/NCUPHYS_Logo.webp" alt="國立中央大學物理學系系徽" width="52" height="52" decoding="async" data-onerr="hide">
   <div class="logo-text">
     <h1>國立中央大學物理學系</h1>
     <p>Department of Physics · National Central University</p>
   </div>
   <div id="version-badge"><span>✓</span><span id="vb-text"></span></div>
   
-<details class="nav-burger"><summary><span class="burger-icon" aria-hidden="true"></span><span class="burger-text">目錄</span></summary><ul class="burger-menu"><li><a href="index.html">系所簡介</a><ul><li><a href="index.html">歷史</a></li><li><a href="intro-2.html">歷屆系主任</a></li><li><a href="intro-3.html">教育目標與核心能力</a></li><li><a href="intro-4.html">系所規章</a></li><li><a href="intro-5.html">系所活動</a></li></ul></li><li><a href="faculty-1.html">系所人員</a><ul><li><a href="faculty-1.html">專任師資</a></li><li><a href="faculty-2.html">訪問學者</a></li><li><a href="faculty-3.html">兼任師資</a></li><li><a href="faculty-4.html">合聘師資</a></li><li><a href="faculty-5.html">退休師資</a></li><li><a href="faculty-6.html">博士後研究員</a></li><li><a href="faculty-7.html">系辦公室人員</a></li><li><a href="faculty-8.html">助理人員</a></li><li><a href="faculty-9.html">在學博士生</a></li></ul></li><li><a href="research-1.html">學術成果</a><ul><li><a href="research-1.html">研究成果</a></li><li><a href="research-2.html">實驗室</a></li><li><a href="research-3.html">教師獲獎紀錄</a></li><li><a href="research-4.html">國外學者來訪</a></li></ul></li><li><a href="student-1.html">學生專區</a><ul><li><a href="student-1.html">大學部課程</a></li><li><a href="student-2.html">研究所課程</a></li><li><a href="student-3.html">物理小年會</a></li><li><a href="student-4.html">獎學金</a></li><li><a href="student-5.html">學生活動空間</a></li><li><a href="student-6.html">學生獲獎紀錄</a></li><li><a href="student-7.html">研究生論文</a></li><li><a href="student-8.html">學生國外差旅</a></li><li><a href="student-9.html">相關學程</a></li><li><a href="student-10.html">物理系刊</a></li></ul></li><li><a href="emi-1.html">EMI專區</a><ul><li><a href="emi-1.html">EMI專區</a></li></ul></li><li><a href="highschool-1.html">高中生專區</a><ul><li><a href="highschool-1.html">高中生專區</a></li><li><a href="highschool-2.html">申請入學資訊</a></li><li><a href="highschool-3.html">特殊選才資訊</a></li></ul></li><li><a href="news-1.html">所有公告</a><ul><li><a href="news-1.html">所有公告</a></li></ul></li></ul></details></header>
+<details class="nav-burger"><summary><span class="burger-icon" aria-hidden="true"></span><span class="burger-text">目錄</span></summary><ul class="burger-menu"><li><a href="index.html">系所簡介</a><ul><li><a href="index.html">歷史</a></li><li><a href="intro-2.html">歷屆系主任</a></li><li><a href="intro-3.html">教育目標與核心能力</a></li><li><a href="intro-4.html">系所規章</a></li><li><a href="intro-5.html">系所活動</a></li></ul></li><li><a href="faculty-1.html">系所人員</a><ul><li><a href="faculty-1.html">專任師資</a></li><li><a href="faculty-2.html">訪問學者</a></li><li><a href="faculty-3.html">兼任師資</a></li><li><a href="faculty-4.html">合聘師資</a></li><li><a href="faculty-5.html">退休師資</a></li><li><a href="faculty-6.html">博士後研究員</a></li><li><a href="faculty-7.html">系辦公室人員</a></li><li><a href="faculty-8.html">助理人員</a></li><li><a href="faculty-9.html">在學博士生</a></li></ul></li><li><a href="research-1.html">學術成果</a><ul><li><a href="research-1.html">研究成果</a></li><li><a href="research-2.html">實驗室</a></li><li><a href="research-3.html">教師獲獎紀錄</a></li><li><a href="research-4.html">國外學者來訪</a></li></ul></li><li><a href="student-1.html">學生專區</a><ul><li><a href="student-1.html">大學部課程</a></li><li><a href="student-2.html">研究所課程</a></li><li><a href="student-3.html">物理小年會</a></li><li><a href="student-4.html">獎學金</a></li><li><a href="student-5.html">學生活動空間</a></li><li><a href="student-6.html">學生獲獎紀錄</a></li><li><a href="student-7.html">研究生論文</a></li><li><a href="student-8.html">學生國外差旅</a></li><li><a href="student-9.html">相關學程</a></li><li><a href="student-10.html">物理系刊</a></li></ul></li><li><a href="emi-1.html">EMI專區</a><ul><li><a href="emi-1.html">EMI專區</a></li></ul></li><li><a href="highschool-1.html">高中生專區</a><ul><li><a href="highschool-1.html">高中生專區</a></li><li><a href="highschool-2.html">申請入學資訊</a></li><li><a href="highschool-3.html">特殊選才資訊</a></li></ul></li><li><a href="alumni-1.html">系友專區</a><ul><li><a href="alumni-1.html">系友專區</a></li></ul></li><li><a href="news-1.html">所有公告</a><ul><li><a href="news-1.html">所有公告</a></li></ul></li></ul></details></header>
 
 <nav id="main-nav" role="navigation" aria-label="主要導覽">
-  <ul id="main-menu"><li><a href="index.html">系所簡介</a><ul><li><a href="index.html">歷史</a></li><li><a href="intro-2.html">歷屆系主任</a></li><li><a href="intro-3.html">教育目標與核心能力</a></li><li><a href="intro-4.html">系所規章</a></li><li><a href="intro-5.html">系所活動</a></li></ul></li><li><a href="faculty-1.html">系所人員</a><ul><li><a href="faculty-1.html">專任師資</a></li><li><a href="faculty-2.html">訪問學者</a></li><li><a href="faculty-3.html">兼任師資</a></li><li><a href="faculty-4.html">合聘師資</a></li><li><a href="faculty-5.html">退休師資</a></li><li><a href="faculty-6.html">博士後研究員</a></li><li><a href="faculty-7.html">系辦公室人員</a></li><li><a href="faculty-8.html">助理人員</a></li><li><a href="faculty-9.html">在學博士生</a></li></ul></li><li><a href="research-1.html">學術成果</a><ul><li><a href="research-1.html">研究成果</a></li><li><a href="research-2.html">實驗室</a></li><li><a href="research-3.html">教師獲獎紀錄</a></li><li><a href="research-4.html">國外學者來訪</a></li></ul></li><li><a href="student-1.html">學生專區</a><ul><li><a href="student-1.html">大學部課程</a></li><li><a href="student-2.html">研究所課程</a></li><li><a href="student-3.html">物理小年會</a></li><li><a href="student-4.html">獎學金</a></li><li><a href="student-5.html">學生活動空間</a></li><li><a href="student-6.html">學生獲獎紀錄</a></li><li><a href="student-7.html">研究生論文</a></li><li><a href="student-8.html">學生國外差旅</a></li><li><a href="student-9.html">相關學程</a></li><li><a href="student-10.html">物理系刊</a></li></ul></li><li><a href="emi-1.html">EMI專區</a><ul><li><a href="emi-1.html">EMI專區</a></li></ul></li><li><a href="highschool-1.html">高中生專區</a><ul><li><a href="highschool-1.html">高中生專區</a></li><li><a href="highschool-2.html">申請入學資訊</a></li><li><a href="highschool-3.html">特殊選才資訊</a></li></ul></li><li><a href="news-1.html">所有公告</a><ul><li><a href="news-1.html">所有公告</a></li></ul></li></ul>
+  <ul id="main-menu"><li><a href="index.html">系所簡介</a><ul><li><a href="index.html">歷史</a></li><li><a href="intro-2.html">歷屆系主任</a></li><li><a href="intro-3.html">教育目標與核心能力</a></li><li><a href="intro-4.html">系所規章</a></li><li><a href="intro-5.html">系所活動</a></li></ul></li><li><a href="faculty-1.html">系所人員</a><ul><li><a href="faculty-1.html">專任師資</a></li><li><a href="faculty-2.html">訪問學者</a></li><li><a href="faculty-3.html">兼任師資</a></li><li><a href="faculty-4.html">合聘師資</a></li><li><a href="faculty-5.html">退休師資</a></li><li><a href="faculty-6.html">博士後研究員</a></li><li><a href="faculty-7.html">系辦公室人員</a></li><li><a href="faculty-8.html">助理人員</a></li><li><a href="faculty-9.html">在學博士生</a></li></ul></li><li><a href="research-1.html">學術成果</a><ul><li><a href="research-1.html">研究成果</a></li><li><a href="research-2.html">實驗室</a></li><li><a href="research-3.html">教師獲獎紀錄</a></li><li><a href="research-4.html">國外學者來訪</a></li></ul></li><li><a href="student-1.html">學生專區</a><ul><li><a href="student-1.html">大學部課程</a></li><li><a href="student-2.html">研究所課程</a></li><li><a href="student-3.html">物理小年會</a></li><li><a href="student-4.html">獎學金</a></li><li><a href="student-5.html">學生活動空間</a></li><li><a href="student-6.html">學生獲獎紀錄</a></li><li><a href="student-7.html">研究生論文</a></li><li><a href="student-8.html">學生國外差旅</a></li><li><a href="student-9.html">相關學程</a></li><li><a href="student-10.html">物理系刊</a></li></ul></li><li><a href="emi-1.html">EMI專區</a><ul><li><a href="emi-1.html">EMI專區</a></li></ul></li><li><a href="highschool-1.html">高中生專區</a><ul><li><a href="highschool-1.html">高中生專區</a></li><li><a href="highschool-2.html">申請入學資訊</a></li><li><a href="highschool-3.html">特殊選才資訊</a></li></ul></li><li><a href="alumni-1.html">系友專區</a><ul><li><a href="alumni-1.html">系友專區</a></li></ul></li><li><a href="news-1.html">所有公告</a><ul><li><a href="news-1.html">所有公告</a></li></ul></li></ul>
 </nav>
 
 
@@ -671,263 +691,346 @@ a.vid-item-link{display:block;padding:14px 18px;color:inherit;text-decoration:no
 <nav id="sub-nav" aria-label="子頁籤"><a href="student-1.html">大學部課程</a><a href="student-2.html">研究所課程</a><a href="student-3.html">物理小年會</a><a href="student-4.html" class="active" aria-current="page">獎學金</a><a href="student-5.html">學生活動空間</a><a href="student-6.html">學生獲獎紀錄</a><a href="student-7.html">研究生論文</a><a href="student-8.html">學生國外差旅</a><a href="student-9.html">相關學程</a><a href="student-10.html">物理系刊</a></nav>
 
 <div id="content" role="main" tabindex="-1">
-  <div id="list-view"><h2 class="section-heading">獎學金</h2><div class="link-cards"><a href="https://sites.google.com/view/ncuphy-scholarship" target="_blank" rel="noopener noreferrer" class="link-card"><div class="lc-title">物理系獎學金專頁</div><div class="lc-desc">物理系各類獎學金</div></a><a href="https://military.ncu.edu.tw/scholarship.php" target="_blank" rel="noopener noreferrer" class="link-card"><div class="lc-title">中央大學生輔組</div><div class="lc-desc">校級獎學金</div></a><a href="https://www.oia.ncu.edu.tw/tw/students-going-abroad-tw/exchange-scholarship-tw.html" target="_blank" rel="noopener noreferrer" class="link-card"><div class="lc-title">中央大學國際處</div><div class="lc-desc">出國獎學金</div></a></div><h2 class="section-heading mt-32">獎學金公告 <span class="section-count" id="schol-news-count">367 則</span></h2>
+  <div id="list-view"><h2 class="section-heading">獎學金</h2><div class="link-cards"><a href="https://sites.google.com/view/ncuphy-scholarship" target="_blank" rel="noopener noreferrer" class="link-card"><div class="lc-title">物理系獎學金專頁</div><div class="lc-desc">物理系各類獎學金</div></a><a href="https://military.ncu.edu.tw/scholarship.php" target="_blank" rel="noopener noreferrer" class="link-card"><div class="lc-title">中央大學生輔組</div><div class="lc-desc">校級獎學金</div></a><a href="https://www.oia.ncu.edu.tw/tw/students-going-abroad-tw/exchange-scholarship-tw.html" target="_blank" rel="noopener noreferrer" class="link-card"><div class="lc-title">中央大學國際處</div><div class="lc-desc">出國獎學金</div></a></div><h2 class="section-heading mt-32">獎學金公告 <span class="section-count" id="schol-news-count">394 則</span></h2>
   <div id="schol-news"><details class="news-item"><summary class="news-summary"><div class="news-item-row">
     
-    <div class="news-item-title">NIMS Internship Program</div>
-    <div class="news-item-date">2026-06-05</div>
+    <div class="news-item-title">115學年度國科會博士生獎學金獲獎名單</div>
+    <div class="news-item-date">2026-10-28</div>
   </div></summary><div class="news-item-body">
-    <div class="news-meta-line">🗓 2026-06-05　📋 發布者：許慧君</div>
-    <div class="news-body-text">Provide undergraduate and graduate students with technical experience of cutting-edge research activities in the field of materials and science</div>
-    <div class="news-links-block"><a href="https://www.nims.go.jp/eng/hr-development/internship.html" target="_blank" rel="noopener">🔗 https://www.nims.go.jp/eng/hr-development/internship.html</a></div>
-    
-  </div></details><details class="news-item"><summary class="news-summary"><div class="news-item-row">
-    
-    <div class="news-item-title">教育部114學年度「大專校院學生雙語化學習計畫」出國補助申請審核結果公告(第二梯次)</div>
-    <div class="news-item-date">2026-06-02</div>
-  </div></summary><div class="news-item-body">
-    <div class="news-meta-line">🗓 2026-06-02　📋 發布者：許慧君</div>
-    <div class="news-body-text">恭喜以下同學獲獎
+    <div class="news-meta-line">🗓 2026-10-28　📋 發布者：許慧君</div>
+    <div class="news-body-text">新申請:唐萬昇、陳佳妍、黃品誠
 
-請獲補助同學留意Email通知，內有經費補助重要訊息。
+續申請:蕭晨妤、周禹璇、邱雁、李俊逸、羅振宇、張容誌、潘勤華、林佳靜、龎逸傑
 
-博士班 113282005 張容誌
-博士班 114282001 潘勤華
-學士班 111202505 陳山榆
-碩士班 114222020 陳俊翰</div>
-    
-    
+恭喜獲獎同學
+
+本校辦理國科會博士生獎學金實施辦法第二條規定，獲獎勵博士生受領獎助期間不得兼領同屬政府部門獎學金性質經費。
+獲獎名單將函報國科會，並於國科會撥款後追溯自115年9月起撥付獎學金。
+
+附件1 國科會115年試辦方案 Download
+
+附件2 國立中央大學辦理國科會博士生獎學金實施辦法 Download</div>
+    <div class="news-links-block"><a href="../files/news/attachments/2026/10/%E9%99%84%E4%BB%B61-%E5%9C%8B%E7%A7%91%E6%9C%83115%E5%B9%B4%E8%A9%A6%E8%BE%A6%E6%96%B9%E6%A1%88.pdf" target="_blank" rel="noopener">🔗 附件1 國科會115年試辦方案</a><a href="../files/news/attachments/2026/10/%E9%99%84%E4%BB%B62-%E5%9C%8B%E7%AB%8B%E4%B8%AD%E5%A4%AE%E5%A4%A7%E5%AD%B8%E8%BE%A6%E7%90%86%E5%9C%8B%E7%A7%91%E6%9C%83%E5%8D%9A%E5%A3%AB%E7%94%9F%E7%8D%8E%E5%AD%B8%E9%87%91%E5%AF%A6%E6%96%BD%E8%BE%A6%E6%B3%95.pdf" target="_blank" rel="noopener">🔗 附件2 國立中央大學辦理國科會博士生獎學金實施辦法</a></div>
+    <div class="news-src-link"><a href="https://www.phy.ncu.edu.tw/?post_type=news&amp;p=61892" target="_blank" rel="noopener">查看原始公告 →</a></div>
   </div></details><details class="news-item"><summary class="news-summary"><div class="news-item-row">
     
-    <div class="news-item-title">臺北市健鼎關懷教育基金會大學特定科系獎學金</div>
-    <div class="news-item-date">2026-05-20</div>
+    <div class="news-item-title">2027 台積公司博士獎學金申請（第一梯次），即日起開放申請，並將於2026年10月30日截止收件。</div>
+    <div class="news-item-date">2026-10-12</div>
   </div></summary><div class="news-item-body">
-    <div class="news-meta-line">🗓 2026-05-20　📋 發布者：許慧君</div>
-    <div class="news-body-text">健鼎基金會大學特定科系申請辦法(1150518更新)Download
-健鼎基金會大學特定科系申請辦法(1150518更新)Download</div>
-    <div class="news-links-block"><a href="https://www.phy.ncu.edu.tw/wp-content/uploads/2026/05/健鼎基金會大學特定科系申請辦法1150518更新.pdf" target="_blank" rel="noopener">🔗 健鼎基金會大學特定科系申請辦法(1150518更新)</a><a href="https://www.phy.ncu.edu.tw/wp-content/uploads/2026/05/健鼎基金會大學特定科系申請辦法1150518更新.pdf" target="_blank" rel="noopener">🔗 Download</a><a href="https://www.phy.ncu.edu.tw/wp-content/uploads/2026/05/健鼎基金會大學特定科系申請辦法1150518更新.doc" target="_blank" rel="noopener">🔗 健鼎基金會大學特定科系申請辦法(1150518更新)</a></div>
-    <div class="news-src-link"><a href="https://www.phy.ncu.edu.tw/news/%e8%87%ba%e5%8c%97%e5%b8%82%e5%81%a5%e9%bc%8e%e9%97%9c%e6%87%b7%e6%95%99%e8%82%b2%e5%9f%ba%e9%87%91%e6%9c%83%e5%a4%a7%e5%ad%b8%e7%89%b9%e5%ae%9a%e7%a7%91%e7%b3%bb%e7%8d%8e%e5%ad%b8%e9%87%91/" target="_blank" rel="noopener">查看原始公告 →</a></div>
+    <div class="news-meta-line">🗓 2026-10-12　📋 發布者：許慧君</div>
+    <div class="news-body-text">獎助內容：
+
+博士修業期間每年獎助 新台幣 50萬元 整，至多獎助五年
+
+由台積資深主管擔任 業師 ，協助了解產業、技術發展階段與挑戰
+
+在學期間提供 台積實習 機會
+
+歡迎符合以下申請資格的同學們提出申請：
+
+預計於2027年攻讀國內大學半導體相關科系博士學位(含申請中)之學、碩士班，或是已入學之博士一年級，並經指導教授推薦者
+
+不限制已(欲)申請國家級或非營利機構獎學金者
+
+具中華民國國籍
+
+詳細資訊請參見台積官方連結： https://careers.tsmc.com/zh_TW/CampusPhD</div>
+    <div class="news-links-block"><a href="https://careers.tsmc.com/zh_TW/CampusPhD" target="_blank" rel="noopener">🔗 https://careers.tsmc.com/zh_TW/CampusPhD</a></div>
+    <div class="news-src-link"><a href="https://www.phy.ncu.edu.tw/?post_type=news&amp;p=61807" target="_blank" rel="noopener">查看原始公告 →</a></div>
   </div></details><details class="news-item"><summary class="news-summary"><div class="news-item-row">
     
-    <div class="news-item-title">CTCI Foundation Overseas Student Employment in Taiwan Grant Application Information</div>
-    <div class="news-item-date">2026-05-06</div>
+    <div class="news-item-title">2027年第20屆台灣傑出女科學家獎活動即日起至11月30日止接受申請</div>
+    <div class="news-item-date">2026-10-07</div>
   </div></summary><div class="news-item-body">
-    <div class="news-meta-line">🗓 2026-05-06　📋 發布者：許慧君</div>
-    <div class="news-body-text">本獎助金申請相關資訊如下：
-中文說明：https://www.ctci.org.tw/8838/talent/46808/46809/46811/ 
-English Information：https://www.ctci.org.tw/8831/8838/talent_en/46819/ 
-申請相關文件（中文版）（皆可於上述網站下載）：
-• 2026年境外生留臺就業獎助金申請須知（中文版）
-• 2026年境外生留臺就業獎助金申請須知（英文版）
-• 2026年境外留臺就業獎助金－開放申請校系（所）一覽表
-• 2026年境外生留臺就業獎助金申請書－系（所）推薦
-• 2026年境外生留臺就業獎助金申請書－曾獲中技社「境外生研究獎學金」
-Application Documents (English Version)
-• Application Information for 2026 CTCI Foundation Overseas Student Employment in Taiwan Grant
-• Designated Departments/Institutes and Universities for 2026 CTCI Foundation Overseas Student Employment in Taiwan Grant
-• Application Form – Department or Institute-Nominated Applicant
-• Application Form – Former Recipients of the CTCI Foundation Research Scholarship for Overseas Graduate Students
-申請及送件說明：有意申請者請備妥申請文件電子檔及紙本文件，於2026年8月24日（一）中午12:00前送至物理系辦公室。
-Application and submission instructions: Interested applicants should prepare both electronic and hard copies of their application documents and submit them to the Department of Physics office before 12:00 noon on Monday, August 24, 2026.</div>
-    <div class="news-links-block"><a href="https://www.ctci.org.tw/8838/talent/46808/46809/46811/" target="_blank" rel="noopener">🔗 https://www.ctci.org.tw/8838/talent/46808/46809/46811/</a><a href="https://www.ctci.org.tw/8831/8838/talent_en/46819/" target="_blank" rel="noopener">🔗 https://www.ctci.org.tw/8831/8838/talent_en/46819/</a></div>
-    <div class="news-src-link"><a href="https://www.phy.ncu.edu.tw/news/ctci-foundation-overseas-student-employment-in-taiwan-grant-application-information/" target="_blank" rel="noopener">查看原始公告 →</a></div>
+    <div class="news-meta-line">🗓 2026-10-07　📋 發布者：許慧君</div>
+    <div class="news-body-text">https://www.wcs.org.tw/news-24.php</div>
+    <div class="news-links-block"><a href="https://www.wcs.org.tw/news-24.php" target="_blank" rel="noopener">🔗 https://www.wcs.org.tw/news-24.php</a></div>
+    <div class="news-src-link"><a href="https://www.phy.ncu.edu.tw/?post_type=news&amp;p=61800" target="_blank" rel="noopener">查看原始公告 →</a></div>
   </div></details><details class="news-item"><summary class="news-summary"><div class="news-item-row">
     
-    <div class="news-item-title">中技社「2026年境外生留臺就業獎助金」</div>
-    <div class="news-item-date">2026-05-06</div>
+    <div class="news-item-title">國際扶輪3521/3522地區2026-27年度生命橋樑助學計畫</div>
+    <div class="news-item-date">2026-09-22</div>
   </div></summary><div class="news-item-body">
-    <div class="news-meta-line">🗓 2026-05-06　📋 發布者：許慧君</div>
-    <div class="news-body-text">本獎助金申請相關資訊如下：
-中文說明：https://www.ctci.org.tw/8838/talent/46808/46809/46811/ 
-English Information：https://www.ctci.org.tw/8831/8838/talent_en/46819/ 
-申請相關文件（中文版）（皆可於上述網站下載）：
-• 2026年境外生留臺就業獎助金申請須知（中文版）
-• 2026年境外生留臺就業獎助金申請須知（英文版）
-• 2026年境外留臺就業獎助金－開放申請校系（所）一覽表
-• 2026年境外生留臺就業獎助金申請書－系（所）推薦
-• 2026年境外生留臺就業獎助金申請書－曾獲中技社「境外生研究獎學金」
-Application Documents (English Version)
-• Application Information for 2026 CTCI Foundation Overseas Student Employment in Taiwan Grant
-• Designated Departments/Institutes and Universities for 2026 CTCI Foundation Overseas Student Employment in Taiwan Grant
-• Application Form – Department or Institute-Nominated Applicant
-• Application Form – Former Recipients of the CTCI Foundation Research Scholarship for Overseas Graduate Students
-申請及送件說明：有意申請者請備妥申請文件電子檔及紙本文件，於2026年8月24日（一）中午12:00前送至物理系辦公室。
-Application and submission instructions: Interested applicants should prepare both electronic and hard copies of their application documents and submit them to the Department of Physics office before 12:00 noon on Monday, August 24, 2026.</div>
-    <div class="news-links-block"><a href="https://www.ctci.org.tw/8838/talent/46808/46809/46811/" target="_blank" rel="noopener">🔗 https://www.ctci.org.tw/8838/talent/46808/46809/46811/</a><a href="https://www.ctci.org.tw/8831/8838/talent_en/46819/" target="_blank" rel="noopener">🔗 https://www.ctci.org.tw/8831/8838/talent_en/46819/</a></div>
-    <div class="news-src-link"><a href="https://www.phy.ncu.edu.tw/news/%e4%b8%ad%e6%8a%80%e7%a4%be%e3%80%8c2026%e5%b9%b4%e5%a2%83%e5%a4%96%e7%94%9f%e7%95%99%e8%87%ba%e5%b0%b1%e6%a5%ad%e7%8d%8e%e5%8a%a9%e9%87%91%e3%80%8d/" target="_blank" rel="noopener">查看原始公告 →</a></div>
+    <div class="news-meta-line">🗓 2026-09-22　📋 發布者：劉怡貞</div>
+    <div class="news-body-text">採學生自行線上填寫表單 https://reurl.cc/Le3EA9 ，並於10月9日前上傳書面資料之方式申請 ，毋需將申請資料繳交本系。
+
+台北市瑞安扶輪社 函 Download
+
+生命橋樑助學計劃簡介 Download
+
+國際扶輪3521／3522地區2026 - 27年度生命橋樑助學計劃獎學金實施辦法 Download</div>
+    <div class="news-links-block"><a href="https://reurl.cc/Le3EA9" target="_blank" rel="noopener">🔗 https://reurl.cc/Le3EA9</a><a href="../files/news/attachments/2026/09/%E5%8F%B0%E5%8C%97%E5%B8%82%E7%91%9E%E5%AE%89%E6%89%B6%E8%BC%AA%E7%A4%BE-%E5%87%BD.pdf" target="_blank" rel="noopener">🔗 台北市瑞安扶輪社 函</a><a href="../files/news/attachments/2026/09/%E7%94%9F%E5%91%BD%E6%A9%8B%E6%A8%91%E5%8A%A9%E5%AD%B8%E8%A8%88%E5%8A%83%E7%B0%A1%E4%BB%8B.pdf" target="_blank" rel="noopener">🔗 生命橋樑助學計劃簡介</a></div>
+    <div class="news-src-link"><a href="https://www.phy.ncu.edu.tw/?post_type=news&amp;p=61679" target="_blank" rel="noopener">查看原始公告 →</a></div>
   </div></details><details class="news-item"><summary class="news-summary"><div class="news-item-row">
     
-    <div class="news-item-title">國立中央大學補助學生受美國對等關稅影響致生活變故試辦計畫</div>
-    <div class="news-item-date">2026-05-04</div>
+    <div class="news-item-title">115學年度第1學期物理學系學生出國類獎學金獲獎公告</div>
+    <div class="news-item-date">2026-09-15</div>
   </div></summary><div class="news-item-body">
-    <div class="news-meta-line">🗓 2026-05-04　📋 發布者：許慧君</div>
-    <div class="news-body-text">國立中央大學補助學生受美國對等關稅影響致生活變故試辦計畫Download
-申請須知懶人包.Download</div>
-    <div class="news-links-block"><a href="https://www.phy.ncu.edu.tw/wp-content/uploads/2026/05/國立中央大學補助學生受美國對等關稅影響致生活變故試辦計畫.pdf" target="_blank" rel="noopener">🔗 國立中央大學補助學生受美國對等關稅影響致生活變故試辦計畫</a><a href="https://www.phy.ncu.edu.tw/wp-content/uploads/2026/05/國立中央大學補助學生受美國對等關稅影響致生活變故試辦計畫.pdf" target="_blank" rel="noopener">🔗 Download</a><a href="https://www.phy.ncu.edu.tw/wp-content/uploads/2026/05/申請須知懶人包.pdf" target="_blank" rel="noopener">🔗 申請須知懶人包.</a></div>
-    <div class="news-src-link"><a href="https://www.phy.ncu.edu.tw/news/%e5%9c%8b%e7%ab%8b%e4%b8%ad%e5%a4%ae%e5%a4%a7%e5%ad%b8%e8%a3%9c%e5%8a%a9%e5%ad%b8%e7%94%9f%e5%8f%97%e7%be%8e%e5%9c%8b%e5%b0%8d%e7%ad%89%e9%97%9c%e7%a8%85%e5%bd%b1%e9%9f%bf%e8%87%b4%e7%94%9f%e6%b4%bb/" target="_blank" rel="noopener">查看原始公告 →</a></div>
+    <div class="news-meta-line">🗓 2026-09-15　📋 發布者：許慧君</div>
+    <div class="news-body-text">恭喜以下得獎同學，請留意email通知相關得獎資訊。
+
+獎學金名稱 姓名 學號 類別 國家 城市
+上詮光纖獎學金 徐健忠 110222021 研究交流 中國 上海
+上詮光纖獎學金 謝家睿 112202010 國際會議Poster 日本 東京
+上詮光纖獎學金 陳信愷 112202012 國際會議Poster 日本 東京
+上詮光纖獎學金 黃宥定 112202018 研究交流 日本 琦玉
+上詮光纖獎學金 李承駿 112220517 研究交流 日本 廣島
+上詮光纖獎學金 張辰彬 112222016 研究交流 中國 上海
+教育部「大專校院學生雙語化學習計畫」出國補助 羅振宇 113282004 國際會議P+O 義大利 熱那亞
+陳滌清何崇媺紀念基金會獎學金 徐健忠 110222021 國際會議Poster 中國 杭州
+陳滌清何崇媺紀念基金會獎學金 黃子耀 111282003 國際會議Oral 土耳其 伊斯坦堡
+陳滌清何崇媺紀念基金會獎學金 張辰彬 112222016 國際會議Poster 中國 杭州
+陳滌清何崇媺紀念基金會獎學金 高仕麒 112282004 國際會議Oral 韓國 釜山
+陳滌清何崇媺紀念基金會獎學金 麥奇安 112282601 國際會議P+O 美國 普林斯頓
+陳滌清何崇媺紀念基金會獎學金 邱譯萱 113222020 國際會議Oral 中國 廈門
+陳滌清何崇媺紀念基金會獎學金 李俊逸 113282003 國際會議P+O/研究交流 荷蘭/德國 海牙+萊頓/海德堡
+陳滌清何崇媺紀念基金會獎學金 古偉華 114282604 國際會議Poster 印度 Pune</div>
+    
+    <div class="news-src-link"><a href="https://www.phy.ncu.edu.tw/?post_type=news&amp;p=61643" target="_blank" rel="noopener">查看原始公告 →</a></div>
   </div></details><details class="news-item"><summary class="news-summary"><div class="news-item-row">
     
-    <div class="news-item-title">聯電劉炯朗博士生獎學金</div>
-    <div class="news-item-date">2026-05-04</div>
+    <div class="news-item-title">115-1物理學系陳滌清何崇媺紀念基金會獎學金-優秀學生獎助得獎名單公告</div>
+    <div class="news-item-date">2026-09-14</div>
   </div></summary><div class="news-item-body">
-    <div class="news-meta-line">🗓 2026-05-04　📋 發布者：許慧君</div>
-    <div class="news-body-text">有鑑於台灣半導體需要更多優秀博士人才投注前端研究，聯華電子科技文教基金會為紀念劉炯朗院士一生致力於科技人才培育的理念， 以及為產業培養人才，設置「聯電劉炯朗博士生獎學金」，鼓勵國內優秀博士班學生專心致力於學術研究與技術創新，以提升國內整體 半導體產業實力。
-https://www.umc.com/zh-TW/Html/scholarships
-獎學金申請網頁 &nbsp;連結 https://www.surveycake.com/s/q4e9P
-&nbsp;獎學金申請文件 &nbsp;連結 https://reurl.cc/3OmNGR</div>
-    <div class="news-links-block"><a href="https://www.umc.com/zh-TW/Html/scholarships" target="_blank" rel="noopener">🔗 https://www.umc.com/zh-TW/Html/scholarships</a><a href="https://www.surveycake.com/s/q4e9P" target="_blank" rel="noopener">🔗 https://www.surveycake.com/s/q4e9P</a><a href="https://reurl.cc/3OmNGR" target="_blank" rel="noopener">🔗 https://reurl.cc/3OmNGR</a></div>
-    <div class="news-src-link"><a href="https://www.phy.ncu.edu.tw/news/%e8%81%af%e9%9b%bb%e5%8a%89%e7%82%af%e6%9c%97%e5%8d%9a%e5%a3%ab%e7%94%9f%e7%8d%8e%e5%ad%b8%e9%87%91-2/" target="_blank" rel="noopener">查看原始公告 →</a></div>
-  </div></details><details class="news-item"><summary class="news-summary"><div class="news-item-row">
-    
-    <div class="news-item-title">教育部114學年度「大專校院學生雙語化學習計畫」出國補助申請</div>
-    <div class="news-item-date">2026-04-30</div>
-  </div></summary><div class="news-item-body">
-    <div class="news-meta-line">🗓 2026-04-30　📋 發布者：許慧君</div>
-    <div class="news-body-text">申請期間 : 115年05月04日至05月18日
-補助期間(出國期間) : 114年8月1日-115年12月31日(已回國者仍可申請，惟須符合補助規定)
-補助範圍 : [本國籍]學生，含大學部、碩士及博士班學生
-補助規定 : 同一出國事由如獲本計畫審核通過
-[可以] 與自籌收入(如捐款/結餘款)分攤補助
-[不可以] 與其他政府經費(如國科會計畫/國科會專案補助/教育部計畫)分攤補助
-補助項目 :&nbsp;學生赴國外進修、 交流及出席國際會議所需之相關費用，包含註冊費(學費)、學分費、來回機票費、國外生活費。
-交流機構與區域 :&nbsp;交流機構與區域： 學生提出申請時，預定研習或交換之海外學校(或研究機構)須符合QS世界大學排名、泰晤士高等教育世界大學排名、美國新聞與世界報導世界大學排名前1,000名，或國家科學及技術委員會公告之國外研習機構，惟補助範圍不包含陸、 港、澳地區。
-有意申請者請填寫下列表單
-https://forms.gle/ccLFoCqcnBGfvNow6</div>
-    <div class="news-links-block"><a href="https://forms.gle/ccLFoCqcnBGfvNow6" target="_blank" rel="noopener">🔗 https://forms.gle/ccLFoCqcnBGfvNow6</a></div>
-    <div class="news-src-link"><a href="https://www.phy.ncu.edu.tw/news/%e6%95%99%e8%82%b2%e9%83%a8114%e5%ad%b8%e5%b9%b4%e5%ba%a6%e3%80%8c%e5%a4%a7%e5%b0%88%e6%a0%a1%e9%99%a2%e5%ad%b8%e7%94%9f%e9%9b%99%e8%aa%9e%e5%8c%96%e5%ad%b8%e7%bf%92%e8%a8%88%e7%95%ab%e3%80%8d-3/" target="_blank" rel="noopener">查看原始公告 →</a></div>
-  </div></details><details class="news-item"><summary class="news-summary"><div class="news-item-row">
-    
-    <div class="news-item-title">115年度「國科會博士生研究獎學金」獲獎博士生名單</div>
-    <div class="news-item-date">2026-03-17</div>
-  </div></summary><div class="news-item-body">
-    <div class="news-meta-line">🗓 2026-03-17　📋 發布者：許慧君</div>
-    <div class="news-body-text">獲獎年月 姓名 
-113-2 艾宗瀚
-114-2 盧比奧
-附件1 國科會甄選類試辦方案Download</div>
-    <div class="news-links-block"><a href="https://www.phy.ncu.edu.tw/wp-content/uploads/2026/03/附件1-國科會甄選類試辦方案.pdf" target="_blank" rel="noopener">🔗 附件1 國科會甄選類試辦方案</a><a href="https://www.phy.ncu.edu.tw/wp-content/uploads/2026/03/附件1-國科會甄選類試辦方案.pdf" target="_blank" rel="noopener">🔗 Download</a></div>
-    <div class="news-src-link"><a href="https://www.phy.ncu.edu.tw/news/115%e5%b9%b4%e5%ba%a6%e3%80%8c%e5%9c%8b%e7%a7%91%e6%9c%83%e5%8d%9a%e5%a3%ab%e7%94%9f%e7%a0%94%e7%a9%b6%e7%8d%8e%e5%ad%b8%e9%87%91%e3%80%8d%e7%8d%b2%e7%8d%8e%e5%8d%9a%e5%a3%ab%e7%94%9f%e5%90%8d/" target="_blank" rel="noopener">查看原始公告 →</a></div>
-  </div></details><details class="news-item"><summary class="news-summary"><div class="news-item-row">
-    
-    <div class="news-item-title">114-2物理學系陳滌清何崇媺紀念基金會獎學金得獎名單公告</div>
-    <div class="news-item-date">2026-03-11</div>
-  </div></summary><div class="news-item-body">
-    <div class="news-meta-line">🗓 2026-03-11　📋 發布者：許慧君</div>
+    <div class="news-meta-line">🗓 2026-09-14　📋 發布者：許慧君</div>
     <div class="news-body-text">恭喜以下同學獲獎!
+
 請獲獎同學到系辦領取通知，並請留意email相關領獎注意事項。
+
 得獎名單(以學號排序)
-優秀學生獎助 莊沂恩 112202027 大學部
-出國交流 林志霖 111202024 大學部
-出國交流 邱柏勳 111202528 大學部
-出國交流 周禹璇 111222018 博士班
-出國交流 廖明軒 114282003 博士班
-國際會議 温焌忠 111202010 大學部
-國際會議 洪琳喬 111202509 大學部
-國際會議 陳佳妍 113222018 碩士班
-國際會議 汪師緯 113222034 碩士班
-國際會議 廖明軒 114282003 博士班
-國立中央大學物理學系陳滌清何崇媺紀念基金會獎學金辦法1140218系務會議通過Download</div>
-    <div class="news-links-block"><a href="https://www.phy.ncu.edu.tw/wp-content/uploads/2026/03/國立中央大學物理學系陳滌清何崇媺紀念基金會獎學金辦法1140218系務會議通過.pdf" target="_blank" rel="noopener">🔗 國立中央大學物理學系陳滌清何崇媺紀念基金會獎學金辦法1140218系務會議通過</a><a href="https://www.phy.ncu.edu.tw/wp-content/uploads/2026/03/國立中央大學物理學系陳滌清何崇媺紀念基金會獎學金辦法1140218系務會議通過.pdf" target="_blank" rel="noopener">🔗 Download</a></div>
-    <div class="news-src-link"><a href="https://www.phy.ncu.edu.tw/news/114-2%e7%89%a9%e7%90%86%e5%ad%b8%e7%b3%bb%e9%99%b3%e6%bb%8c%e6%b8%85%e4%bd%95%e5%b4%87%e5%aa%ba%e7%b4%80%e5%bf%b5%e5%9f%ba%e9%87%91%e6%9c%83%e7%8d%8e%e5%ad%b8%e9%87%91%e5%be%97%e7%8d%8e%e5%90%8d/" target="_blank" rel="noopener">查看原始公告 →</a></div>
+
+張瑋庭 112202502
+王宥騰 113202510
+吳彥震 113202531
+
+陳滌清何崇媺紀念基金會獎學金</div>
+    <div class="news-links-block"><a href="https://www.phy.ncu.edu.tw/news/115-1%e7%89%a9%e7%90%86%e5%ad%b8%e7%b3%bb%e9%99%b3%e6%bb%8c%e6%b8%85%e4%bd%95%e5%b4%87%e5%aa%ba%e7%b4%80%e5%bf%b5%e5%9f%ba%e9%87%91%e6%9c%83%e7%8d%8e%e5%ad%b8%e9%87%91%e7%94%b3%e8%ab%8b%e5%85%ac/" target="_blank" rel="noopener">🔗 陳滌清何崇媺紀念基金會獎學金</a></div>
+    <div class="news-src-link"><a href="https://www.phy.ncu.edu.tw/?post_type=news&amp;p=61639" target="_blank" rel="noopener">查看原始公告 →</a></div>
   </div></details><details class="news-item"><summary class="news-summary"><div class="news-item-row">
     
-    <div class="news-item-title">114-2物理學系上詮光纖獎學金得獎名單</div>
-    <div class="news-item-date">2026-03-11</div>
+    <div class="news-item-title">115學年度王立文女士獎學金得獎名單</div>
+    <div class="news-item-date">2026-09-14</div>
   </div></summary><div class="news-item-body">
-    <div class="news-meta-line">🗓 2026-03-11　📋 發布者：許慧君</div>
+    <div class="news-meta-line">🗓 2026-09-14　📋 發布者：許慧君</div>
+    <div class="news-body-text">賴亭妤 112202005
+許雅婷 113202501
+
+恭喜以上同學獲獎!
+獲獎通知及公共服務相關事項以email個別通知
+
+中央大學物理學系王立文女士獎學金辦法
+
+學士班獎學金：成績優異(前一學年學業總平均70 分以上，各科成績均及格)，以女性學生優先。每學年每名5 萬元整(分兩學期發放)，領有其他獎助學金者不得重覆領取。</div>
+    <div class="news-links-block"><a href="../files/news/attachments/2021/10/%E5%9C%8B%E7%AB%8B%E4%B8%AD%E5%A4%AE%E5%A4%A7%E5%AD%B8%E7%89%A9%E7%90%86%E5%AD%B8%E7%B3%BB%E7%8E%8B%E7%AB%8B%E6%96%87%E5%A5%B3%E5%A3%AB%E7%8D%8E%E5%AD%B8%E9%87%91%E8%BE%A6%E6%B3%951091215%E7%B3%BB%E5%8B%99%E6%9C%83%E8%AD%B0%E9%80%9A%E9%81%8E-1.pdf" target="_blank" rel="noopener">🔗 查看連結</a></div>
+    <div class="news-src-link"><a href="https://www.phy.ncu.edu.tw/?post_type=news&amp;p=61632" target="_blank" rel="noopener">查看原始公告 →</a></div>
+  </div></details><details class="news-item"><summary class="news-summary"><div class="news-item-row">
+    
+    <div class="news-item-title">115-1物理學系上詮光纖獎學金-研究傑出獎助 得獎名單</div>
+    <div class="news-item-date">2026-09-14</div>
+  </div></summary><div class="news-item-body">
+    <div class="news-meta-line">🗓 2026-09-14　📋 發布者：許慧君</div>
     <div class="news-body-text">恭喜以下同學獲獎!
+
 請獲獎同學到系辦領取通知，並請留意email相關領獎注意事項。
+
 得獎名單(以學號排序)
-出國交流&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;莎塔 111282606 博士班 
-出國交流&nbsp;&nbsp;&nbsp;&nbsp; 陳佳妍 113222018 碩士班 
-國際會議&nbsp;&nbsp;&nbsp;&nbsp; 楊苡若 111202508 大學部
- 研究傑出獎助 黃俊智 113222031 碩士班
-國立中央大學物理學系上詮光纖獎學金辦法(FOCI Scholarship Application Procedure)1120321系務會議通過Download</div>
-    <div class="news-links-block"><a href="https://www.phy.ncu.edu.tw/wp-content/uploads/2026/03/國立中央大學物理學系上詮光纖獎學金辦法FOCI-Scholarship-Application-Procedure1120321系務會議通過.pdf" target="_blank" rel="noopener">🔗 國立中央大學物理學系上詮光纖獎學金辦法(FOCI Scholarship Application Procedure)1</a><a href="https://www.phy.ncu.edu.tw/wp-content/uploads/2026/03/國立中央大學物理學系上詮光纖獎學金辦法FOCI-Scholarship-Application-Procedure1120321系務會議通過.pdf" target="_blank" rel="noopener">🔗 Download</a></div>
-    <div class="news-src-link"><a href="https://www.phy.ncu.edu.tw/news/114-2%e7%89%a9%e7%90%86%e5%ad%b8%e7%b3%bb%e4%b8%8a%e8%a9%ae%e5%85%89%e7%ba%96%e7%8d%8e%e5%ad%b8%e9%87%91%e5%be%97%e7%8d%8e%e5%90%8d%e5%96%ae/" target="_blank" rel="noopener">查看原始公告 →</a></div>
+
+邱譯萱 113222020 博士班
+李俊逸 113282003 博士班
+廖明軒 114282003 博士班
+陳佳妍 115282002 博士班
+
+上詮光纖獎學金</div>
+    <div class="news-links-block"><a href="https://www.phy.ncu.edu.tw/news/115-1%e5%ad%b8%e6%9c%9f%e7%89%a9%e7%90%86%e7%b3%bb%e4%b8%8a%e8%a9%ae%e5%85%89%e7%ba%96%e7%8d%8e%e5%ad%b8%e9%87%91%e7%94%b3%e8%ab%8b%e5%85%ac%e5%91%8a%e7%94%b3%e8%ab%8b%e6%88%aa%e6%ad%a2%e6%97%a5115-0/" target="_blank" rel="noopener">🔗 上詮光纖獎學金</a></div>
+    <div class="news-src-link"><a href="https://www.phy.ncu.edu.tw/?post_type=news&amp;p=61630" target="_blank" rel="noopener">查看原始公告 →</a></div>
   </div></details><details class="news-item"><summary class="news-summary"><div class="news-item-row">
     
-    <div class="news-item-title">114-2物理學系德成基金會獎學金得獎名單</div>
-    <div class="news-item-date">2026-03-10</div>
+    <div class="news-item-title">2026 TOEFL ITP 高等教育學術研究獎學金</div>
+    <div class="news-item-date">2026-09-10</div>
   </div></summary><div class="news-item-body">
-    <div class="news-meta-line">🗓 2026-03-10　📋 發布者：許慧君</div>
-    <div class="news-body-text">恭喜以下同學獲獎!
-獲獎同學請留意得獎email通知相關注意事項
-得獎名單以學號排序
-李侑哲 112202024
-許宏瑋 112202512
-李承駿 112202517
-國立中央大學物理學系德成基金會獎學金辦法1120321系務會議通過Download</div>
-    <div class="news-links-block"><a href="https://www.phy.ncu.edu.tw/wp-content/uploads/2026/03/國立中央大學物理學系德成基金會獎學金辦法1120321系務會議通過-1.pdf" target="_blank" rel="noopener">🔗 國立中央大學物理學系德成基金會獎學金辦法1120321系務會議通過</a><a href="https://www.phy.ncu.edu.tw/wp-content/uploads/2026/03/國立中央大學物理學系德成基金會獎學金辦法1120321系務會議通過-1.pdf" target="_blank" rel="noopener">🔗 Download</a></div>
-    <div class="news-src-link"><a href="https://www.phy.ncu.edu.tw/news/114-2%e7%89%a9%e7%90%86%e5%ad%b8%e7%b3%bb%e5%be%b7%e6%88%90%e5%9f%ba%e9%87%91%e6%9c%83%e7%8d%8e%e5%ad%b8%e9%87%91%e5%be%97%e7%8d%8e%e5%90%8d%e5%96%ae/" target="_blank" rel="noopener">查看原始公告 →</a></div>
+    <div class="news-meta-line">🗓 2026-09-10　📋 發布者：許慧君</div>
+    <div class="news-body-text">2026「 TOEFL ITP 高等教育學術研究獎學金」 申請即將於 10 月 8日（四）截止 （倒數最後一個月）。
+為實質鼓勵優秀學子，若學生具備國科會計畫成果或近期有國際發表，誠摯邀請申請爭取研究獎勵：
+
+獎項類別 申請資格要點 獎勵名額與金額
+研究計畫組 114年度國科會「大專學生研究計畫」合格且已上傳成果報告 每名 10,000元 （共 30名）
+國際發表組 2025/10/6～2026/10/8 以英文發表於國際期刊／研討會（第一作者） 每名 12,000元 （共 10名）
+
+⚠️ 申請關鍵提醒：
+
+申請人須於截止日前檢附 有效之 TOEFL ITP 測驗成績 （本專案恕不適用 TOEFL iBT 成績）。
+
+申請時需檢附指導教授（或導師）推薦表。
+
+👉 活動簡章與推薦表下載：
+https://www.toefl.com.tw/activities/itp-scholarship-2026
+
+👉並附上TOEFL ITP測驗日期與報名連結：
+https://www.examservice.com.tw/Product/ExamCalender?testType=Itp
+
+如有任何疑問，歡迎來信至 TOEFLGrants@toefl.com.tw ，或致電 (02) 2701-8008 分機 588、397。
+
+TOEFL ITP高等教育學術研究獎學金 活動小組 敬上</div>
+    <div class="news-links-block"><a href="http://click.toeic-info.com.tw/HL/54c216/17effa2/0/5883e1.c863a0/c73058/c7288d/14/1111/800.htm" target="_blank" rel="noopener">🔗 https://www.toefl.com.tw/activities/itp-scholarship-2026</a><a href="http://click.toeic-info.com.tw/HL/54c217/17effa2/0/5883e1.c863a0/c73058/c7288d/14/1111/800.htm" target="_blank" rel="noopener">🔗 https://www.examservice.com.tw/Product/ExamCalender?testType=Itp</a></div>
+    <div class="news-src-link"><a href="https://www.phy.ncu.edu.tw/?post_type=news&amp;p=61578" target="_blank" rel="noopener">查看原始公告 →</a></div>
   </div></details><details class="news-item"><summary class="news-summary"><div class="news-item-row">
     
-    <div class="news-item-title">教育部114學年度「大專校院學生雙語化學習計畫」出國補助申請審核結果公告</div>
-    <div class="news-item-date">2026-03-10</div>
+    <div class="news-item-title">第十三屆日月光環保學術碩博士論文獎助</div>
+    <div class="news-item-date">2026-09-07</div>
   </div></summary><div class="news-item-body">
-    <div class="news-meta-line">🗓 2026-03-10　📋 發布者：許慧君　🏷 次分類：獎學金</div>
-    <div class="news-body-text">恭喜以下同學獲獎(以學號排序)
-請獲補助同學留意Email通知，內有經費補助重要訊息。
-博士班 110282005 鄧善友
-學士班 111202006 蔡子翔
-學士班 111202517 朱珈聖
-學士班 111202517 朱珈聖
-學士班 111202521 陳品毅
-博士班 112222016 張辰彬
-博士班 113282003 李俊逸
-博士班 113282005 張容誌
-博士班 114282003 廖明軒</div>
-    
-    <div class="news-src-link"><a href="https://www.phy.ncu.edu.tw/news/%e6%95%99%e8%82%b2%e9%83%a8114%e5%ad%b8%e5%b9%b4%e5%ba%a6%e3%80%8c%e5%a4%a7%e5%b0%88%e6%a0%a1%e9%99%a2%e5%ad%b8%e7%94%9f%e9%9b%99%e8%aa%9e%e5%8c%96%e5%ad%b8%e7%bf%92%e8%a8%88%e7%95%ab%e3%80%8d-2/" target="_blank" rel="noopener">查看原始公告 →</a></div>
+    <div class="news-meta-line">🗓 2026-09-07　📋 發布者：許慧君</div>
+    <div class="news-body-text">為培育環保學術人才，財團法人日月光環保永續基金會（以下簡稱本會）特辦理「第十三屆日月光環保學術碩博士論文獎助」。凡論文研究範疇符合本計畫主題且具備申請資格者，皆歡迎踴躍提出申請。
+
+115 學年度獎助辦法摘要如下：
+
+一、 獎助對象
+
+115 學年度在學，並預計於民國 116 年 8 月 31 日前畢業之國內大學院校碩、博士研究生。
+
+二、 獎助內容
+
+本論文獎助採兩階段審查程序，通過評選者將獲頒獎金及獎狀：
+
+博士生：通過第一階段評選者獲頒新台幣 1 萬元；通過第二階段評選者，獲頒新台幣 7 萬元及本會獎狀乙紙。
+
+碩士生：通過第一階段評選者獲頒新台幣 1 萬元；通過第二階段評選者，獲頒新台幣 4 萬元及本會獎狀乙紙。
+
+三、 獎助研究主題
+
+河口及海岸生態環境保護
+
+廢水及污泥處理
+
+綠色能源前瞻科技
+
+環境污染整治
+
+永續環境資源管理
+
+環境政策或環境法律
+
+淨零碳排
+
+智慧農業
+
+生物多樣性
+
+環境生態保育相關議題及深入研究報導
+
+四、 申請期程與相關連結
+
+申請期限：即日起至 115 年 11 月 30 日止受理申請（以郵戳為憑）。
+
+詳細辦法：完整獎助規定及宣傳海報請參閱附件，或至本 基金會官網 查詢。</div>
+    <div class="news-links-block"><a href="https://www.aseepsfund.org.tw/news-detail/232__1/" target="_blank" rel="noopener">🔗 基金會官網</a></div>
+    <div class="news-src-link"><a href="https://www.phy.ncu.edu.tw/?post_type=news&amp;p=61516" target="_blank" rel="noopener">查看原始公告 →</a></div>
   </div></details><details class="news-item"><summary class="news-summary"><div class="news-item-row">
     
-    <div class="news-item-title">114學年度傑出領導獎學金即日起開放申請至115年3月13日</div>
-    <div class="news-item-date">2026-01-16</div>
+    <div class="news-item-title">【玉山志工基金會】2026玉山培育傑出人才獎學金(申請期間8/1-9/20)</div>
+    <div class="news-item-date">2026-09-02</div>
   </div></summary><div class="news-item-body">
-    <div class="news-meta-line">🗓 2026-01-16　📋 發布者：許慧君</div>
-    <div class="news-body-text">❰&nbsp; 114學年度傑出領導獎學金&nbsp; ❱開放申請
-114學年度辦理之「傑出領導獎學金」，包含「中大學生傑出領導獎學金」及「嘉君卓越傑出領導獎學金」，採統一申請、分階段評選方式辦理。
-一、獎學金類別與評選機制說明
- ➊ 獎學金採單一申請管道，僅需完成一次申請資料，即同時參與兩項獎學金審查。
- ➋&nbsp;依「中大學生傑出領導獎學金」辦法規定進行書面審查與初審評選。
- ➌ 通過「中大學生傑出領導獎學金」初審並獲提名者，始得進入「嘉君卓越傑出領導獎學金」之後續評選程序，無須另行申請。
-二、申請期間
- 115年1月12日（星期一）至115年3月13日（星期五）止
-&nbsp; &nbsp; &nbsp; &nbsp;申請資料及相關文件須於期限內完成系統填寫與上傳，逾期不予受理。
-&nbsp; &nbsp; &nbsp; 獎學金申請：https://scholarship.careercenter.ncu.edu.tw/
-三、申請方式與應備文件：請於公告期間內，至獎學金申請系統填寫申請資料，並上傳下列文件：
- ➊ 師長推薦信 1&nbsp;份（掃描後上傳）
- ➋ 歷年成績單 1&nbsp;份（掃描後上傳）
- ➌ 大學部學生請列印「學生學習護照」認證時數，並經服務學習發展中心核章後掃描上傳
- ❹ 具體呈現或說明領導特質之3～5分鐘影音檔案（內容須包含：領導事蹟、領導特質與未來展望）
-四、審查程序
-&nbsp; &nbsp; &nbsp;*&nbsp;書面資料審查&nbsp; &nbsp;|&nbsp; 115 年 3&nbsp;月
-&nbsp; &nbsp; &nbsp;*&nbsp;第一階段面談&nbsp; &nbsp;| 115&nbsp;年 3&nbsp;月
-&nbsp; &nbsp; &nbsp;*&nbsp;第二階段面談&nbsp; &nbsp;| 115&nbsp;年 4&nbsp;月
-&nbsp; &nbsp; &nbsp;*&nbsp;結果公告及頒獎 | 115&nbsp;年 5&nbsp;月
-五、獎項名額
- ➊ 學生傑出領導獎學金｜每名獎學金2萬元，每學年以10名為原則。
- ➋ 嘉君卓越領導獎學金｜每名獎學金5萬元，每學年以6名為原則。</div>
-    <div class="news-links-block"><a href="https://scholarship.careercenter.ncu.edu.tw/apply" target="_blank" rel="noopener">🔗 https://scholarship.careercenter.ncu.edu.tw/</a></div>
-    <div class="news-src-link"><a href="https://www.phy.ncu.edu.tw/news/114%e5%ad%b8%e5%b9%b4%e5%ba%a6%e5%82%91%e5%87%ba%e9%a0%98%e5%b0%8e%e7%8d%8e%e5%ad%b8%e9%87%91%e5%8d%b3%e6%97%a5%e8%b5%b7%e9%96%8b%e6%94%be%e7%94%b3%e8%ab%8b%e8%87%b3115%e5%b9%b43%e6%9c%8813%e6%97%a5/" target="_blank" rel="noopener">查看原始公告 →</a></div>
+    <div class="news-meta-line">🗓 2026-09-02　📋 發布者：許慧君</div>
+    <div class="news-body-text">玉山志工基金會-培育傑出人才獎學金
+
+一、申請資格： 獎學金分為管理、科技及人文3大類別，凡符合下列資格之品學兼優學生(不含在職進修生)，均可提出申請。
+
+1.管理類：就讀於下表所示學校之財金、經濟、商管、法律、科法等相關系所 碩士生 。
+
+2.科技類：就讀於下表所示學校之電機、資工、資管、數學、統計、物理等相關系所 碩士生 。
+
+3.人文類：在音樂、美術領域有傑出表現之學生(大學三年級以上及碩士生，不限學校及科系)。
+
+管理類及科技類學校
+
+國立台灣大學、國立政治大學、國立清華大學、國立陽明交通大學、國立成功大學、國立中央大學、國立中興大學、
+
+國立中正大學、國立中山大學、國立台北大學、國立台灣師範大學、國立台灣科技大學
+
+二、獎學金金額及名額：
+
+1. 獎學金金額
+
+1) 管理類：一學年新臺幣20萬元整，分2次於每學期發放。
+
+2) 科技類：一學年新臺幣20萬元整，分2次於每學期發放。
+
+3) 人文類：一學年新臺幣10萬元整，分2次於每學期發放。
+
+2.獎學金名額由本基金會獎學金遴選委員會決議分配之。
+
+三、 申請及核定時間：
+
+本獎學金申請時間為2026年8月1日起至9月20日止；並由本基金會於每年10月底前核定受獎名單。
+四、 詳細獎學金申請須知請上「玉山培育傑出人才」獎學金官網查詢：
+https://www.esunfhc.com/zh-tw/foundation/volunteer/scholarship/scholarship-plan</div>
+    <div class="news-links-block"><a href="https://www.esunfhc.com/zh-tw/foundation/volunteer/scholarship/scholarship-plan" target="_blank" rel="noopener">🔗 https://www.esunfhc.com/zh-tw/foundation/volunteer/scholarship/scholarship-plan</a></div>
+    <div class="news-src-link"><a href="https://www.phy.ncu.edu.tw/?post_type=news&amp;p=61394" target="_blank" rel="noopener">查看原始公告 →</a></div>
   </div></details><details class="news-item"><summary class="news-summary"><div class="news-item-row">
     
-    <div class="news-item-title">114-2學期物理系德成基金會獎學金申請公告(申請截止日:115.03.05)</div>
-    <div class="news-item-date">2026-01-13</div>
+    <div class="news-item-title">祐生研究基金會2026年度碩士學位論文獎學金申請公告！</div>
+    <div class="news-item-date">2026-08-31</div>
   </div></summary><div class="news-item-body">
-    <div class="news-meta-line">🗓 2026-01-13　📋 發布者：許慧君</div>
-    <div class="news-body-text">為鼓勵及協助本系在校同學，由方頌仁系友捐贈，設立本獎學金。
-本獎學金每年共36萬元整。獲獎學生共四名，每人9萬元整。
-本獎學金申請資格: 本系大學部二年級與三年級在學生。學業與研究表現優異者優先。
-本獎學金獲獎人於次一學年度每學期領取4.5萬元獎學金。得獎人須於次一學年度間擔任至少72小時物理系必修課程或系獎學金審查委員會指定課程之助教工作。
-*有意申請者請備妥相關申請文件，於申請截止日前繳交已簽名紙本文件至物理系辦。
-*申請文件經本人及指導教授簽名完成後，並請依文件順序掃描並合併為一份 PDF 電子檔，以電子郵件寄送至 corona@ncu.edu.tw。 檔案名稱:1142德成獎學金-學號-姓名。
-推薦信可由推薦人另行繳交至物理系辦 或 EMAIL: corona@ncu.edu.tw
-國立中央大學物理學系德成基金會獎學金申請表下載
-國立中央大學物理學系德成基金會獎學金辦法1120321系務會議通過下載</div>
-    <div class="news-links-block"><a href="https://www.phy.ncu.edu.tw/wp-content/uploads/2025/01/%E5%9C%8B%E7%AB%8B%E4%B8%AD%E5%A4%AE%E5%A4%A7%E5%AD%B8%E7%89%A9%E7%90%86%E5%AD%B8%E7%B3%BB%E5%BE%B7%E6%88%90%E5%9F%BA%E9%87%91%E6%9C%83%E7%8D%8E%E5%AD%B8%E9%87%91%E7%94%B3%E8%AB%8B%E8%A1%A8.doc" target="_blank" rel="noopener">🔗 國立中央大學物理學系德成基金會獎學金申請表</a><a href="https://www.phy.ncu.edu.tw/wp-content/uploads/2025/01/%E5%9C%8B%E7%AB%8B%E4%B8%AD%E5%A4%AE%E5%A4%A7%E5%AD%B8%E7%89%A9%E7%90%86%E5%AD%B8%E7%B3%BB%E5%BE%B7%E6%88%90%E5%9F%BA%E9%87%91%E6%9C%83%E7%8D%8E%E5%AD%B8%E9%87%91%E7%94%B3%E8%AB%8B%E8%A1%A8.doc" target="_blank" rel="noopener">🔗 下載</a><a href="https://www.phy.ncu.edu.tw/wp-content/uploads/2025/01/%E5%9C%8B%E7%AB%8B%E4%B8%AD%E5%A4%AE%E5%A4%A7%E5%AD%B8%E7%89%A9%E7%90%86%E5%AD%B8%E7%B3%BB%E5%BE%B7%E6%88%90%E5%9F%BA%E9%87%91%E6%9C%83%E7%8D%8E%E5%AD%B8%E9%87%91%E8%BE%A6%E6%B3%951120321%E7%B3%BB%E5%8B%99%E6%9C%83%E8%AD%B0%E9%80%9A%E9%81%8E.pdf" target="_blank" rel="noopener">🔗 國立中央大學物理學系德成基金會獎學金辦法1120321系務會議通過下載</a></div>
-    <div class="news-src-link"><a href="https://www.phy.ncu.edu.tw/news/114-2%e5%ad%b8%e6%9c%9f%e7%89%a9%e7%90%86%e7%b3%bb%e5%be%b7%e6%88%90%e5%9f%ba%e9%87%91%e6%9c%83%e7%8d%8e%e5%ad%b8%e9%87%91%e7%94%b3%e8%ab%8b%e5%85%ac%e5%91%8a%e7%94%b3%e8%ab%8b%e6%88%aa%e6%ad%a2/" target="_blank" rel="noopener">查看原始公告 →</a></div>
-  </div></details><button class="news-more-btn">載入更多（已顯示 15 / 367 則）</button></div></div>
+    <div class="news-meta-line">🗓 2026-08-31　📋 發布者：許慧君</div>
+    <div class="news-body-text">祐生研究基金會2026年度碩士學位論文獎學金申請公告 (003) Download</div>
+    <div class="news-links-block"><a href="../files/news/attachments/2026/08/%E7%A5%90%E7%94%9F%E7%A0%94%E7%A9%B6%E5%9F%BA%E9%87%91%E6%9C%832026%E5%B9%B4%E5%BA%A6%E7%A2%A9%E5%A3%AB%E5%AD%B8%E4%BD%8D%E8%AB%96%E6%96%87%E7%8D%8E%E5%AD%B8%E9%87%91%E7%94%B3%E8%AB%8B%E5%85%AC%E5%91%8A-003.pdf" target="_blank" rel="noopener">🔗 祐生研究基金會2026年度碩士學位論文獎學金申請公告 (003)</a></div>
+    <div class="news-src-link"><a href="https://www.phy.ncu.edu.tw/?post_type=news&amp;p=61371" target="_blank" rel="noopener">查看原始公告 →</a></div>
+  </div></details><details class="news-item"><summary class="news-summary"><div class="news-item-row">
+    
+    <div class="news-item-title">2026 CTCI Foundation Science and Technology Scholarship Application Information</div>
+    <div class="news-item-date">2026-08-12</div>
+  </div></summary><div class="news-item-body">
+    <div class="news-meta-line">🗓 2026-08-12　📋 發布者：許慧君</div>
+    <div class="news-body-text">Interested applicants are requested to prepare the required application documents.
+
+Please submit a hard copy of the application form to Miss Hsu at the Department of Physics Office (Room S4-629) by August 24.
+An electronic version should also be sent via email to: corona@ncu.edu.tw
+
+https://www.ctci.org.tw/8831/8838/talent_en/ctci-scholarship_en/46623/46624</div>
+    <div class="news-links-block"><a href="https://www.ctci.org.tw/8831/8838/talent_en/ctci-scholarship_en/46623/46624" target="_blank" rel="noopener">🔗 https://www.ctci.org.tw/8831/8838/talent_en/ctci-scholarship_en/46623/46624</a></div>
+    <div class="news-src-link"><a href="https://www.phy.ncu.edu.tw/?post_type=news&amp;p=61284" target="_blank" rel="noopener">查看原始公告 →</a></div>
+  </div></details><details class="news-item"><summary class="news-summary"><div class="news-item-row">
+    
+    <div class="news-item-title">2026年「中技社科技獎學金」申請公告(申請截止日:8/24)</div>
+    <div class="news-item-date">2026-08-12</div>
+  </div></summary><div class="news-item-body">
+    <div class="news-meta-line">🗓 2026-08-12　📋 發布者：許慧君</div>
+    <div class="news-body-text">有意申請者請備妥相關申請文件
+
+於8/24前紙本申請書送物理系辦公室S4-629許小姐收(電子檔請Email: corona@ncu.edu.tw )
+
+https://www.ctci.org.tw/8838/talent/ctci-scholarship/46612/46765</div>
+    <div class="news-links-block"><a href="https://www.ctci.org.tw/8838/talent/ctci-scholarship/46612/46765" target="_blank" rel="noopener">🔗 https://www.ctci.org.tw/8838/talent/ctci-scholarship/46612/46765</a></div>
+    <div class="news-src-link"><a href="https://www.phy.ncu.edu.tw/?post_type=news&amp;p=61282" target="_blank" rel="noopener">查看原始公告 →</a></div>
+  </div></details><details class="news-item"><summary class="news-summary"><div class="news-item-row">
+    
+    <div class="news-item-title">115-1學期物理系上詮光纖獎學金申請公告(申請截止日115.09.10)</div>
+    <div class="news-item-date">2026-07-20</div>
+  </div></summary><div class="news-item-body">
+    <div class="news-meta-line">🗓 2026-07-20　📋 發布者：許慧君</div>
+    <div class="news-body-text">為鼓勵及協助本系在校同學，由上詮光纖股份有限公司董事長林松福系友捐贈，設立本獎學金。
+
+本獎學金分為：
+
+一、補助學生出國交流獎助（研修或實驗）：每年15萬元整。獎助大學部、碩士生、 博士生各一名，每人5萬元整。(申請辦法請參閱 115學年度第1學期物理學系學生出國類獎學金申請公告 )
+
+二、補助學生出席國際會議：每年5萬元整。(申請辦法請參閱 115學年度第1學期物理學系學生出國類獎學金申請公告 )
+
+三、研究傑出獎助：每年5萬元整。獲獎學生共五名，每人1萬元整。 研究論文發表期間:2025.08-2026.07
+
+四、清寒優秀學生獎助：每年6萬元整。成績優異(前一學年學業總平均70分以上，各科成績均及格)者，獲獎學生一名。凡獲獎者，由該系指派同學進行每週3-5小時公共服務為原則。服務內容以擔任次一學期課程助教為優先。
+
+上述獎學金金額為補助最高值，實際獎學金補助金額會考量出國地點、研究交流內容、國際會議規模、發表論文期刊層級、其他相關補助..等因素而調整。
+
+*有意申請 三、研究傑出獎助 &amp; 四、清寒優秀學生獎助 者，請備妥相關申請文件，於申請截止日前繳交已簽名(申請人&amp;指導教授)紙本文件至物理系辦。
+
+*申請文件經本人及指導教授簽名完成後，並請依文件順序掃描並合併為一份 PDF 電子檔，以電子郵件寄送至 corona@ncu.edu.tw。 檔案名稱:1151上詮光纖獎學金-學號-姓名。
+
+國立中央大學物理學系上詮光纖獎學金申請表(研究傑出&amp;清寒優秀) Download
+
+國立中央大學物理學系上詮光纖獎學金辦法(FOCI Scholarship Application Procedure)1120321系務會議通過 Download</div>
+    <div class="news-links-block"><a href="https://www.phy.ncu.edu.tw/news/1151%e7%89%a9%e7%90%86%e5%ad%b8%e7%b3%bb%e5%ad%b8%e7%94%9f%e5%87%ba%e5%9c%8b%e9%a1%9e%e7%8d%8e%e5%ad%b8%e9%87%91%e7%94%b3%e8%ab%8b/" target="_blank" rel="noopener">🔗 115學年度第1學期物理學系學生出國類獎學金申請公告</a><a href="../files/news/attachments/2026/07/%E5%9C%8B%E7%AB%8B%E4%B8%AD%E5%A4%AE%E5%A4%A7%E5%AD%B8%E7%89%A9%E7%90%86%E5%AD%B8%E7%B3%BB%E4%B8%8A%E8%A9%AE%E5%85%89%E7%BA%96%E7%8D%8E%E5%AD%B8%E9%87%91%E7%94%B3%E8%AB%8B%E8%A1%A8%E7%A0%94%E7%A9%B6%E5%82%91%E5%87%BA%E6%B8%85%E5%AF%92%E5%84%AA%E7%A7%80-1.doc" target="_blank" rel="noopener">🔗 國立中央大學物理學系上詮光纖獎學金申請表(研究傑出&amp;清寒優秀)</a><a href="../files/news/attachments/2026/07/%E5%9C%8B%E7%AB%8B%E4%B8%AD%E5%A4%AE%E5%A4%A7%E5%AD%B8%E7%89%A9%E7%90%86%E5%AD%B8%E7%B3%BB%E4%B8%8A%E8%A9%AE%E5%85%89%E7%BA%96%E7%8D%8E%E5%AD%B8%E9%87%91%E8%BE%A6%E6%B3%95FOCI-Scholarship-Application-Procedure1120321%E7%B3%BB%E5%8B%99%E6%9C%83%E8%AD%B0%E9%80%9A%E9%81%8E-1.pdf" target="_blank" rel="noopener">🔗 國立中央大學物理學系上詮光纖獎學金辦法(FOCI Scholarship Application Procedure)1120321系務會議通過</a></div>
+    <div class="news-src-link"><a href="https://www.phy.ncu.edu.tw/?post_type=news&amp;p=61122" target="_blank" rel="noopener">查看原始公告 →</a></div>
+  </div></details><button class="news-more-btn">載入更多（已顯示 15 / 394 則）</button></div></div>
   <div id="detail-view"></div>
 </div>
 

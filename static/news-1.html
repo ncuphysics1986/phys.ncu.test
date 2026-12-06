@@ -3,9 +3,15 @@
 <meta charset="UTF-8">
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: https: http:; font-src 'self' data:; connect-src 'self'; frame-src https://www.youtube.com; object-src 'none'; base-uri 'self'; form-action 'self'">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="description" content="國立中央大學物理學系官方網站：系所簡介、師資陣容、學術成果、學生專區、EMI 專區、高中生專區與最新公告。">
+<meta name="theme-color" content="#1a2a4a">
+<meta property="og:title" content="國立中央大學物理學系">
+<meta property="og:description" content="系所簡介、師資陣容、學術成果、招生資訊與最新公告。">
+<meta property="og:image" content="https://ncuphysics1986.github.io/phys.ncu.test/files/shared/branding/NCUPHYS_Logo.webp">
+<meta property="og:type" content="website">
 <title>所有公告｜國立中央大學物理學系</title>
-<link rel="icon" type="image/webp" href="../files/NCUPHYS_Logo.webp">
-<link rel="apple-touch-icon" href="../files/NCUPHYS_Logo.webp">
+<link rel="icon" type="image/webp" href="../files/shared/branding/NCUPHYS_Logo.webp">
+<link rel="apple-touch-icon" href="../files/shared/branding/NCUPHYS_Logo.webp">
 
 <style>
 /* ════ Variables ════ */
@@ -42,6 +48,9 @@ code,kbd,samp,button,input,select,textarea{font-family:inherit}
 #topbar{background:var(--navy);color:#b8c8e8;font-size:.8rem;padding:6px 32px;display:flex;justify-content:space-between;align-items:center}
 #topbar a{color:#b8c8e8;text-decoration:none;margin-left:12px}
 #topbar a:hover{color:#fff}
+#topbar .lang-btn{background:none;border:1px solid #b8c8e8;color:#b8c8e8;border-radius:12px;padding:1px 10px;font:inherit;cursor:pointer}
+#topbar .lang-btn:hover{color:#fff;border-color:#fff}
+.mnav-lang{display:block;width:100%;margin:4px 0 10px;padding:8px;border:1px solid var(--border);border-radius:8px;background:#fff;color:var(--blue);font:inherit;cursor:pointer}
 
 /* ── Header ── */
 #site-header{background:#fff;border-bottom:3px solid var(--gold);padding:14px 32px;display:flex;align-items:center;gap:18px;position:sticky;top:0;z-index:100;box-shadow:0 2px 8px rgba(0,0,0,.08)}
@@ -308,6 +317,16 @@ body.nav-open{overflow:hidden}
 .req-elec{background:#dbeafe;color:#1d4ed8}
 .cat-inline{font-size:.68rem;padding:1px 7px;border-radius:10px;font-weight:600;vertical-align:middle;white-space:nowrap}
 /* 大學部課程表：固定欄寬，統一各年級分頁版面 */
+.ug-grade-row th{background:var(--light);color:var(--navy);font-size:.95rem;letter-spacing:.12em;border-left:5px solid var(--gold);padding:9px 14px}
+.ugc-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(380px,1fr));gap:18px;align-items:start;margin-top:6px}
+.ugc-card{border:1px solid var(--border);border-radius:10px;padding:14px 16px 8px;background:#fff}
+.ugc-wide{grid-column:1/-1}
+.ugc-grade{margin:0 0 10px;color:var(--navy);font-size:1.02rem;letter-spacing:.1em;border-left:5px solid var(--gold);padding-left:10px}
+.ugc-table{width:100%}
+.ugc-table th,.ugc-table td{padding:6px 9px;font-size:.9rem}
+.ugc-table th:first-child,.ugc-table td:first-child,.ugc-table th:nth-child(3),.ugc-table td:nth-child(3),.ugc-table th:nth-child(4),.ugc-table td:nth-child(4){width:1%;white-space:nowrap}
+.ugc-cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(330px,1fr));gap:0 24px;align-items:start}
+.ugc-cols .table-wrap{margin:0}
 .ug-course-table{table-layout:fixed;width:100%}
 .ug-course-table .ug-c-cat{width:6.5em;text-align:center}
 .ug-course-table .ug-c-course{width:32%}
@@ -639,22 +658,23 @@ a.vid-item-link{display:block;padding:14px 18px;color:inherit;text-decoration:no
 <div id="topbar">
   <span>國立中央大學物理學系 Department of Physics, NCU</span>
   <div>
+    <button id="lang-toggle" class="lang-btn" type="button" aria-label="切換語言 Switch language">EN</button>
     <a href="https://www.facebook.com/NCUphy" target="_blank" rel="noopener noreferrer">Facebook</a>
   </div>
 </div>
 
 <header id="site-header" role="banner">
-  <img class="logo-img" src="../files/NCUPHYS_Logo.webp" alt="國立中央大學物理學系系徽" data-onerr="hide">
+  <img class="logo-img" src="../files/shared/branding/NCUPHYS_Logo.webp" alt="國立中央大學物理學系系徽" width="52" height="52" decoding="async" data-onerr="hide">
   <div class="logo-text">
     <h1>國立中央大學物理學系</h1>
     <p>Department of Physics · National Central University</p>
   </div>
   <div id="version-badge"><span>✓</span><span id="vb-text"></span></div>
   
-<details class="nav-burger"><summary><span class="burger-icon" aria-hidden="true"></span><span class="burger-text">目錄</span></summary><ul class="burger-menu"><li><a href="index.html">系所簡介</a><ul><li><a href="index.html">歷史</a></li><li><a href="intro-2.html">歷屆系主任</a></li><li><a href="intro-3.html">教育目標與核心能力</a></li><li><a href="intro-4.html">系所規章</a></li><li><a href="intro-5.html">系所活動</a></li></ul></li><li><a href="faculty-1.html">系所人員</a><ul><li><a href="faculty-1.html">專任師資</a></li><li><a href="faculty-2.html">訪問學者</a></li><li><a href="faculty-3.html">兼任師資</a></li><li><a href="faculty-4.html">合聘師資</a></li><li><a href="faculty-5.html">退休師資</a></li><li><a href="faculty-6.html">博士後研究員</a></li><li><a href="faculty-7.html">系辦公室人員</a></li><li><a href="faculty-8.html">助理人員</a></li><li><a href="faculty-9.html">在學博士生</a></li></ul></li><li><a href="research-1.html">學術成果</a><ul><li><a href="research-1.html">研究成果</a></li><li><a href="research-2.html">實驗室</a></li><li><a href="research-3.html">教師獲獎紀錄</a></li><li><a href="research-4.html">國外學者來訪</a></li></ul></li><li><a href="student-1.html">學生專區</a><ul><li><a href="student-1.html">大學部課程</a></li><li><a href="student-2.html">研究所課程</a></li><li><a href="student-3.html">物理小年會</a></li><li><a href="student-4.html">獎學金</a></li><li><a href="student-5.html">學生活動空間</a></li><li><a href="student-6.html">學生獲獎紀錄</a></li><li><a href="student-7.html">研究生論文</a></li><li><a href="student-8.html">學生國外差旅</a></li><li><a href="student-9.html">相關學程</a></li><li><a href="student-10.html">物理系刊</a></li></ul></li><li><a href="emi-1.html">EMI專區</a><ul><li><a href="emi-1.html">EMI專區</a></li></ul></li><li><a href="highschool-1.html">高中生專區</a><ul><li><a href="highschool-1.html">高中生專區</a></li><li><a href="highschool-2.html">申請入學資訊</a></li><li><a href="highschool-3.html">特殊選才資訊</a></li></ul></li><li><a href="news-1.html">所有公告</a><ul><li><a href="news-1.html">所有公告</a></li></ul></li></ul></details></header>
+<details class="nav-burger"><summary><span class="burger-icon" aria-hidden="true"></span><span class="burger-text">目錄</span></summary><ul class="burger-menu"><li><a href="index.html">系所簡介</a><ul><li><a href="index.html">歷史</a></li><li><a href="intro-2.html">歷屆系主任</a></li><li><a href="intro-3.html">教育目標與核心能力</a></li><li><a href="intro-4.html">系所規章</a></li><li><a href="intro-5.html">系所活動</a></li></ul></li><li><a href="faculty-1.html">系所人員</a><ul><li><a href="faculty-1.html">專任師資</a></li><li><a href="faculty-2.html">訪問學者</a></li><li><a href="faculty-3.html">兼任師資</a></li><li><a href="faculty-4.html">合聘師資</a></li><li><a href="faculty-5.html">退休師資</a></li><li><a href="faculty-6.html">博士後研究員</a></li><li><a href="faculty-7.html">系辦公室人員</a></li><li><a href="faculty-8.html">助理人員</a></li><li><a href="faculty-9.html">在學博士生</a></li></ul></li><li><a href="research-1.html">學術成果</a><ul><li><a href="research-1.html">研究成果</a></li><li><a href="research-2.html">實驗室</a></li><li><a href="research-3.html">教師獲獎紀錄</a></li><li><a href="research-4.html">國外學者來訪</a></li></ul></li><li><a href="student-1.html">學生專區</a><ul><li><a href="student-1.html">大學部課程</a></li><li><a href="student-2.html">研究所課程</a></li><li><a href="student-3.html">物理小年會</a></li><li><a href="student-4.html">獎學金</a></li><li><a href="student-5.html">學生活動空間</a></li><li><a href="student-6.html">學生獲獎紀錄</a></li><li><a href="student-7.html">研究生論文</a></li><li><a href="student-8.html">學生國外差旅</a></li><li><a href="student-9.html">相關學程</a></li><li><a href="student-10.html">物理系刊</a></li></ul></li><li><a href="emi-1.html">EMI專區</a><ul><li><a href="emi-1.html">EMI專區</a></li></ul></li><li><a href="highschool-1.html">高中生專區</a><ul><li><a href="highschool-1.html">高中生專區</a></li><li><a href="highschool-2.html">申請入學資訊</a></li><li><a href="highschool-3.html">特殊選才資訊</a></li></ul></li><li><a href="alumni-1.html">系友專區</a><ul><li><a href="alumni-1.html">系友專區</a></li></ul></li><li><a href="news-1.html">所有公告</a><ul><li><a href="news-1.html">所有公告</a></li></ul></li></ul></details></header>
 
 <nav id="main-nav" role="navigation" aria-label="主要導覽">
-  <ul id="main-menu"><li><a href="index.html">系所簡介</a><ul><li><a href="index.html">歷史</a></li><li><a href="intro-2.html">歷屆系主任</a></li><li><a href="intro-3.html">教育目標與核心能力</a></li><li><a href="intro-4.html">系所規章</a></li><li><a href="intro-5.html">系所活動</a></li></ul></li><li><a href="faculty-1.html">系所人員</a><ul><li><a href="faculty-1.html">專任師資</a></li><li><a href="faculty-2.html">訪問學者</a></li><li><a href="faculty-3.html">兼任師資</a></li><li><a href="faculty-4.html">合聘師資</a></li><li><a href="faculty-5.html">退休師資</a></li><li><a href="faculty-6.html">博士後研究員</a></li><li><a href="faculty-7.html">系辦公室人員</a></li><li><a href="faculty-8.html">助理人員</a></li><li><a href="faculty-9.html">在學博士生</a></li></ul></li><li><a href="research-1.html">學術成果</a><ul><li><a href="research-1.html">研究成果</a></li><li><a href="research-2.html">實驗室</a></li><li><a href="research-3.html">教師獲獎紀錄</a></li><li><a href="research-4.html">國外學者來訪</a></li></ul></li><li><a href="student-1.html">學生專區</a><ul><li><a href="student-1.html">大學部課程</a></li><li><a href="student-2.html">研究所課程</a></li><li><a href="student-3.html">物理小年會</a></li><li><a href="student-4.html">獎學金</a></li><li><a href="student-5.html">學生活動空間</a></li><li><a href="student-6.html">學生獲獎紀錄</a></li><li><a href="student-7.html">研究生論文</a></li><li><a href="student-8.html">學生國外差旅</a></li><li><a href="student-9.html">相關學程</a></li><li><a href="student-10.html">物理系刊</a></li></ul></li><li><a href="emi-1.html">EMI專區</a><ul><li><a href="emi-1.html">EMI專區</a></li></ul></li><li><a href="highschool-1.html">高中生專區</a><ul><li><a href="highschool-1.html">高中生專區</a></li><li><a href="highschool-2.html">申請入學資訊</a></li><li><a href="highschool-3.html">特殊選才資訊</a></li></ul></li><li><a href="news-1.html">所有公告</a><ul><li><a href="news-1.html">所有公告</a></li></ul></li></ul>
+  <ul id="main-menu"><li><a href="index.html">系所簡介</a><ul><li><a href="index.html">歷史</a></li><li><a href="intro-2.html">歷屆系主任</a></li><li><a href="intro-3.html">教育目標與核心能力</a></li><li><a href="intro-4.html">系所規章</a></li><li><a href="intro-5.html">系所活動</a></li></ul></li><li><a href="faculty-1.html">系所人員</a><ul><li><a href="faculty-1.html">專任師資</a></li><li><a href="faculty-2.html">訪問學者</a></li><li><a href="faculty-3.html">兼任師資</a></li><li><a href="faculty-4.html">合聘師資</a></li><li><a href="faculty-5.html">退休師資</a></li><li><a href="faculty-6.html">博士後研究員</a></li><li><a href="faculty-7.html">系辦公室人員</a></li><li><a href="faculty-8.html">助理人員</a></li><li><a href="faculty-9.html">在學博士生</a></li></ul></li><li><a href="research-1.html">學術成果</a><ul><li><a href="research-1.html">研究成果</a></li><li><a href="research-2.html">實驗室</a></li><li><a href="research-3.html">教師獲獎紀錄</a></li><li><a href="research-4.html">國外學者來訪</a></li></ul></li><li><a href="student-1.html">學生專區</a><ul><li><a href="student-1.html">大學部課程</a></li><li><a href="student-2.html">研究所課程</a></li><li><a href="student-3.html">物理小年會</a></li><li><a href="student-4.html">獎學金</a></li><li><a href="student-5.html">學生活動空間</a></li><li><a href="student-6.html">學生獲獎紀錄</a></li><li><a href="student-7.html">研究生論文</a></li><li><a href="student-8.html">學生國外差旅</a></li><li><a href="student-9.html">相關學程</a></li><li><a href="student-10.html">物理系刊</a></li></ul></li><li><a href="emi-1.html">EMI專區</a><ul><li><a href="emi-1.html">EMI專區</a></li></ul></li><li><a href="highschool-1.html">高中生專區</a><ul><li><a href="highschool-1.html">高中生專區</a></li><li><a href="highschool-2.html">申請入學資訊</a></li><li><a href="highschool-3.html">特殊選才資訊</a></li></ul></li><li><a href="alumni-1.html">系友專區</a><ul><li><a href="alumni-1.html">系友專區</a></li></ul></li><li><a href="news-1.html">所有公告</a><ul><li><a href="news-1.html">所有公告</a></li></ul></li></ul>
 </nav>
 
 
@@ -672,504 +692,508 @@ a.vid-item-link{display:block;padding:14px 18px;color:inherit;text-decoration:no
 
 <div id="content" role="main" tabindex="-1">
   <div id="list-view">
-<h2 class="section-heading">所有公告 <span class="section-count" id="news-count">4014 則</span></h2>
+<h2 class="section-heading">所有公告 <span class="section-count" id="news-count">4190 則</span></h2>
 <div class="news-toolbar">
   <select class="news-year-sel" id="news-year" aria-label="依年份篩選公告"><option value="">全部年份</option><option value="2026">2026</option><option value="2025">2025</option><option value="2024">2024</option><option value="2023">2023</option><option value="2022">2022</option><option value="2021">2021</option><option value="2020">2020</option><option value="2019">2019</option><option value="2018">2018</option><option value="2017">2017</option><option value="2016">2016</option><option value="2015">2015</option><option value="2014">2014</option><option value="2013">2013</option><option value="2012">2012</option></select>
 </div>
-<div class="news-tabs" id="news-tabs"><button class="news-tab active">全部<span class="n">4014</span></button><button class="news-tab">獎學金<span class="n">367</span></button><button class="news-tab">其他<span class="n">2416</span></button><button class="news-tab">招生<span class="n">302</span></button><button class="news-tab">研討會<span class="n">93</span></button><button class="news-tab">演講<span class="n">789</span></button><button class="news-tab">考試<span class="n">57</span></button><button class="news-tab">計畫<span class="n">31</span></button><button class="news-tab">高中生<span class="n">50</span></button></div>
+<div class="news-tabs" id="news-tabs"><button class="news-tab active">全部<span class="n">4190</span></button><button class="news-tab">其他<span class="n">2505</span></button><button class="news-tab">演講<span class="n">838</span></button><button class="news-tab">招生<span class="n">309</span></button><button class="news-tab">獎學金<span class="n">394</span></button><button class="news-tab">研討會<span class="n">95</span></button><button class="news-tab">考試<span class="n">74</span></button><button class="news-tab">計畫<span class="n">32</span></button><button class="news-tab">高中生<span class="n">51</span></button></div>
 <div id="news-list"><details class="news-item"><summary class="news-summary"><div class="news-item-row">
-    <span class="news-badge">獎學金</span>
-    <div class="news-item-title">NIMS Internship Program</div>
-    <div class="news-item-date">2026-06-05</div>
-  </div></summary><div class="news-item-body">
-    <div class="news-meta-line">🗓 2026-06-05　📋 發布者：許慧君</div>
-    <div class="news-body-text">Provide undergraduate and graduate students with technical experience of cutting-edge research activities in the field of materials and science</div>
-    <div class="news-links-block"><a href="https://www.nims.go.jp/eng/hr-development/internship.html" target="_blank" rel="noopener">🔗 https://www.nims.go.jp/eng/hr-development/internship.html</a></div>
-    
-  </div></details><details class="news-item"><summary class="news-summary"><div class="news-item-row">
-    <span class="news-badge">獎學金</span>
-    <div class="news-item-title">教育部114學年度「大專校院學生雙語化學習計畫」出國補助申請審核結果公告(第二梯次)</div>
-    <div class="news-item-date">2026-06-02</div>
-  </div></summary><div class="news-item-body">
-    <div class="news-meta-line">🗓 2026-06-02　📋 發布者：許慧君</div>
-    <div class="news-body-text">恭喜以下同學獲獎
-
-請獲補助同學留意Email通知，內有經費補助重要訊息。
-
-博士班 113282005 張容誌
-博士班 114282001 潘勤華
-學士班 111202505 陳山榆
-碩士班 114222020 陳俊翰</div>
-    
-    
-  </div></details><details class="news-item"><summary class="news-summary"><div class="news-item-row">
     <span class="news-badge">其他</span>
-    <div class="news-item-title">國立中央大學-停水施工公告</div>
-    <div class="news-item-date">2026-06-12</div>
+    <div class="news-item-title">健雄館施工公告1151118-1120</div>
+    <div class="news-item-date">2026-11-13</div>
   </div></summary><div class="news-item-body">
-    <div class="news-meta-line">🗓 2026-06-12　📋 發布者：許慧君</div>
-    <div class="news-body-text">【緊急停水通知】
+    <div class="news-meta-line">🗓 2026-11-13　📋 發布者：許慧君</div>
+    <div class="news-body-text">健雄館施工公告 Download</div>
+    <div class="news-links-block"><a href="../files/news/attachments/2026/11/%E5%81%A5%E9%9B%84%E9%A4%A8%E6%96%BD%E5%B7%A5%E5%85%AC%E5%91%8A-1.pdf" target="_blank" rel="noopener">🔗 健雄館施工公告</a></div>
+    <div class="news-src-link"><a href="https://www.phy.ncu.edu.tw/?post_type=news&amp;p=62188" target="_blank" rel="noopener">查看原始公告 →</a></div>
+  </div></details><details class="news-item"><summary class="news-summary"><div class="news-item-row">
+    <span class="news-badge">演講</span>
+    <div class="news-item-title">Complex System and Biophysics Seminar_20261119</div>
+    <div class="news-item-date">2026-11-13</div>
+  </div></summary><div class="news-item-body">
+    <div class="news-meta-line">🗓 2026-11-13　📋 發布者：許慧君</div>
+    <div class="news-body-text">Complex System and Biophysics Seminar_20261119 Download</div>
+    <div class="news-links-block"><a href="../files/news/attachments/2026/11/Complex-System-and-Biophysics-Seminar_20261119.pdf" target="_blank" rel="noopener">🔗 Complex System and Biophysics Seminar_20261119</a></div>
+    <div class="news-src-link"><a href="https://www.phy.ncu.edu.tw/?post_type=news&amp;p=62152" target="_blank" rel="noopener">查看原始公告 →</a></div>
+  </div></details><details class="news-item"><summary class="news-summary"><div class="news-item-row">
+    <span class="news-badge">演講</span>
+    <div class="news-item-title">Colloquium_20261117_Which-source information for three indistinguishable sources: A weak path-marking analysis</div>
+    <div class="news-item-date">2026-11-11</div>
+  </div></summary><div class="news-item-body">
+    <div class="news-meta-line">🗓 2026-11-11　📋 發布者：許慧君</div>
+    <div class="news-body-text">Colloquium_20261117 Download</div>
+    <div class="news-links-block"><a href="../files/news/attachments/2026/11/Colloquium_20261117.pdf" target="_blank" rel="noopener">🔗 Colloquium_20261117</a></div>
+    <div class="news-src-link"><a href="https://www.phy.ncu.edu.tw/?post_type=news&amp;p=62121" target="_blank" rel="noopener">查看原始公告 →</a></div>
+  </div></details><details class="news-item"><summary class="news-summary"><div class="news-item-row">
+    <span class="news-badge">演講</span>
+    <div class="news-item-title">研究生看過來！畢業不卡關，歡迎參加圖書館講習會</div>
+    <div class="news-item-date">2026-11-11</div>
+  </div></summary><div class="news-item-body">
+    <div class="news-meta-line">🗓 2026-11-11　📋 發布者：許慧君</div>
+    <div class="news-body-text">為讓畢業生順利通過畢業程序，圖書館將舉辦兩場 線上講習 。
 
-因發生緊急停水狀況，請全體師生節約用水。待水塔儲水耗盡後，館內將全面停水，敬請預先因應。
+第一場「 Turnitin 論文比對系統講習 」
+日期：115年11月18日(週三)
+時間：中午時段12:00-12:30
 
-以下地點洗手台下方放置小型儲水桶備用：
+第二場「 博碩論文上傳/繳交講習 」
+日期：115年11月26日(週四)
+時間：中午時段12:00-12:30
 
-1～7樓女生廁所
-2樓、6樓、7樓男生廁所
-如有需要，歡迎少量取用，切勿浪費。
+歡迎畢業生及系所人員參加，
+請至Portal的活動報名系統報名，或直接點選以下網址：
+報名連結： https://cis.ncu.edu.tw/iNCU/messageNotice/activityManagement/activity/2607
 
-感謝您的配合。
+※無法參加講習者亦可參考中英文版的影音與文字手冊：
 
-事由：科學二館與友好之櫻中間道路幹管破裂漏水緊急搶修。
+1.影音版網址： https://www.youtube.com/playlist?list=PL0GOa0AhJ0nX0gdREXbjfxZP06LOv_n7i
+2.文字版網址： https://rapid.lib.ncu.edu.tw/libweek/guide/index.html
 
-各位師生：
-因科學二館與友好之櫻中間道路幹管突發破裂，導致供水受到影響，目前已由相關單位緊急搶修中。為維護生活品質，工程人員正全力處理，請大家耐心等候。造成不便，敬請見諒。
-施工中，不便之處敬祈見諒，施工中會停止供水，如遇有施工障礙或陣雨，可能延後供水。
-
-受影響區域：
-全校自來水、地下水停水(含中大新村)。
-
-施工位置：
-游泳池周邊自來水、地下水幹管。
-
-施工日期及時間：
-115年6月13日(星期六)。上午08：00至下午17:00。
- 
-施工廠商：京融水電工程有限公司
-施工廠商電話：0932093643 
-營繕組電話：03-4227151#57307 謝先生
-總務處 啟</div>
-    
-    
+國立中央大學圖書館推廣組 敬上</div>
+    <div class="news-links-block"><a href="https://cis.ncu.edu.tw/iNCU/messageNotice/activityManagement/activity/2607" target="_blank" rel="noopener">🔗 https://cis.ncu.edu.tw/iNCU/messageNotice/activityManagement/activity/2607</a><a href="https://www.youtube.com/playlist?list=PL0GOa0AhJ0nX0gdREXbjfxZP06LOv_n7i" target="_blank" rel="noopener">🔗 https://www.youtube.com/playlist?list=PL0GOa0AhJ0nX0gdREXbjfxZP06LOv_n7i</a><a href="https://rapid.lib.ncu.edu.tw/libweek/guide/index.html" target="_blank" rel="noopener">🔗 https://rapid.lib.ncu.edu.tw/libweek/guide/index.html</a></div>
+    <div class="news-src-link"><a href="https://www.phy.ncu.edu.tw/?post_type=news&amp;p=62118" target="_blank" rel="noopener">查看原始公告 →</a></div>
+  </div></details><details class="news-item"><summary class="news-summary"><div class="news-item-row">
+    <span class="news-badge">演講</span>
+    <div class="news-item-title">Complex System and Biophysics Seminar_20261112</div>
+    <div class="news-item-date">2026-11-06</div>
+  </div></summary><div class="news-item-body">
+    <div class="news-meta-line">🗓 2026-11-06　📋 發布者：許慧君</div>
+    <div class="news-body-text">Complex System and Biophysics Seminar_20261112 Download</div>
+    <div class="news-links-block"><a href="../files/news/attachments/2026/11/Complex-System-and-Biophysics-Seminar_20261112.pdf" target="_blank" rel="noopener">🔗 Complex System and Biophysics Seminar_20261112</a></div>
+    <div class="news-src-link"><a href="https://www.phy.ncu.edu.tw/?post_type=news&amp;p=61969" target="_blank" rel="noopener">查看原始公告 →</a></div>
   </div></details><details class="news-item"><summary class="news-summary"><div class="news-item-row">
     <span class="news-badge">招生</span>
-    <div class="news-item-title">『114學年國立中央大學物理學系五年取得學、碩士學位』獲推薦名單</div>
-    <div class="news-item-date">2026-05-26</div>
+    <div class="news-item-title">116學年度碩士班甄試入學第一梯次錄取名單(僅初試直接錄取)</div>
+    <div class="news-item-date">2026-11-05</div>
   </div></summary><div class="news-item-body">
-    <div class="news-meta-line">🗓 2026-05-26　📋 發布者：許慧君</div>
-    <div class="news-body-text">『114學年國立中央大學物理學系五年取得學、碩士學位』獲推薦名單(依學號排序)共12位：
-111409506、112202006、112202010、112202012
-112202013、112202017、112202028、112202501
-112202503、112202516、112202517、112203016
-注意事項：獲推薦之學生
-1.&nbsp;仍須報名下學年度本系碩士班甄試，報名時仍需依報名簡章規定，檢附包含指導教授在內至少兩封推薦書、專題研究報告(需符合註一之要求)與未來研究計畫等資料。
-2.&nbsp;如未能於大四取得學士學位即喪失資格。
-註一：專題研究報告格式要求：
-(1) 報告不得少於6頁。
-(2) 版面設定：A4紙，即長29.7公分，寬21公分。
-(3) 格式：中文打字規格為每行繕打（行間不另留間距），英文打字規格為Single Space。
-(4) 字體：以中英文撰寫均可。英文使用Times New Roman Font，中文使用標楷體，字體大小以12號為主。
-理學院物理系五年取得學碩士學位推薦辦法1120926系務會議通過Download</div>
-    <div class="news-links-block"><a href="https://www.phy.ncu.edu.tw/wp-content/uploads/2026/05/理學院物理系五年取得學碩士學位推薦辦法1120926系務會議通過.pdf" target="_blank" rel="noopener">🔗 理學院物理系五年取得學碩士學位推薦辦法1120926系務會議通過</a><a href="https://www.phy.ncu.edu.tw/wp-content/uploads/2026/05/理學院物理系五年取得學碩士學位推薦辦法1120926系務會議通過.pdf" target="_blank" rel="noopener">🔗 Download</a></div>
-    <div class="news-src-link"><a href="https://www.phy.ncu.edu.tw/news/%e3%80%8e114%e5%ad%b8%e5%b9%b4%e5%9c%8b%e7%ab%8b%e4%b8%ad%e5%a4%ae%e5%a4%a7%e5%ad%b8%e7%89%a9%e7%90%86%e5%ad%b8%e7%b3%bb%e4%ba%94%e5%b9%b4%e5%8f%96%e5%be%97%e5%ad%b8%e3%80%81%e7%a2%a9%e5%a3%ab-3/" target="_blank" rel="noopener">查看原始公告 →</a></div>
+    <div class="news-meta-line">🗓 2026-11-05　📋 發布者：許慧君</div>
+    <div class="news-body-text">https://admission.ncu.edu.tw/p/406-1024-14019,r598.php?Lang=zh-tw
+
+初試直接錄取者: 初試成績單、報到通知 於11/06 以掛號郵寄至通訊地址</div>
+    <div class="news-links-block"><a href="https://admission.ncu.edu.tw/p/406-1024-14019,r598.php?Lang=zh-tw" target="_blank" rel="noopener">🔗 https://admission.ncu.edu.tw/p/406-1024-14019,r598.php?Lang=zh-tw</a></div>
+    <div class="news-src-link"><a href="https://www.phy.ncu.edu.tw/?post_type=news&amp;p=61965" target="_blank" rel="noopener">查看原始公告 →</a></div>
   </div></details><details class="news-item"><summary class="news-summary"><div class="news-item-row">
     <span class="news-badge">其他</span>
-    <div class="news-item-title">S4-717暫停開放公告</div>
-    <div class="news-item-date">2026-05-25</div>
+    <div class="news-item-title">[115年11月8日週日] 國立中央大學核心及重要系統異地備援演練公告</div>
+    <div class="news-item-date">2026-11-05</div>
   </div></summary><div class="news-item-body">
-    <div class="news-meta-line">🗓 2026-05-25　📋 發布者：許慧君</div>
-    <div class="news-body-text">05/26(二)Open House
-05/28(四)實驗物理課(陳俞融)
-06/03(三)理學院EMI助教交流會
-06/05(五)理學院英文演講比賽
-06/12(五)理學院外籍生交流會
-06/13(六)物理小年會
-06/14(日)物理系迎新輔訓
-非活動相關者請勿進入
-學生自習請改至 721 讀書室
-討論活動請多加利用各樓層電梯前討論區 及 627紀念書房
-造成不便，敬請見諒，謝謝合作。</div>
+    <div class="news-meta-line">🗓 2026-11-05　📋 發布者：許慧君</div>
+    <div class="news-body-text">發布日期 : 2026-11-02 公告單位 : 電子計算機中心
+
+為驗證本校核心及重要系統之異地備援系統運作，
+電算中心將於115年11月8日(週日) 9:00-18:00，進行異地備援之環境與自動化災難復原系統運作及功能驗證。
+
+演練範圍之系統與所有需透過Portal認證登入之系統，於演練期間皆無法登入；
+非核心相關系統亦無法使用。請您提早安排相關作業，避免受影響。</div>
     
-    <div class="news-src-link"><a href="https://www.phy.ncu.edu.tw/news/s4-717%e6%9a%ab%e5%81%9c%e9%96%8b%e6%94%be%e5%85%ac%e5%91%8a-10/" target="_blank" rel="noopener">查看原始公告 →</a></div>
+    <div class="news-src-link"><a href="https://www.phy.ncu.edu.tw/?post_type=news&amp;p=61961" target="_blank" rel="noopener">查看原始公告 →</a></div>
   </div></details><details class="news-item"><summary class="news-summary"><div class="news-item-row">
     <span class="news-badge">其他</span>
-    <div class="news-item-title">115年05月23日-114學年度畢業照及畢業典禮</div>
-    <div class="news-item-date">2026-05-25</div>
+    <div class="news-item-title">重力與場論組研究室誠徵研究助理2位</div>
+    <div class="news-item-date">2026-11-05</div>
   </div></summary><div class="news-item-body">
-    <div class="news-meta-line">🗓 2026-05-25　📋 發布者：許慧君</div>
-    <div class="news-body-text">更多相片陸續更新中
-https://photos.app.goo.gl/62r9vPB1bRnMBghS7</div>
-    <div class="news-links-block"><a href="https://photos.app.goo.gl/62r9vPB1bRnMBghS7" target="_blank" rel="noopener">🔗 https://photos.app.goo.gl/62r9vPB1bRnMBghS7</a></div>
-    <div class="news-src-link"><a href="https://www.phy.ncu.edu.tw/news/115%e5%b9%b405%e6%9c%8823%e6%97%a5-114%e5%ad%b8%e5%b9%b4%e5%ba%a6%e7%95%a2%e6%a5%ad%e7%85%a7%e5%8f%8a%e7%95%a2%e6%a5%ad%e5%85%b8%e7%a6%ae/" target="_blank" rel="noopener">查看原始公告 →</a></div>
-  </div></details><details class="news-item"><summary class="news-summary"><div class="news-item-row">
-    <span class="news-badge">其他</span>
-    <div class="news-item-title">115學年度第1學期課程教學助教志願調查1150525</div>
-    <div class="news-item-date">2026-05-25</div>
-  </div></summary><div class="news-item-body">
-    <div class="news-meta-line">🗓 2026-05-25　📋 發布者：許慧君</div>
-    <div class="news-body-text">中央大學物理系公告-115學年度第1學期課程教學助教志願調查
-NCU Physics Departmental Notice-2026/2027 First Semester Teaching Assistant Application Form
-物理系研究生欲申請擔任課程教學助教者，請於115年5月31日前填寫『課程教學助教志願表』(https://forms.gle/ZbTYtMT5guR3wpvVA)。
-Physics Department graduate students who wish to serve as teaching assistants (TA), please fill in the TA Application Form before May 31, 2026 . (https://forms.gle/ZbTYtMT5guR3wpvVA)。
-依研究生修業規定，修業期間碩士生至少需擔任一學期（上下學期皆可）課程助教、博士生至少需擔任兩學期（上下學期各一）課程助教，方可畢業。
-The Graduate Student’s Course Regulations require master students to serve as TAs for at least one semester (once in either semester), while doctoral students must serve for at least two semesters (once in both semesters) as part of the criteria for graduation.
-115-1助教TADownload
-國立中央大學物理系研究生獎助學金辦法20210708系務會議通過Download</div>
-    <div class="news-links-block"><a href="https://forms.gle/ZbTYtMT5guR3wpvVA" target="_blank" rel="noopener">🔗 https://forms.gle/ZbTYtMT5guR3wpvVA</a><a href="https://forms.gle/ZbTYtMT5guR3wpvVA" target="_blank" rel="noopener">🔗 https://forms.gle/ZbTYtMT5guR3wpvVA</a><a href="https://www.phy.ncu.edu.tw/wp-content/uploads/2026/05/115-1助教TA.pdf" target="_blank" rel="noopener">🔗 115-1助教TA</a></div>
-    <div class="news-src-link"><a href="https://www.phy.ncu.edu.tw/news/115%e5%ad%b8%e5%b9%b4%e5%ba%a6%e7%ac%ac1%e5%ad%b8%e6%9c%9f%e8%aa%b2%e7%a8%8b%e6%95%99%e5%ad%b8%e5%8a%a9%e6%95%99%e5%bf%97%e9%a1%98%e8%aa%bf%e6%9f%a51150525/" target="_blank" rel="noopener">查看原始公告 →</a></div>
-  </div></details><details class="news-item"><summary class="news-summary"><div class="news-item-row">
-    <span class="news-badge">研討會</span>
-    <div class="news-item-title">CHiP International Gravitational Wave Summer School 2026</div>
-    <div class="news-item-date">2026-05-20</div>
-  </div></summary><div class="news-item-body">
-    <div class="news-meta-line">🗓 2026-05-20　📋 發布者：許慧君</div>
-    <div class="news-body-text">Summer Chip poster A0 SIZE colorDownload</div>
-    <div class="news-links-block"><a href="https://www.phy.ncu.edu.tw/wp-content/uploads/2026/05/Summer-Chip-poster-A0-SIZE-color.pdf" target="_blank" rel="noopener">🔗 Summer Chip poster A0 SIZE color</a><a href="https://www.phy.ncu.edu.tw/wp-content/uploads/2026/05/Summer-Chip-poster-A0-SIZE-color.pdf" target="_blank" rel="noopener">🔗 Download</a></div>
-    <div class="news-src-link"><a href="https://www.phy.ncu.edu.tw/news/chip-international-gravitational-wave-summer-school-2026/" target="_blank" rel="noopener">查看原始公告 →</a></div>
-  </div></details><details class="news-item"><summary class="news-summary"><div class="news-item-row">
-    <span class="news-badge">其他</span>
-    <div class="news-item-title">重力波實驗室誠徵博士後研究員1名</div>
-    <div class="news-item-date">2026-05-20</div>
-  </div></summary><div class="news-item-body">
-    <div class="news-meta-line">🗓 2026-05-20　📋 發布者：許慧君</div>
-    <div class="news-body-text">【徵才單位】：國立中央大學物理系重力波實驗室。
-【工作職缺】：博士後研究員1名。
-【薪資待遇】：依據國家科學及技術委員會薪資標準(有相關經驗可提敘)。
-【起聘時間】：2026/07/01~2026/07/31。
-【徵求條件】：具國內、外物理相關系所之博士學位
-【工作內容】：執行研究計畫，數據分析。
-【工作地點】：國立中央大學統物理系（桃園市中壢區中大路300號 健雄館）。
-【檢附資料】：履歷、自傳、博士論文及發表著作等相關資料
-【應徵方式】：
-1.應徵者請備妥電子資料，合併為一份 PDF 檔，檔名為「姓名_重力波實驗室博士後研究員」。資料審核通過者將通知面試時間,未通過者恕不通知。
-2.將相關應徵文件於2026/06/15前e-mail至林助理：vivianbabylin@gmail.com</div>
+    <div class="news-meta-line">🗓 2026-11-05　📋 發布者：許慧君</div>
+    <div class="news-body-text">【資格條件】
+
+1. 碩士學歷。
+
+2. 具物理數據分析及模擬經驗。
+
+3. 具英文閱讀書寫及溝通能力
+
+【工作內容】參與自發量子粒子產生的理論計算以及彎曲時空中波傳播的研究。
+
+【薪資】 依照本校「 國立中央大學計畫專任助理報酬標準表」 辦理。
+
+【工作地點】中央大學 物理系
+
+【連絡方式】請將英文履歷表、最高學歷畢業證書，E-mail：hilary65340@gmail.com，主旨請註明：應徵專任助理(應徵者姓名)。
+
+【備註】書審合格者將通知面試，不符合者，恕不另行通知。</div>
     
-    <div class="news-src-link"><a href="https://www.phy.ncu.edu.tw/news/%e9%87%8d%e5%8a%9b%e6%b3%a2%e5%af%a6%e9%a9%97%e5%ae%a4%e8%aa%a0%e5%be%b5%e5%8d%9a%e5%a3%ab%e5%be%8c%e7%a0%94%e7%a9%b6%e5%93%a11%e5%90%8d/" target="_blank" rel="noopener">查看原始公告 →</a></div>
+    <div class="news-src-link"><a href="https://www.phy.ncu.edu.tw/?post_type=news&amp;p=61959" target="_blank" rel="noopener">查看原始公告 →</a></div>
+  </div></details><details class="news-item"><summary class="news-summary"><div class="news-item-row">
+    <span class="news-badge">其他</span>
+    <div class="news-item-title">物理系清潔公告</div>
+    <div class="news-item-date">2026-11-04</div>
+  </div></summary><div class="news-item-body">
+    <div class="news-meta-line">🗓 2026-11-04　📋 發布者：許慧君</div>
+    <div class="news-body-text">日期：115年11月11日（三）
+
+時間：08:00–17:00
+地點：健雄館1F–7F垃圾間
+
+清潔工事項目： 天花板蛛網清除、牆面髒污刷洗、垃圾桶外觀擦拭、地板清洗
+
+施工期間可能產生些許噪音及粉塵，造成不便，敬請見諒。
+
+施工期間，該樓層垃圾間將暫停使用，請改至其他樓層使用，造成不便，敬請配合。</div>
+    
+    <div class="news-src-link"><a href="https://www.phy.ncu.edu.tw/?post_type=news&amp;p=61950" target="_blank" rel="noopener">查看原始公告 →</a></div>
+  </div></details><details class="news-item"><summary class="news-summary"><div class="news-item-row">
+    <span class="news-badge">其他</span>
+    <div class="news-item-title">卓越研究促進方案-115年論文及產學貢獻獎獲獎名單</div>
+    <div class="news-item-date">2026-11-03</div>
+  </div></summary><div class="news-item-body">
+    <div class="news-meta-line">🗓 2026-11-03　📋 發布者：許慧君</div>
+    <div class="news-body-text">頂尖期刊論文貢獻獎:郭家銘
+
+傑出論文貢獻獎:井上優貴、林孟凱、徐翰、陳仕宏、陳永富、陳江梅、陳俞融、陳宣毅、楊仲準、廖文德
+
+優良論文貢獻獎:田溶根、江祖永、唐毓慧、陸大安、黎璧賢、瞿怡仁、羅夢凡
+
+傑出產學貢獻獎:朱旭新
+
+優良產學貢獻獎:陳永富、羅夢凡
+
+恭喜獲獎老師~
+
+國立中央大學論文及產學貢獻獎勵要點 Download</div>
+    <div class="news-links-block"><a href="../files/news/attachments/2026/11/%E5%9C%8B%E7%AB%8B%E4%B8%AD%E5%A4%AE%E5%A4%A7%E5%AD%B8%E8%AB%96%E6%96%87%E5%8F%8A%E7%94%A2%E5%AD%B8%E8%B2%A2%E7%8D%BB%E7%8D%8E%E5%8B%B5%E8%A6%81%E9%BB%9E.pdf" target="_blank" rel="noopener">🔗 國立中央大學論文及產學貢獻獎勵要點</a></div>
+    <div class="news-src-link"><a href="https://www.phy.ncu.edu.tw/?post_type=news&amp;p=61946" target="_blank" rel="noopener">查看原始公告 →</a></div>
   </div></details><details class="news-item"><summary class="news-summary"><div class="news-item-row">
     <span class="news-badge">演講</span>
-    <div class="news-item-title">Colloquium_20260526_Uncovering the Physical Principles of Life with Artificial Cells - Symmetry Breaking and Energy Conversion of Active Cytoskeleton</div>
-    <div class="news-item-date">2026-05-20</div>
+    <div class="news-item-title">Colloquium_20261110_Using Gravitational Lensing to Study Dark Matter and Cosmology</div>
+    <div class="news-item-date">2026-11-03</div>
   </div></summary><div class="news-item-body">
-    <div class="news-meta-line">🗓 2026-05-20　📋 發布者：許慧君</div>
-    <div class="news-body-text">Colloquium_20260526Download</div>
-    <div class="news-links-block"><a href="https://www.phy.ncu.edu.tw/wp-content/uploads/2026/05/Colloquium_20260526.pdf" target="_blank" rel="noopener">🔗 Colloquium_20260526</a><a href="https://www.phy.ncu.edu.tw/wp-content/uploads/2026/05/Colloquium_20260526.pdf" target="_blank" rel="noopener">🔗 Download</a></div>
-    <div class="news-src-link"><a href="https://www.phy.ncu.edu.tw/news/colloquium_20260526_uncovering-the-physical-principles-of-life-with-artificial-cells-symmetry-breaking-and-energy-conversion-of-active-cytoskeleton/" target="_blank" rel="noopener">查看原始公告 →</a></div>
+    <div class="news-meta-line">🗓 2026-11-03　📋 發布者：許慧君</div>
+    <div class="news-body-text">Colloquium_20261110 Download</div>
+    <div class="news-links-block"><a href="../files/news/attachments/2026/11/Colloquium_20261110-1.pdf" target="_blank" rel="noopener">🔗 Colloquium_20261110</a></div>
+    <div class="news-src-link"><a href="https://www.phy.ncu.edu.tw/?post_type=news&amp;p=61940" target="_blank" rel="noopener">查看原始公告 →</a></div>
+  </div></details><details class="news-item"><summary class="news-summary"><div class="news-item-row">
+    <span class="news-badge">演講</span>
+    <div class="news-item-title">防制詐騙專題宣導課程</div>
+    <div class="news-item-date">2026-11-02</div>
+  </div></summary><div class="news-item-body">
+    <div class="news-meta-line">🗓 2026-11-02　📋 發布者：許慧君</div>
+    <div class="news-body-text">近年資通訊發展飛快，人工智慧、虛擬資產蓬勃發展，詐騙集團不當利用科技工具，致使詐欺犯罪惡潮層出不窮。有鑒於此，特辦理本場詐騙防制線上研習，希望達成「強化同學防詐意識、減少發生數、降低財損數」3大目標，為全校師生打造更安全的生活環境
+
+一、活動：115年11月17日(二)上午0930-1130時，辦理防制詐騙專題課程
+
+二、主講人：本校生輔組姜德剛專員(教育部防制詐騙宣導種子師資)
+
+三、主題：「防制詐騙宣導」
+
+四、參加人員核予研習時數2小時。
+
+五、研習地點：教研大樓一樓羅家倫講堂。
+
+六、即日起採Portal線上報名方式，「便捷窗口」→ 活動報名系統2.0報名端→「115學年度第1學期-防制詐騙宣導活動」</div>
+    
+    <div class="news-src-link"><a href="https://www.phy.ncu.edu.tw/?post_type=news&amp;p=61920" target="_blank" rel="noopener">查看原始公告 →</a></div>
+  </div></details><details class="news-item"><summary class="news-summary"><div class="news-item-row">
+    <span class="news-badge">演講</span>
+    <div class="news-item-title">Complex System and Biophysics Seminar_20261105</div>
+    <div class="news-item-date">2026-10-30</div>
+  </div></summary><div class="news-item-body">
+    <div class="news-meta-line">🗓 2026-10-30　📋 發布者：許慧君</div>
+    <div class="news-body-text">Complex System and Biophysics Seminar_20261105 Download</div>
+    <div class="news-links-block"><a href="../files/news/attachments/2026/10/Complex-System-and-Biophysics-Seminar_20261105.pdf" target="_blank" rel="noopener">🔗 Complex System and Biophysics Seminar_20261105</a></div>
+    <div class="news-src-link"><a href="https://www.phy.ncu.edu.tw/?post_type=news&amp;p=61916" target="_blank" rel="noopener">查看原始公告 →</a></div>
+  </div></details><details class="news-item"><summary class="news-summary"><div class="news-item-row">
+    <span class="news-badge">招生</span>
+    <div class="news-item-title">116學年度研究所甄試-物理系碩士班初試審查結果</div>
+    <div class="news-item-date">2026-10-29</div>
+  </div></summary><div class="news-item-body">
+    <div class="news-meta-line">🗓 2026-10-29　📋 發布者：許慧君</div>
+    <div class="news-body-text">初試直接錄取名單 將於 11/06 由本校招生組統一放榜公告 https://admission.ncu.edu.tw/p/412-1024-2359.php
+
+初試審查結果文件
+* 初試直接錄取者 收到文件 : 初試成績單、報到通知 (11/06 本校統一放榜後以掛號郵寄至通訊地址)
+* 可參加11/06複試者 收到文件 : 初試成績單、複試通知函、複試報到時間表、交通資訊 (10/29以掛號郵寄至通訊地址)
+* 初試未通過者 收到文件 : 初試成績單 (10/29以掛號郵寄至通訊地址)
+
+可參加複試者
+
+簡報電子檔請先於115年11月04日(星期三)10: 00前Email電子檔至corona@ncu.edu.tw，檔名：【准考證號-姓名】，當日亦請務必隨身攜帶簡報電子檔以備用。
+
+*考生憑複試(口試)通知(須蓋有系所單位戳章)，口試當日免收停車費。
+*考生車輛有eTag停車費自動扣款者，出校門時除出示複試(口試)通知外，並請告知警衛eTag請勿扣款，未告知致扣款者，恕不退費。
+
+116甄試複試通知單 Download</div>
+    <div class="news-links-block"><a href="https://admission.ncu.edu.tw/p/412-1024-2359.php" target="_blank" rel="noopener">🔗 https://admission.ncu.edu.tw/p/412-1024-2359.php</a><a href="../files/news/attachments/2026/10/116%E7%94%84%E8%A9%A6%E8%A4%87%E8%A9%A6%E9%80%9A%E7%9F%A5%E5%96%AE-1.pdf" target="_blank" rel="noopener">🔗 116甄試複試通知單</a></div>
+    <div class="news-src-link"><a href="https://www.phy.ncu.edu.tw/?post_type=news&amp;p=61903" target="_blank" rel="noopener">查看原始公告 →</a></div>
+  </div></details><details class="news-item"><summary class="news-summary"><div class="news-item-row">
+    <span class="news-badge">演講</span>
+    <div class="news-item-title">【圖書館線上講習】Scopus文獻查找(10/29)、JCR期刊評估(11/6)、EndNote書目管理(11/2)，三大工具補充您的研究量能！</div>
+    <div class="news-item-date">2026-10-28</div>
+  </div></summary><div class="news-item-body">
+    <div class="news-meta-line">🗓 2026-10-28　📋 發布者：許慧君</div>
+    <div class="news-body-text">10/29 ( 四) 15:00-16:00 ｜ Scopus 論文查找與引文分析 ( 就在明天下午！趕緊手刀報名)
+
+彙集全球精華文獻，更快掌握文獻脈絡，精準鎖定領域核心研究。
+
+11/2 ( 一) 14:00-16:00 ｜ EndNote 書目管理軟體
+
+寫論文不崩潰，一鍵搞定參考文獻格式排版，再讓AI輔助為您加持。
+
+11/6 ( 五) 13:00-14:00 ｜ JCR 期刊評比工具
+
+學術投稿必備，快速評估與挑選高影響力期刊。
+
+全程採用 Webex 線上授課，填寫報名表即可取得教室連結。
+[ 立即報名取得課程連結]</div>
+    <div class="news-links-block"><a href="https://cis.ncu.edu.tw/iNCU/messageNotice/activityManagement/activity/2212" target="_blank" rel="noopener">🔗 [ 立即報名取得課程連結]</a></div>
+    <div class="news-src-link"><a href="https://www.phy.ncu.edu.tw/?post_type=news&amp;p=61909" target="_blank" rel="noopener">查看原始公告 →</a></div>
+  </div></details><details class="news-item"><summary class="news-summary"><div class="news-item-row">
+    <span class="news-badge">其他</span>
+    <div class="news-item-title">11/6(五)教室異動公告</div>
+    <div class="news-item-date">2026-10-28</div>
+  </div></summary><div class="news-item-body">
+    <div class="news-meta-line">🗓 2026-10-28　📋 發布者：許慧君</div>
+    <div class="news-body-text">教室異動公告 Download</div>
+    <div class="news-links-block"><a href="../files/news/attachments/2026/10/%E6%95%99%E5%AE%A4%E7%95%B0%E5%8B%95%E5%85%AC%E5%91%8A.pdf" target="_blank" rel="noopener">🔗 教室異動公告</a></div>
+    <div class="news-src-link"><a href="https://www.phy.ncu.edu.tw/?post_type=news&amp;p=61897" target="_blank" rel="noopener">查看原始公告 →</a></div>
   </div></details><details class="news-item"><summary class="news-summary"><div class="news-item-row">
     <span class="news-badge">獎學金</span>
-    <div class="news-item-title">臺北市健鼎關懷教育基金會大學特定科系獎學金</div>
-    <div class="news-item-date">2026-05-20</div>
+    <div class="news-item-title">115學年度國科會博士生獎學金獲獎名單</div>
+    <div class="news-item-date">2026-10-28</div>
   </div></summary><div class="news-item-body">
-    <div class="news-meta-line">🗓 2026-05-20　📋 發布者：許慧君</div>
-    <div class="news-body-text">健鼎基金會大學特定科系申請辦法(1150518更新)Download
-健鼎基金會大學特定科系申請辦法(1150518更新)Download</div>
-    <div class="news-links-block"><a href="https://www.phy.ncu.edu.tw/wp-content/uploads/2026/05/健鼎基金會大學特定科系申請辦法1150518更新.pdf" target="_blank" rel="noopener">🔗 健鼎基金會大學特定科系申請辦法(1150518更新)</a><a href="https://www.phy.ncu.edu.tw/wp-content/uploads/2026/05/健鼎基金會大學特定科系申請辦法1150518更新.pdf" target="_blank" rel="noopener">🔗 Download</a><a href="https://www.phy.ncu.edu.tw/wp-content/uploads/2026/05/健鼎基金會大學特定科系申請辦法1150518更新.doc" target="_blank" rel="noopener">🔗 健鼎基金會大學特定科系申請辦法(1150518更新)</a></div>
-    <div class="news-src-link"><a href="https://www.phy.ncu.edu.tw/news/%e8%87%ba%e5%8c%97%e5%b8%82%e5%81%a5%e9%bc%8e%e9%97%9c%e6%87%b7%e6%95%99%e8%82%b2%e5%9f%ba%e9%87%91%e6%9c%83%e5%a4%a7%e5%ad%b8%e7%89%b9%e5%ae%9a%e7%a7%91%e7%b3%bb%e7%8d%8e%e5%ad%b8%e9%87%91/" target="_blank" rel="noopener">查看原始公告 →</a></div>
+    <div class="news-meta-line">🗓 2026-10-28　📋 發布者：許慧君</div>
+    <div class="news-body-text">新申請:唐萬昇、陳佳妍、黃品誠
+
+續申請:蕭晨妤、周禹璇、邱雁、李俊逸、羅振宇、張容誌、潘勤華、林佳靜、龎逸傑
+
+恭喜獲獎同學
+
+本校辦理國科會博士生獎學金實施辦法第二條規定，獲獎勵博士生受領獎助期間不得兼領同屬政府部門獎學金性質經費。
+獲獎名單將函報國科會，並於國科會撥款後追溯自115年9月起撥付獎學金。
+
+附件1 國科會115年試辦方案 Download
+
+附件2 國立中央大學辦理國科會博士生獎學金實施辦法 Download</div>
+    <div class="news-links-block"><a href="../files/news/attachments/2026/10/%E9%99%84%E4%BB%B61-%E5%9C%8B%E7%A7%91%E6%9C%83115%E5%B9%B4%E8%A9%A6%E8%BE%A6%E6%96%B9%E6%A1%88.pdf" target="_blank" rel="noopener">🔗 附件1 國科會115年試辦方案</a><a href="../files/news/attachments/2026/10/%E9%99%84%E4%BB%B62-%E5%9C%8B%E7%AB%8B%E4%B8%AD%E5%A4%AE%E5%A4%A7%E5%AD%B8%E8%BE%A6%E7%90%86%E5%9C%8B%E7%A7%91%E6%9C%83%E5%8D%9A%E5%A3%AB%E7%94%9F%E7%8D%8E%E5%AD%B8%E9%87%91%E5%AF%A6%E6%96%BD%E8%BE%A6%E6%B3%95.pdf" target="_blank" rel="noopener">🔗 附件2 國立中央大學辦理國科會博士生獎學金實施辦法</a></div>
+    <div class="news-src-link"><a href="https://www.phy.ncu.edu.tw/?post_type=news&amp;p=61892" target="_blank" rel="noopener">查看原始公告 →</a></div>
   </div></details><details class="news-item"><summary class="news-summary"><div class="news-item-row">
     <span class="news-badge">演講</span>
-    <div class="news-item-title">碩士生學位考試公告（唐萬昇）</div>
-    <div class="news-item-date">2026-05-20</div>
+    <div class="news-item-title">Colloquium_20261103_Electrochemistry and nuclear fusion meet inside a coin</div>
+    <div class="news-item-date">2026-10-28</div>
   </div></summary><div class="news-item-body">
-    <div class="news-meta-line">🗓 2026-05-20　📋 發布者：許慧君</div>
-    <div class="news-body-text">姓名：唐萬昇
-學號：112222015
-口試日期：115/06/09&nbsp;
-時間：14:30-17:00
-借用地點：621
-論文題目：Atomic-Scale Anisotropy Competition in Cr-Intercalated CrTe2 Ultrathin Films: DFT-SOT-LLG Simulation</div>
-    
-    <div class="news-src-link"><a href="https://www.phy.ncu.edu.tw/news/%e7%a2%a9%e5%a3%ab%e7%94%9f%e5%ad%b8%e4%bd%8d%e8%80%83%e8%a9%a6%e5%85%ac%e5%91%8a%ef%bc%88%e5%94%90%e8%90%ac%e6%98%87%ef%bc%89/" target="_blank" rel="noopener">查看原始公告 →</a></div>
+    <div class="news-meta-line">🗓 2026-10-28　📋 發布者：許慧君</div>
+    <div class="news-body-text">Colloquium_20261103 Download</div>
+    <div class="news-links-block"><a href="../files/news/attachments/2026/10/Colloquium_20261103.pdf" target="_blank" rel="noopener">🔗 Colloquium_20261103</a></div>
+    <div class="news-src-link"><a href="https://www.phy.ncu.edu.tw/?post_type=news&amp;p=61887" target="_blank" rel="noopener">查看原始公告 →</a></div>
+  </div></details><details class="news-item"><summary class="news-summary"><div class="news-item-row">
+    <span class="news-badge">招生</span>
+    <div class="news-item-title">116學年度大學特殊選才招生物理學系複試通知</div>
+    <div class="news-item-date">2026-10-22</div>
+  </div></summary><div class="news-item-body">
+    <div class="news-meta-line">🗓 2026-10-22　📋 發布者：吳菁穗　🏷 次分類：高中生</div>
+    <div class="news-body-text">116特殊選才複試通知單(網路版) Download
+
+國立中央大學 116學年度大學特殊選才招生 物理學系 初試通過名單
+
+報名人數 20名，初試通過名單 16 名(依准考證號碼)
+
+605010001、605010002、605010003、605010004、605010005、605010006、605010007、605010008、605010010、605010012、605010013、605010014、605010016、605010017、605010019、605010020。
+
+國立中央大學 116 學年度大學特殊選才招生 物理學系 複試通知單
+
+初試成績單及複試通知單於 115年10月22日 以限時郵件寄出 ，敬請注意收件。
+(如於複試前一天仍未收到，請直接下載列印本網頁通知單並攜帶應試)
+
+一、複試日期：115年 10月30日（星期五）
+
+報到時間：請依表列 報到時間 辦理報到。考生須親自辦理報到，逾時未報到者，視為自動放棄應試資格。
+
+報到地點： 健雄館七樓S4-717 。
+
+應攜帶物品：①複試通知單②附照片之有效身分證件。
+
+考生候考區：健雄館S4-717。考生報到後，請依規定於候考區等候，勿隨意離場，三次唱名未到，視同自動放棄應試資格。如遇缺考者，則由現場已報到考生依序遞補進行。
+
+考試時間：預計13:00起依『考試序號』進行口試，每位考生分四階段， 前三階段各8分鐘，共24分鐘；第四階段為共同對談，時間為15:45~17:00，請勿缺席。
+
+二、注意事項：
+
+1.報到時請繳驗複試通知單及身分證件正本，驗畢歸還。
+
+2.機車禁止入校，請停放於校園周邊的機車停車場後，再步行入校。由家長開車入校之考生， 可憑本複試通知單免收停車費 ：入校時 以車牌辨識 直接通行，勿刷悠遊卡或一卡通；離校前請勿至自動繳費機繳費，離校時請走人工車道並出示本通知單即可放行。
+
+3.經濟弱勢考生複試交通費補助辦法及申請表，請於招生簡章網頁→表單下載→下載A-7表格辦理。
+
+如對於本項考試有任何問題，歡迎洽詢 (03) 422-7151 轉分機65300。</div>
+    <div class="news-links-block"><a href="../files/news/attachments/2026/10/116%E7%89%B9%E6%AE%8A%E9%81%B8%E6%89%8D%E8%A4%87%E8%A9%A6%E9%80%9A%E7%9F%A5%E5%96%AE%E7%B6%B2%E8%B7%AF%E7%89%88-1.pdf" target="_blank" rel="noopener">🔗 116特殊選才複試通知單(網路版)</a></div>
+    <div class="news-src-link"><a href="https://www.phy.ncu.edu.tw/?post_type=news&amp;p=61879" target="_blank" rel="noopener">查看原始公告 →</a></div>
   </div></details><details class="news-item"><summary class="news-summary"><div class="news-item-row">
     <span class="news-badge">演講</span>
-    <div class="news-item-title">5/27學術倫理講座</div>
-    <div class="news-item-date">2026-05-18</div>
+    <div class="news-item-title">【線上說明會】英國 University of Surrey 4+1 太空工程雙聯學位</div>
+    <div class="news-item-date">2026-10-22</div>
   </div></summary><div class="news-item-body">
-    <div class="news-meta-line">🗓 2026-05-18　📋 發布者：許慧君</div>
+    <div class="news-meta-line">🗓 2026-10-22　📋 發布者：許慧君</div>
     <div class="news-body-text" style="color:var(--muted)">（無內文）</div>
     
-    <div class="news-src-link"><a href="https://www.phy.ncu.edu.tw/news/5-27%e5%ad%b8%e8%a1%93%e5%80%ab%e7%90%86%e8%ac%9b%e5%ba%a7/" target="_blank" rel="noopener">查看原始公告 →</a></div>
+    <div class="news-src-link"><a href="https://www.phy.ncu.edu.tw/?post_type=news&amp;p=61874" target="_blank" rel="noopener">查看原始公告 →</a></div>
   </div></details><details class="news-item"><summary class="news-summary"><div class="news-item-row">
     <span class="news-badge">其他</span>
-    <div class="news-item-title">S4-717暫停開放公告</div>
-    <div class="news-item-date">2026-05-18</div>
+    <div class="news-item-title">1151028(星期三)清洗健雄館1-10樓窗台</div>
+    <div class="news-item-date">2026-10-21</div>
   </div></summary><div class="news-item-body">
-    <div class="news-meta-line">🗓 2026-05-18　📋 發布者：許慧君</div>
-    <div class="news-body-text">05/19(二)12-17高能活動
-05/20(三)物理系個人申請
-05/21(四)理學院學士班個人申請
-05/23(六)理學院學士班畢業餐會
-05/26(二)物理系高中生open house
-06/03(三)理學院EMI助教交流會
-06/12(五)理學院外籍生交流會
-06/13(六)物理小年會
-非活動相關者請勿進入
-學生自習請改至 721 讀書室
-討論活動請多加利用各樓層電梯前討論區 及 627紀念書房
-造成不便，敬請見諒，謝謝合作。</div>
+    <div class="news-meta-line">🗓 2026-10-21　📋 發布者：許慧君</div>
+    <div class="news-body-text">健雄館一樓靠中大湖安全門(電梯旁)暫停開放!
+
+請靠近窗台之房間使用者，當天請務必關上窗戶，以免汙水潑入室內，不便之處請見諒。
+
+一樓104技佐辦公室
+
+二樓206物理系學會
+
+三樓306實驗物理實驗室
+
+四樓406離子佈植實驗室
+
+五樓506-1低溫物理實驗室
+
+六樓624研究室
+
+七樓724研討室
+
+八樓822.824
+
+九樓914
+
+十樓1012</div>
     
-    <div class="news-src-link"><a href="https://www.phy.ncu.edu.tw/news/s4-717%e6%9a%ab%e5%81%9c%e9%96%8b%e6%94%be%e5%85%ac%e5%91%8a-9/" target="_blank" rel="noopener">查看原始公告 →</a></div>
+    <div class="news-src-link"><a href="https://www.phy.ncu.edu.tw/?post_type=news&amp;p=61871" target="_blank" rel="noopener">查看原始公告 →</a></div>
   </div></details><details class="news-item"><summary class="news-summary"><div class="news-item-row">
     <span class="news-badge">其他</span>
-    <div class="news-item-title">上傳論文不卡關--歡迎參加5月21日12:00-12:30「圖書館論文上傳繳交講習會」</div>
-    <div class="news-item-date">2026-05-18</div>
+    <div class="news-item-title">115學年度第1學期畢業領證說明</div>
+    <div class="news-item-date">2026-10-20</div>
   </div></summary><div class="news-item-body">
-    <div class="news-meta-line">🗓 2026-05-18　📋 發布者：許慧君</div>
-    <div class="news-body-text">為了讓畢業生快速了解畢業論文各項上傳流程與注意事項，
-圖書館將於民國115年5月21日(四)12:00-12:30開設一場線上講習會，
-報名網址如下：https://cis.ncu.edu.tw/iNCU/messageNotice/activityManagement/activity/1782
-亦提供中英文版的網頁與教學影片，歡迎參考：
-1.中文版文字說明與教學影片： https://rapid.lib.ncu.edu.tw/libweek/guide/04-3.html
-2.英文版文字說明與教學影片： https://rapid.lib.ncu.edu.tw/libweek/guide/en/04-3.html
-國立中央大學圖書館 推廣服務組敬上
-ncu57407@ncu.edu.tw
-(03)422-7151#57407</div>
-    <div class="news-links-block"><a href="https://cis.ncu.edu.tw/iNCU/messageNotice/activityManagement/activity/1782" target="_blank" rel="noopener">🔗 https://cis.ncu.edu.tw/iNCU/messageNotice/activityManagement</a><a href="https://rapid.lib.ncu.edu.tw/libweek/guide/04-3.html" target="_blank" rel="noopener">🔗 https://rapid.lib.ncu.edu.tw/libweek/guide/04-3.html</a><a href="https://rapid.lib.ncu.edu.tw/libweek/guide/en/04-3.html" target="_blank" rel="noopener">🔗 https://rapid.lib.ncu.edu.tw/libweek/guide/en/04-3.html</a></div>
-    <div class="news-src-link"><a href="https://www.phy.ncu.edu.tw/news/%e4%b8%8a%e5%82%b3%e8%ab%96%e6%96%87%e4%b8%8d%e5%8d%a1%e9%97%9c-%e6%ad%a1%e8%bf%8e%e5%8f%83%e5%8a%a05%e6%9c%8821%e6%97%a51200-1230%e3%80%8c%e5%9c%96%e6%9b%b8%e9%a4%a8%e8%ab%96%e6%96%87%e4%b8%8a/" target="_blank" rel="noopener">查看原始公告 →</a></div>
-  </div></details><details class="news-item"><summary class="news-summary"><div class="news-item-row">
-    <span class="news-badge">其他</span>
-    <div class="news-item-title">強場物理與超快技術實驗室《誠徵雷射電漿工程師》</div>
-    <div class="news-item-date">2026-05-18</div>
-  </div></summary><div class="news-item-body">
-    <div class="news-meta-line">🗓 2026-05-18　📋 發布者：許慧君</div>
-    <div class="news-body-text">本實驗室位於國立中央大學物理系，核心設施為100 TW超短脈衝雷射系統，並建有多座雷射電漿交互作用實驗站，研究方向涵蓋：
-高階諧波的產生
-雷射電漿電子與質子加速器
-實驗室內天文學
-強場雷射與超快光學診斷
-我們致力於發展新世代高能量密度科學與先進加速器技術，並持續擴充實驗設施。現誠徵專任雷射電漿工程師，歡迎對超快雷射、光學系統與大型科研設施有熱情的夥伴加入團隊。
-一、工作內容：
-1. 高功率超短脈衝雷射系統之日常操作與維護。
-2. 超快光學與雷射系統之優化與升級。
-3. 協助雷射電漿交互作用實驗的進行。
-4. 實驗室安全規範執行與環境管理。
-二、資格：
-物理、光電、電子/電機、機械工程等相關科系學士或碩士。具備光路架設、光學診斷經驗或對超快雷射系統有強烈興趣者尤佳。
-三、薪資待遇：底薪依本校計畫專任人員報酬標準表，如已有年資可面議
-學士級：36,300 元/月
-碩士級：41,545 元/月
-四、工作時間與福利：
-工作時間：AM 9:00 – PM 6:00或 AM 8:00 – PM 5:00，含中午休息。
-週休二日，國定假日比照政府行政機關。
-若遇緊急維修或大型實驗需加班，提供完整補休機制。
-依法辦理勞保、健保與退休／離職儲金
-五、工作地點：國立中央大學物理系 310實驗室 (桃園中壢)
----
-應徵方式：
-請將個人履歷及相關資料，以電子郵件寄至 ckhuang@ncu.edu.tw 黃振崗老師收，信件主旨請註明：應徵雷射電漿工程師。
-截止日期：2026年8月9日
-實驗室網站： http://hfp.phy.ncu.edu.tw</div>
-    
-    <div class="news-src-link"><a href="https://www.phy.ncu.edu.tw/news/%e5%bc%b7%e5%a0%b4%e7%89%a9%e7%90%86%e8%88%87%e8%b6%85%e5%bf%ab%e6%8a%80%e8%a1%93%e5%af%a6%e9%a9%97%e5%ae%a4%e3%80%8a%e8%aa%a0%e5%be%b5%e9%9b%b7%e5%b0%84%e9%9b%bb%e6%bc%bf%e5%b7%a5%e7%a8%8b%e5%b8%ab-2/" target="_blank" rel="noopener">查看原始公告 →</a></div>
-  </div></details><details class="news-item"><summary class="news-summary"><div class="news-item-row">
-    <span class="news-badge">招生</span>
-    <div class="news-item-title">115學年度博士班考試錄取名單</div>
-    <div class="news-item-date">2026-05-14</div>
-  </div></summary><div class="news-item-body">
-    <div class="news-meta-line">🗓 2026-05-14　📋 發布者：許慧君</div>
-    <div class="news-body-text">https://admission.ncu.edu.tw/zh-TW/article/2026-05-14%2016:09:05/10
-錄取通知書及成績單5/15以限時掛號郵寄到通訊地址</div>
-    <div class="news-links-block"><a href="https://admission.ncu.edu.tw/zh-TW/article/2026-05-14%2016:09:05/10" target="_blank" rel="noopener">🔗 https://admission.ncu.edu.tw/zh-TW/article/2026-05-14%2016:0</a></div>
-    <div class="news-src-link"><a href="https://www.phy.ncu.edu.tw/news/115%e5%ad%b8%e5%b9%b4%e5%ba%a6%e5%8d%9a%e5%a3%ab%e7%8f%ad%e8%80%83%e8%a9%a6%e9%8c%84%e5%8f%96%e5%90%8d%e5%96%ae/" target="_blank" rel="noopener">查看原始公告 →</a></div>
-  </div></details><details class="news-item"><summary class="news-summary"><div class="news-item-row">
-    <span class="news-badge">其他</span>
-    <div class="news-item-title">113、114學年度應修科目表修訂通過公告-跨領域課程規定</div>
-    <div class="news-item-date">2026-05-14</div>
-  </div></summary><div class="news-item-body">
-    <div class="news-meta-line">🗓 2026-05-14　📋 發布者：吳菁穗</div>
-    <div class="news-body-text">113、114學年度應修科目表業已於115.03.11經114學年度第二學期第一次校課程委員會議修訂通過以下規定，在學1、2年級學生適用之：
-備註二、2. 必須選修並通過外系課程6學分，不含通識中心、語言中心及體育室課程；課程名稱或課程內容與物理系課程相近者不予採認為跨領域課程。
-各年級完整應修科目表請參閱&nbsp;系網頁-系所簡介-系所規章-大學部相關規章
-https://pdc.adm.ncu.edu.tw/static/file/19/1019/img/237/816533531.pdf
-https://pdc.adm.ncu.edu.tw/static/file/19/1019/img/310/252941592.pdf</div>
-    <div class="news-links-block"><a href="https://www.phy.ncu.edu.tw/%e7%b3%bb%e6%89%80%e8%a6%8f%e7%ab%a0/" target="_blank" rel="noopener">🔗 系網頁-系所簡介-系所規章-大學部相關規章</a><a href="https://pdc.adm.ncu.edu.tw/static/file/19/1019/img/237/816533531.pdf" target="_blank" rel="noopener">🔗 https://pdc.adm.ncu.edu.tw/static/file/19/1019/img/237/81653</a><a href="https://pdc.adm.ncu.edu.tw/static/file/19/1019/img/310/252941592.pdf" target="_blank" rel="noopener">🔗 https://pdc.adm.ncu.edu.tw/static/file/19/1019/img/310/25294</a></div>
-    <div class="news-src-link"><a href="https://www.phy.ncu.edu.tw/news/113%e3%80%81114%e5%ad%b8%e5%b9%b4%e5%ba%a6%e6%87%89%e4%bf%ae%e7%a7%91%e7%9b%ae%e8%a1%a8%e4%bf%ae%e8%a8%82%e9%80%9a%e9%81%8e%e5%85%ac%e5%91%8a-%e8%b7%a8%e9%a0%98%e5%9f%9f%e8%aa%b2%e7%a8%8b%e8%a6%8f/" target="_blank" rel="noopener">查看原始公告 →</a></div>
-  </div></details><details class="news-item"><summary class="news-summary"><div class="news-item-row">
-    <span class="news-badge">其他</span>
-    <div class="news-item-title">物理系 強場雷射實驗室 誠徵工讀助理</div>
-    <div class="news-item-date">2026-05-14</div>
-  </div></summary><div class="news-item-body">
-    <div class="news-meta-line">🗓 2026-05-14　📋 發布者：許慧君</div>
-    <div class="news-body-text">人數需求： 1 名
-薪資: 時薪 300 元（依規定投保勞健保）。
-工讀時間: 每週 6 小時，可配合課表彈性排程。
-工讀地點： 科學四館 3 樓 310 室 (100 TW強場雷射實驗室)
-應徵條件：
-本校在學學生（不限系所），對光學實驗環境、儀器維護有興趣者優先錄取。
-需具備駕照與交通工具。
-工作內容：
-1. 實驗室環境維護、例行公安檢查。
-2. 儀器與零件盤點與採購。
-3. 實驗室硬體更新、修繕與行政支援。
-應徵方式：
-請將簡單個人履歷（包含姓名、系級、聯絡電話、一小段自我介紹或相關背景說明）寄至：白植豪教授 chpai@phy.ncu.edu.tw
-（郵件主旨請註明：應徵實驗室工讀生_系級_姓名）
-聯絡電話： 03-422-7151 Ext. 65315</div>
-    
-    <div class="news-src-link"><a href="https://www.phy.ncu.edu.tw/news/%e7%89%a9%e7%90%86%e7%b3%bb-%e5%bc%b7%e5%a0%b4%e9%9b%b7%e5%b0%84%e5%af%a6%e9%a9%97%e5%ae%a4-%e8%aa%a0%e5%be%b5%e5%b7%a5%e8%ae%80%e5%8a%a9%e7%90%86/" target="_blank" rel="noopener">查看原始公告 →</a></div>
-  </div></details><details class="news-item"><summary class="news-summary"><div class="news-item-row">
-    <span class="news-badge">其他</span>
-    <div class="news-item-title">114學年度大學部乙類學生畢業~「論文口試注意事項」</div>
-    <div class="news-item-date">2026-05-13</div>
-  </div></summary><div class="news-item-body">
-    <div class="news-meta-line">🗓 2026-05-13　📋 發布者：吳菁穗</div>
-    <div class="news-body-text">請詳閱「乙類學生論文口試注意事項」。
-各相關表單請用電腦繕打後印出（簽名除外）：
-表單下載路徑：系網頁(http://www.phy.ncu.edu.tw/)→系所簡介→系所規章→大學部相關規章
-本學期大學部領取畢業證書截止日為7/30(四)中午12點。
-請於離校前將論文pdf檔email至以下信箱： cswu@ncu.edu.tw
-Email 標題請註明：繳交學士論文(學號+姓名)。
-學士論文格式須比照“乙類學生論文格式條例”，未依格式或未繳交論文電子檔者不能畢業。
-乙類學生論文口試注意事項11403Download</div>
-    <div class="news-links-block"><a href="https://l.facebook.com/l.php?u=https%3A%2F%2Fwww.phy.ncu.edu.tw%2F%3Ffbclid%3DIwZXh0bgNhZW0CMTAAYnJpZBExRk5UbndWeFpUZENVOHloQ3NydGMGYXBwX2lkEDIyMjAzOTE3ODgyMDA4OTIAAR41d1pWh3krVCkmBhiFYNtl1TzBSA7Iir7_e7W6dqQOId_ufCB71OyDprocZQ_aem_KfVB28ayPQa8JdDklCgk8g&amp;h=AUB4e5yoEx1Iiv7IhQ66Jdz77AIZOS6k8uXHlP8NECLwTxovnj6RALs9ctjwFTGLSTxfrwSw7lkiyDk8HFXS3LYpkgdP7xDe-dK-sAkm9bm70b-Jsy8GszZMwqHCS8ebyPDBCuRZLBmi_FM1kYs9rUFuZEpyhp2h&amp;__tn__=-UK-R&amp;c[0]=AUCJPgu6rVrRn-jrf0YMBr118QeaJ8hhB7VsXIqP9Em3H-xIfYpr6B1CXg9nAiFf8xjkuRIN2R2SQ2YsHIA2p9XhxhA9wo3FceS_URw1m2QqESZJcfOruVTVKR_Y5ZWcot8IkxbWvMgSFbUQvljPPYcXPpOpfCKR-La4m9g-QQ" target="_blank" rel="noopener">🔗 http://www.phy.ncu.edu.tw/</a><a href="https://www.phy.ncu.edu.tw/wp-content/uploads/2026/05/乙類學生論文口試注意事項11403.pdf" target="_blank" rel="noopener">🔗 乙類學生論文口試注意事項11403</a><a href="https://www.phy.ncu.edu.tw/wp-content/uploads/2026/05/乙類學生論文口試注意事項11403.pdf" target="_blank" rel="noopener">🔗 Download</a></div>
-    <div class="news-src-link"><a href="https://www.phy.ncu.edu.tw/news/114%e5%ad%b8%e5%b9%b4%e5%ba%a6%e5%a4%a7%e5%ad%b8%e9%83%a8%e4%b9%99%e9%a1%9e%e5%ad%b8%e7%94%9f%e7%95%a2%e6%a5%ad%e3%80%8c%e8%ab%96%e6%96%87%e5%8f%a3%e8%a9%a6%e6%b3%a8%e6%84%8f%e4%ba%8b%e9%a0%85/" target="_blank" rel="noopener">查看原始公告 →</a></div>
+    <div class="news-meta-line">🗓 2026-10-20　📋 發布者：許慧君</div>
+    <div class="news-body-text">https://pdc.adm.ncu.edu.tw/static/file/19/1019/img/258/744484950.pdf</div>
+    <div class="news-links-block"><a href="https://pdc.adm.ncu.edu.tw/static/file/19/1019/img/258/744484950.pdf" target="_blank" rel="noopener">🔗 https://pdc.adm.ncu.edu.tw/static/file/19/1019/img/258/744484950.pdf</a></div>
+    <div class="news-src-link"><a href="https://www.phy.ncu.edu.tw/?post_type=news&amp;p=61869" target="_blank" rel="noopener">查看原始公告 →</a></div>
   </div></details><details class="news-item"><summary class="news-summary"><div class="news-item-row">
     <span class="news-badge">演講</span>
-    <div class="news-item-title">Colloquium_20260519_Superconductivity of topological states induced by proximity and Josephson coupling</div>
-    <div class="news-item-date">2026-05-13</div>
+    <div class="news-item-title">Colloquium_20261027_To Read the memories of a tree: Birefringent-colored optical profiling of wood presenting the 3D cellulose microfibril architecture</div>
+    <div class="news-item-date">2026-10-20</div>
   </div></summary><div class="news-item-body">
-    <div class="news-meta-line">🗓 2026-05-13　📋 發布者：許慧君</div>
-    <div class="news-body-text">Colloquium_20260519Download</div>
-    <div class="news-links-block"><a href="https://www.phy.ncu.edu.tw/wp-content/uploads/2026/05/Colloquium_20260519.pdf" target="_blank" rel="noopener">🔗 Colloquium_20260519</a><a href="https://www.phy.ncu.edu.tw/wp-content/uploads/2026/05/Colloquium_20260519.pdf" target="_blank" rel="noopener">🔗 Download</a></div>
-    <div class="news-src-link"><a href="https://www.phy.ncu.edu.tw/news/colloquium_20260519_superconductivity-of-topological-states-induced-by-proximity-and-josephson-coupling/" target="_blank" rel="noopener">查看原始公告 →</a></div>
+    <div class="news-meta-line">🗓 2026-10-20　📋 發布者：許慧君</div>
+    <div class="news-body-text">Colloquium_20261027 Download</div>
+    <div class="news-links-block"><a href="../files/news/attachments/2026/10/Colloquium_20261027.pdf" target="_blank" rel="noopener">🔗 Colloquium_20261027</a></div>
+    <div class="news-src-link"><a href="https://www.phy.ncu.edu.tw/?post_type=news&amp;p=61864" target="_blank" rel="noopener">查看原始公告 →</a></div>
   </div></details><details class="news-item"><summary class="news-summary"><div class="news-item-row">
     <span class="news-badge">其他</span>
-    <div class="news-item-title">2026/05/23(六) 物理系撥穗典禮</div>
-    <div class="news-item-date">2026-05-12</div>
+    <div class="news-item-title">外部拉伸，細胞竟然會「長高」！怎麼用物理解釋？</div>
+    <div class="news-item-date">2026-10-19</div>
   </div></summary><div class="news-item-body">
-    <div class="news-meta-line">🗓 2026-05-12　📋 發布者：劉怡貞</div>
-    <div class="news-body-text"> 畢業餐會 11:50-13:10 (S4-625)
- 理學院合照 13:25-13:30 (S1-1F廣場)
- 撥穗典禮 13:50~16:00 (S4-209)
- 系主任致詞
- 撥穗儀式
- 謝師禮
- 師生合照 16:00-17:00 (S4-1F廣場)
-餐會備有豐盛美食，敬邀師長們與畢業生一同享用。
-歡迎各位老師前來撥穗觀禮合影留念。</div>
+    <div class="news-meta-line">🗓 2026-10-19　📋 發布者：許慧君</div>
+    <div class="news-body-text">https://spec.ntu.edu.tw/research/research-detail339</div>
+    <div class="news-links-block"><a href="https://spec.ntu.edu.tw/research/research-detail339" target="_blank" rel="noopener">🔗 https://spec.ntu.edu.tw/research/research-detail339</a></div>
+    <div class="news-src-link"><a href="https://www.phy.ncu.edu.tw/?post_type=news&amp;p=61861" target="_blank" rel="noopener">查看原始公告 →</a></div>
+  </div></details><details class="news-item"><summary class="news-summary"><div class="news-item-row">
+    <span class="news-badge">演講</span>
+    <div class="news-item-title">20261022_Neutrinos and Nobel Prizes in Physics (S4-625)</div>
+    <div class="news-item-date">2026-10-16</div>
+  </div></summary><div class="news-item-body">
+    <div class="news-meta-line">🗓 2026-10-16　📋 發布者：許慧君</div>
+    <div class="news-body-text" style="color:var(--muted)">（無內文）</div>
     
-    <div class="news-src-link"><a href="https://www.phy.ncu.edu.tw/news/2026-05-23%e5%85%ad-%e7%89%a9%e7%90%86%e7%b3%bb%e6%92%a5%e7%a9%97%e5%85%b8%e7%a6%ae/" target="_blank" rel="noopener">查看原始公告 →</a></div>
+    <div class="news-src-link"><a href="https://www.phy.ncu.edu.tw/?post_type=news&amp;p=61857" target="_blank" rel="noopener">查看原始公告 →</a></div>
   </div></details><details class="news-item"><summary class="news-summary"><div class="news-item-row">
-    <span class="news-badge">招生</span>
-    <div class="news-item-title">115學年度大學申請入學第二階段指定項目甄試【報到時間暨應試順序表】</div>
-    <div class="news-item-date">2026-05-12</div>
+    <span class="news-badge">演講</span>
+    <div class="news-item-title">Colloquium_20261020_Coherent motional dynamics in trapped-ion systems</div>
+    <div class="news-item-date">2026-10-14</div>
   </div></summary><div class="news-item-body">
-    <div class="news-meta-line">🗓 2026-05-12　📋 發布者：吳菁穗　🏷 次分類：高中生</div>
-    <div class="news-body-text">115學年度大學甄選申請入學第二階段指定項目甄試【報到時間表】如附件：
-115學年度申請入學面試報到時間及應試順序表Download
-甄試時間以115/05/20（三）當天實際進行的時間為主，請於指定報到時間內親自辦理報到。如預期會因故遲到者請務必事先告知，完成報到後將安排於最後一位考生之後遞補面試，不得異議。
-注意事項：
-請直接搭電梯到健雄館七樓717外辦理報到；報到時請攜帶「指定項目甄試通知函」及附照片之身分證件查驗。
-為顧及全體考生之權益及公平性，甄試時間公告後不得要求更改。
-當日家長汽車以車牌辨識入校，離校時請走人工車道(靠警衛室)並出示「指定項目甄試通知函」即可免繳停車費離校。
-面試當天安排四場課程說明會(09:00、11:00、13:50、15:50)、實驗物理展覽室參觀及(下午)實驗課程觀摩，參觀時間於當天公布於報到處（視現場考生人數調整），歡迎考生及家長參加。
-本系謹訂於115/05/26(二)舉辦OPEN HOUSE，誠摯邀請您參加，為統計參加人數及便當數量，請務必於5月24日(星期日)前完成報名表單提交。已填寫過表單者請勿重複提交。線上出席意願調查：https://forms.gle/UWgCtuhENMYRwSXE8
-邀請函Download
-*本系謹訂於6/13 (六)辦理物理小年會，此為本系「實驗物理」以及「實驗專題」修課學生成 果發表之平台。高中生觀展報名時程為即日起至6月1日，意者請於報名期間進入物理小年會網站(https://ncuphyannualmeetin.wixsite.com/website-1) 點選 「觀展報名」。</div>
-    <div class="news-links-block"><a href="https://www.phy.ncu.edu.tw/wp-content/uploads/2026/05/115學年度申請入學面試報到時間及應試順序表.pdf" target="_blank" rel="noopener">🔗 115學年度申請入學面試報到時間及應試順序表</a><a href="https://www.phy.ncu.edu.tw/wp-content/uploads/2026/05/115學年度申請入學面試報到時間及應試順序表.pdf" target="_blank" rel="noopener">🔗 Download</a><a href="https://www.phy.ncu.edu.tw/wp-content/uploads/2026/05/邀請函.pdf" target="_blank" rel="noopener">🔗 邀請函</a></div>
-    <div class="news-src-link"><a href="https://www.phy.ncu.edu.tw/news/115%e5%ad%b8%e5%b9%b4%e5%ba%a6%e5%a4%a7%e5%ad%b8%e7%94%b3%e8%ab%8b%e5%85%a5%e5%ad%b8%e7%ac%ac%e4%ba%8c%e9%9a%8e%e6%ae%b5%e6%8c%87%e5%ae%9a%e9%a0%85%e7%9b%ae%e7%94%84%e8%a9%a6%e3%80%90%e5%a0%b1/" target="_blank" rel="noopener">查看原始公告 →</a></div>
+    <div class="news-meta-line">🗓 2026-10-14　📋 發布者：許慧君</div>
+    <div class="news-body-text">Colloquium_20261020 Download</div>
+    <div class="news-links-block"><a href="../files/news/attachments/2026/10/Colloquium_20261020.pdf" target="_blank" rel="noopener">🔗 Colloquium_20261020</a></div>
+    <div class="news-src-link"><a href="https://www.phy.ncu.edu.tw/?post_type=news&amp;p=61837" target="_blank" rel="noopener">查看原始公告 →</a></div>
   </div></details><details class="news-item"><summary class="news-summary"><div class="news-item-row">
-    <span class="news-badge">研討會</span>
-    <div class="news-item-title">2026物理小年會</div>
-    <div class="news-item-date">2026-05-11</div>
+    <span class="news-badge">演講</span>
+    <div class="news-item-title">【圖書館講習】Turnitin論文比對、EndNote書目管理、Scopus &amp;amp; JCR研究影響力查詢10/13起即將開課 Library Workshops Starting Oct 13</div>
+    <div class="news-item-date">2026-10-13</div>
   </div></summary><div class="news-item-body">
-    <div class="news-meta-line">🗓 2026-05-11　📋 發布者：許慧君</div>
-    <div class="news-body-text">時間： 2026/06/13(六) 08:00 – 17:30
-地點：國立中央大學物理學系科學四館（健雄館）
-學生報名時程： 4/15 – 6/1
-繳交海報時程： 5/11 - 6/6
-詳細議程請見本會網站：
-https://ncuphyannualmeetin.wixsite.com/website-1</div>
-    <div class="news-links-block"><a href="https://ncuphyannualmeetin.wixsite.com/website-1" target="_blank" rel="noopener">🔗 https://ncuphyannualmeetin.wixsite.com/website-1</a></div>
-    <div class="news-src-link"><a href="https://www.phy.ncu.edu.tw/news/2026%e7%89%a9%e7%90%86%e5%b0%8f%e5%b9%b4%e6%9c%83/" target="_blank" rel="noopener">查看原始公告 →</a></div>
+    <div class="news-meta-line">🗓 2026-10-13　📋 發布者：許慧君</div>
+    <div class="news-body-text">轉眼間進入期中，
+準備好充實自己對研究流程所需工具的掌握了嗎？
+
+115學年度第1學期資料庫講習即將於明天(10/13)開場！
+
+課程皆為Webex線上課程，歡迎全校成員踴躍參加。
+如果已經在使用這些平臺與資料庫的大家，也歡迎帶著您的問題，一起和講師互動。
+
+Dear Campus Community,
+
+With the mid-semester approaching, are you ready to enhance your research skills with essential tools?
+
+Our Library Database Workshops start tomorrow (10/13)!
+
+All sessions will be held online via Cisco Webex, and all students, faculty, and staff are warmly invited to attend.
+If you are already using these tools, you are also welcome to join with your questions and interact with our instructors.
+
+場次資訊 Workshop Schedule
+
+10/13（二）15:00-16:00 ｜ Turnitin 論文原創性比對系統 (Taught in Chinese)
+
+10/19（一）14:00-16:00 ｜ EndNote 書目管理軟體 (Taught in Chinese)
+
+10/21（三）15:00-16:00 ｜ Turnitin User Guide (Taught in English)
+
+10/29（四）15:00-16:00 ｜ Scopus 論文查詢工具 (Taught in Chinese)
+
+11/02（一）14:00-16:00 ｜ EndNote 書目管理軟體 (Taught in Chinese)
+
+11/06（五）13:00-14:00 ｜ Journal Citation Report (JCR) 期刊評比工具 (Taught in Chinese)
+
+報名方式 Register URL： https://cis.ncu.edu.tw/iNCU/messageNotice/activityManagement/activity/2212
+
+聯絡資訊 Contact Info.
+
+主辦單位 Organizer：圖書館推廣服務組 Extension Services Section, NCU Library
+
+聯絡分機 Ext.：57407
+
+Email： yomeau@ncu.edu.tw
+
+聯絡人 Contact Person：李小姐 Ms. Lee</div>
+    <div class="news-links-block"><a href="https://cis.ncu.edu.tw/iNCU/messageNotice/activityManagement/activity/2212" target="_blank" rel="noopener">🔗 https://cis.ncu.edu.tw/iNCU/messageNotice/activityManagement/activity/2212</a></div>
+    <div class="news-src-link"><a href="https://www.phy.ncu.edu.tw/?post_type=news&amp;p=61834" target="_blank" rel="noopener">查看原始公告 →</a></div>
   </div></details><details class="news-item"><summary class="news-summary"><div class="news-item-row">
-    <span class="news-badge">招生</span>
-    <div class="news-item-title">『114學年國立中央大學物理學系五年取得學、碩士學位』口試通知</div>
-    <div class="news-item-date">2026-05-11</div>
+    <span class="news-badge">獎學金</span>
+    <div class="news-item-title">2027 台積公司博士獎學金申請（第一梯次），即日起開放申請，並將於2026年10月30日截止收件。</div>
+    <div class="news-item-date">2026-10-12</div>
   </div></summary><div class="news-item-body">
-    <div class="news-meta-line">🗓 2026-05-11　📋 發布者：許慧君</div>
-    <div class="news-body-text">請申請同學至物理系辦公室(S4-629)領取口試通知單。
-口試序號標示於個人口試通知單上。
-114學年度五年學碩口試通知Download</div>
-    <div class="news-links-block"><a href="https://www.phy.ncu.edu.tw/wp-content/uploads/2026/05/114學年度五年學碩口試通知.pdf" target="_blank" rel="noopener">🔗 114學年度五年學碩口試通知</a><a href="https://www.phy.ncu.edu.tw/wp-content/uploads/2026/05/114學年度五年學碩口試通知.pdf" target="_blank" rel="noopener">🔗 Download</a></div>
-    <div class="news-src-link"><a href="https://www.phy.ncu.edu.tw/news/%e3%80%8e114%e5%ad%b8%e5%b9%b4%e5%9c%8b%e7%ab%8b%e4%b8%ad%e5%a4%ae%e5%a4%a7%e5%ad%b8%e7%89%a9%e7%90%86%e5%ad%b8%e7%b3%bb%e4%ba%94%e5%b9%b4%e5%8f%96%e5%be%97%e5%ad%b8%e3%80%81%e7%a2%a9%e5%a3%ab-2/" target="_blank" rel="noopener">查看原始公告 →</a></div>
-  </div></details><details class="news-item"><summary class="news-summary"><div class="news-item-row">
-    <span class="news-badge">其他</span>
-    <div class="news-item-title">物理系教室異動公告1150520-0521</div>
-    <div class="news-item-date">2026-05-11</div>
-  </div></summary><div class="news-item-body">
-    <div class="news-meta-line">🗓 2026-05-11　📋 發布者：許慧君</div>
-    <div class="news-body-text">因應5/20(三)物理系個人申請招生、5/21(四)理學院學士班個人申請招生，教室異動，造成不便請見諒。
-原教室日期時間課程新教室
-S4-6235/20(三)13-18PH2030B-實驗物理與方法II(郭家銘)S4-202
-S4-6255/20(三)09-12PH6070*-非線性動力學(黎璧賢)S4-204
-S4-6255/20(三)14-17PH6012*-統計力學 Ｉ(陳炯豪)S4-204
-S4-6215/21(四)10-13PH7029*-高能物理I(江祖永)S4-208理論中心教室</div>
-    
-    <div class="news-src-link"><a href="https://www.phy.ncu.edu.tw/news/%e7%89%a9%e7%90%86%e7%b3%bb%e6%95%99%e5%ae%a4%e7%95%b0%e5%8b%95%e5%85%ac%e5%91%8a1150520-0521/" target="_blank" rel="noopener">查看原始公告 →</a></div>
-  </div></details><details class="news-item"><summary class="news-summary"><div class="news-item-row">
-    <span class="news-badge">其他</span>
-    <div class="news-item-title">2026 台積電博士獎學金(第二梯次)即日起開放申請，2026年05月30日截止收件。</div>
-    <div class="news-item-date">2026-05-08</div>
-  </div></summary><div class="news-item-body">
-    <div class="news-meta-line">🗓 2026-05-08　📋 發布者：劉怡貞</div>
+    <div class="news-meta-line">🗓 2026-10-12　📋 發布者：許慧君</div>
     <div class="news-body-text">獎助內容：
-博士修業期間每年獎助新台幣50萬元整，至多獎助五年
-由台積資深主管擔任業師，協助了解產業、技術發展階段與挑戰
-在學期間提供台積實習機會
+
+博士修業期間每年獎助 新台幣 50萬元 整，至多獎助五年
+
+由台積資深主管擔任 業師 ，協助了解產業、技術發展階段與挑戰
+
+在學期間提供 台積實習 機會
+
 歡迎符合以下申請資格的同學們提出申請：
-預計於2026年攻讀國內大學半導體相關科系博士學位(含申請中)之學、碩士班，或是已入學之博士一年級，並經指導教授推薦者
+
+預計於2027年攻讀國內大學半導體相關科系博士學位(含申請中)之學、碩士班，或是已入學之博士一年級，並經指導教授推薦者
+
 不限制已(欲)申請國家級或非營利機構獎學金者
+
 具中華民國國籍
-&nbsp;詳細資訊請參見台積官方連結：https://careers.tsmc.com/zh_TW/CampusPhD</div>
+
+詳細資訊請參見台積官方連結： https://careers.tsmc.com/zh_TW/CampusPhD</div>
     <div class="news-links-block"><a href="https://careers.tsmc.com/zh_TW/CampusPhD" target="_blank" rel="noopener">🔗 https://careers.tsmc.com/zh_TW/CampusPhD</a></div>
-    <div class="news-src-link"><a href="https://www.phy.ncu.edu.tw/news/2026-%e5%8f%b0%e7%a9%8d%e9%9b%bb%e5%8d%9a%e5%a3%ab%e7%8d%8e%e5%ad%b8%e9%87%91%e7%ac%ac%e4%ba%8c%e6%a2%af%e6%ac%a1%e5%8d%b3%e6%97%a5%e8%b5%b7%e9%96%8b%e6%94%be%e7%94%b3%e8%ab%8b%ef%bc%8c2026%e5%b9%b4/" target="_blank" rel="noopener">查看原始公告 →</a></div>
-  </div></details><details class="news-item"><summary class="news-summary"><div class="news-item-row">
-    <span class="news-badge">獎學金</span>
-    <div class="news-item-title">CTCI Foundation Overseas Student Employment in Taiwan Grant Application Information</div>
-    <div class="news-item-date">2026-05-06</div>
-  </div></summary><div class="news-item-body">
-    <div class="news-meta-line">🗓 2026-05-06　📋 發布者：許慧君</div>
-    <div class="news-body-text">本獎助金申請相關資訊如下：
-中文說明：https://www.ctci.org.tw/8838/talent/46808/46809/46811/ 
-English Information：https://www.ctci.org.tw/8831/8838/talent_en/46819/ 
-申請相關文件（中文版）（皆可於上述網站下載）：
-• 2026年境外生留臺就業獎助金申請須知（中文版）
-• 2026年境外生留臺就業獎助金申請須知（英文版）
-• 2026年境外留臺就業獎助金－開放申請校系（所）一覽表
-• 2026年境外生留臺就業獎助金申請書－系（所）推薦
-• 2026年境外生留臺就業獎助金申請書－曾獲中技社「境外生研究獎學金」
-Application Documents (English Version)
-• Application Information for 2026 CTCI Foundation Overseas Student Employment in Taiwan Grant
-• Designated Departments/Institutes and Universities for 2026 CTCI Foundation Overseas Student Employment in Taiwan Grant
-• Application Form – Department or Institute-Nominated Applicant
-• Application Form – Former Recipients of the CTCI Foundation Research Scholarship for Overseas Graduate Students
-申請及送件說明：有意申請者請備妥申請文件電子檔及紙本文件，於2026年8月24日（一）中午12:00前送至物理系辦公室。
-Application and submission instructions: Interested applicants should prepare both electronic and hard copies of their application documents and submit them to the Department of Physics office before 12:00 noon on Monday, August 24, 2026.</div>
-    <div class="news-links-block"><a href="https://www.ctci.org.tw/8838/talent/46808/46809/46811/" target="_blank" rel="noopener">🔗 https://www.ctci.org.tw/8838/talent/46808/46809/46811/</a><a href="https://www.ctci.org.tw/8831/8838/talent_en/46819/" target="_blank" rel="noopener">🔗 https://www.ctci.org.tw/8831/8838/talent_en/46819/</a></div>
-    <div class="news-src-link"><a href="https://www.phy.ncu.edu.tw/news/ctci-foundation-overseas-student-employment-in-taiwan-grant-application-information/" target="_blank" rel="noopener">查看原始公告 →</a></div>
-  </div></details><details class="news-item"><summary class="news-summary"><div class="news-item-row">
-    <span class="news-badge">獎學金</span>
-    <div class="news-item-title">中技社「2026年境外生留臺就業獎助金」</div>
-    <div class="news-item-date">2026-05-06</div>
-  </div></summary><div class="news-item-body">
-    <div class="news-meta-line">🗓 2026-05-06　📋 發布者：許慧君</div>
-    <div class="news-body-text">本獎助金申請相關資訊如下：
-中文說明：https://www.ctci.org.tw/8838/talent/46808/46809/46811/ 
-English Information：https://www.ctci.org.tw/8831/8838/talent_en/46819/ 
-申請相關文件（中文版）（皆可於上述網站下載）：
-• 2026年境外生留臺就業獎助金申請須知（中文版）
-• 2026年境外生留臺就業獎助金申請須知（英文版）
-• 2026年境外留臺就業獎助金－開放申請校系（所）一覽表
-• 2026年境外生留臺就業獎助金申請書－系（所）推薦
-• 2026年境外生留臺就業獎助金申請書－曾獲中技社「境外生研究獎學金」
-Application Documents (English Version)
-• Application Information for 2026 CTCI Foundation Overseas Student Employment in Taiwan Grant
-• Designated Departments/Institutes and Universities for 2026 CTCI Foundation Overseas Student Employment in Taiwan Grant
-• Application Form – Department or Institute-Nominated Applicant
-• Application Form – Former Recipients of the CTCI Foundation Research Scholarship for Overseas Graduate Students
-申請及送件說明：有意申請者請備妥申請文件電子檔及紙本文件，於2026年8月24日（一）中午12:00前送至物理系辦公室。
-Application and submission instructions: Interested applicants should prepare both electronic and hard copies of their application documents and submit them to the Department of Physics office before 12:00 noon on Monday, August 24, 2026.</div>
-    <div class="news-links-block"><a href="https://www.ctci.org.tw/8838/talent/46808/46809/46811/" target="_blank" rel="noopener">🔗 https://www.ctci.org.tw/8838/talent/46808/46809/46811/</a><a href="https://www.ctci.org.tw/8831/8838/talent_en/46819/" target="_blank" rel="noopener">🔗 https://www.ctci.org.tw/8831/8838/talent_en/46819/</a></div>
-    <div class="news-src-link"><a href="https://www.phy.ncu.edu.tw/news/%e4%b8%ad%e6%8a%80%e7%a4%be%e3%80%8c2026%e5%b9%b4%e5%a2%83%e5%a4%96%e7%94%9f%e7%95%99%e8%87%ba%e5%b0%b1%e6%a5%ad%e7%8d%8e%e5%8a%a9%e9%87%91%e3%80%8d/" target="_blank" rel="noopener">查看原始公告 →</a></div>
+    <div class="news-src-link"><a href="https://www.phy.ncu.edu.tw/?post_type=news&amp;p=61807" target="_blank" rel="noopener">查看原始公告 →</a></div>
   </div></details><details class="news-item"><summary class="news-summary"><div class="news-item-row">
     <span class="news-badge">演講</span>
-    <div class="news-item-title">Colloquium_20260512_Harnessing Metastable States for Next-Generation Quantum Sensors and Clocks</div>
-    <div class="news-item-date">2026-05-06</div>
+    <div class="news-item-title">Talk_20261020_The CMB Landscape for the Next 25 Years</div>
+    <div class="news-item-date">2026-10-08</div>
   </div></summary><div class="news-item-body">
-    <div class="news-meta-line">🗓 2026-05-06　📋 發布者：許慧君</div>
-    <div class="news-body-text">Colloquium_20260512Download</div>
-    <div class="news-links-block"><a href="https://www.phy.ncu.edu.tw/wp-content/uploads/2026/05/Colloquium_20260512-1.pdf" target="_blank" rel="noopener">🔗 Colloquium_20260512</a><a href="https://www.phy.ncu.edu.tw/wp-content/uploads/2026/05/Colloquium_20260512-1.pdf" target="_blank" rel="noopener">🔗 Download</a></div>
-    <div class="news-src-link"><a href="https://www.phy.ncu.edu.tw/news/colloquium_20260512_harnessing-metastable-states-for-next-generation-quantum-sensors-and-clocks/" target="_blank" rel="noopener">查看原始公告 →</a></div>
-  </div></details><button class="news-more-btn">載入更多（已顯示 30 / 4014 則）</button></div></div>
+    <div class="news-meta-line">🗓 2026-10-08　📋 發布者：許慧君</div>
+    <div class="news-body-text">Talk_20261020 Download</div>
+    <div class="news-links-block"><a href="../files/news/attachments/2026/10/Talk_20261020-1.pdf" target="_blank" rel="noopener">🔗 Talk_20261020</a></div>
+    <div class="news-src-link"><a href="https://www.phy.ncu.edu.tw/?post_type=news&amp;p=61803" target="_blank" rel="noopener">查看原始公告 →</a></div>
+  </div></details><details class="news-item"><summary class="news-summary"><div class="news-item-row">
+    <span class="news-badge">獎學金</span>
+    <div class="news-item-title">2027年第20屆台灣傑出女科學家獎活動即日起至11月30日止接受申請</div>
+    <div class="news-item-date">2026-10-07</div>
+  </div></summary><div class="news-item-body">
+    <div class="news-meta-line">🗓 2026-10-07　📋 發布者：許慧君</div>
+    <div class="news-body-text">https://www.wcs.org.tw/news-24.php</div>
+    <div class="news-links-block"><a href="https://www.wcs.org.tw/news-24.php" target="_blank" rel="noopener">🔗 https://www.wcs.org.tw/news-24.php</a></div>
+    <div class="news-src-link"><a href="https://www.phy.ncu.edu.tw/?post_type=news&amp;p=61800" target="_blank" rel="noopener">查看原始公告 →</a></div>
+  </div></details><button class="news-more-btn">載入更多（已顯示 30 / 4190 則）</button></div></div>
   <div id="detail-view"></div>
 </div>
 

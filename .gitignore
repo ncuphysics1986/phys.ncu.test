@@ -1,0 +1,33 @@
+.DS_Store
+__MACOSX/
+*.log
+*.bak
+*.backup
+.env
+.env.*
+wp-config.php
+*.sql
+*.sql.gz
+*.tar
+*.tar.gz
+
+# Python 虛擬環境與快取
+.venv/
+venv/
+__pycache__/
+.pytest_cache/
+*.pyc
+
+# 網站舊版備份
+app_backup.js
+news_backup.xlsx
+*_backup.js
+*_backup.xlsx
+
+# Excel 暫存檔
+~$*.xlsx
+
+# 本機測試輸出
+test-results/
+playwright-report/
+

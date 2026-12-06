@@ -30,4 +30,5 @@ emi-1.html           EMI專區 / EMI專區
 highschool-1.html    高中生專區 / 高中生專區
 highschool-2.html    高中生專區 / 申請入學資訊
 highschool-3.html    高中生專區 / 特殊選才資訊
+alumni-1.html        系友專區 / 系友專區
 news-1.html          所有公告 / 所有公告

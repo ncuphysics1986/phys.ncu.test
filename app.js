@@ -1,6 +1,6 @@
 /* ════════════════════════════════════════════════════════════════
    國立中央大學物理學系網站 · 渲染引擎（app.js）· 單一權威版本
-   最後整理：2026-07-06b（研究成果摘要中英分流）
+   最後整理：2026-11-18（系所人員所有師資卡片可開詳情、英文標題）
    ────────────────────────────────────────────────────────────────
    搭配 index.html（外殼＋CSS）與 8 個 *.xlsx（資料）。三者一起部署。
    ────────────────────────────────────────────────────────────────
@@ -128,7 +128,7 @@ function orderNum(v) {
    ─ 政策：英文版隱藏 news / highschool 分區（EN_HIDDEN_SECTIONS）
 ════════════════════════════════════════════════════ */
 let LANG = 'zh';
-const EN_HIDDEN_SECTIONS = new Set(['news', 'highschool']);
+const EN_HIDDEN_SECTIONS = new Set(['highschool']);
 const TITLE_SUFFIX = { zh: '｜國立中央大學物理學系', en: ' | Department of Physics, NCU' };
 const T_EN = {
   '讀取設定檔與資料中':'Loading site data','載入資料中':'Loading',
@@ -171,7 +171,7 @@ function overlayRows(sheets, en) {
 }
 function applyLangToSections() { const en = LANG === 'en';
   SECTIONS.forEach(s => { if (s._zh === undefined) s._zh = { label: s.label, show: s.show };
-    s.label = (en && s.labelEn) ? s.labelEn : s._zh.label;
+    s.label = en && s.key === 'news' ? 'All Announcements' : ((en && s.labelEn) ? s.labelEn : s._zh.label);
     s.show  = en ? (s._zh.show && !EN_HIDDEN_SECTIONS.has(s.key)) : s._zh.show; });
 }
 function setLang(en) { if ((LANG === 'en') === !!en) return;
@@ -180,6 +180,9 @@ function setLang(en) { if ((LANG === 'en') === !!en) return;
   applyLangToSections();
   for (const k in DATA) overlayRows(DATA[k], en);
   const tg = document.getElementById('lang-toggle'); if (tg) tg.textContent = en ? '中' : 'EN';
+  const logoHomeLink = document.getElementById('site-logo-home');
+  if (logoHomeLink) logoHomeLink.href = en ? './?logoHome=1#en/intro/history' : './?logoHome=1#intro/history';
+  document.querySelectorAll('[data-footer-lang]').forEach(el => { el.hidden = el.dataset.footerLang !== (en ? 'en' : 'zh'); });
   buildNav(); buildMobileNav();
 }
 
@@ -573,12 +576,17 @@ function renderFaculty(area, sheets, sheetName, sectionKey, page) {
     visible.push({ r, idx });
   });
   const heading = (page && page.label) || sheetName;
-  // 只有「專任師資」頁的卡片可點開詳情；其餘師資頁（退休/訪問/兼任…）為純顯示卡（與靜態版一致）
-  const detailable = sectionKey === 'faculty' && (!page || page.id === 'faculty' || /專任/.test(page.label || ''));
-  let html = `<h2 class="section-heading">${esc(heading)} <span class="section-count">${visible.length} 位</span></h2><div class="faculty-grid">`;
+  // 師資版面的所有卡片（含退休、訪問、兼任、合聘、博士後）皆可開啟詳細資料。
+  const detailable = sectionKey === 'faculty';
+  let html = `<h2 class="section-heading">${esc(heading)} <span class="section-count">${visible.length}${LANG === 'en' ? ' People' : ' 位'}</span></h2><div class="faculty-grid">`;
   visible.forEach(({ r, idx }) => {
     const photo = r['照片URL'] || '';
-    const detailAttrs = detailable
+    // 僅指定外部個人網站的教師使用直接跳轉；其他教師維持站內個人詳細頁。
+    const directWebsite = String(r['個人網站URL'] || '').trim();
+    const externalWebsite = /^https:\/\/[^\s]+$/i.test(directWebsite) ? directWebsite : '';
+    const detailAttrs = externalWebsite
+      ? ` role="link" tabindex="0" aria-label="${LANG==='en'?'Open website of ':'開啟個人網站：'}${esc(r['姓名']||'')}" data-act="openFacultyWebsite" data-website="${esc(externalWebsite)}"`
+      : detailable
       ? ` role="button" tabindex="0" aria-label="${LANG==='en'?`Details of ${esc(r['姓名']||'')}`:`${esc(r['姓名']||'')} 詳細資料`}" data-act="openFaculty" data-sec="${esc(sectionKey)}" data-idx="${idx}" data-sheet="${esc(sheetName)}"`
       : '';
     html += `<div class="faculty-card${detailable ? '' : ' faculty-card-static'}"${detailAttrs}>`;
@@ -603,9 +611,35 @@ function openFacultyDetail(sectionKey, idx, sheetName) {
   const name   = r['姓名']  || '';
   const title  = r['職稱']  || '';
   const photo  = r['照片URL'] || '';
-  const pubs   = (sheets['研究著作'] ||[]).filter(p => p['姓名'] === name);
-  const projs  = (sheets['研究計畫']||[]).filter(p => p['姓名'] === name);
-  const labRaw = r['實驗室 Laboratory'] || r['實驗室'] || '';
+  /* 英文模式 overlayRows() 會把師資的「姓名」替換成「姓名_en」，
+     但研究計畫／著作工作表仍使用原始中文姓名作為關聯鍵。
+     以保留的原始姓名配對，顯示名稱則仍遵循目前的語言。 */
+  const matchName = String(r['\u0000zh']?.['姓名'] ?? r['姓名'] ?? '').trim();
+  const samePerson = p => String(p['\u0000zh']?.['姓名'] ?? p['姓名'] ?? '').trim() === matchName;
+  const pubs   = (sheets['研究著作'] || []).filter(samePerson);
+  const projs  = (sheets['研究計畫'] || []).filter(samePerson);
+  // 國科會連結：僅接受已填入的官方 HTTPS URL。沒有連結時保留原研究清單。
+  const nstcUrl = raw => {
+    try {
+      const u = new URL(String(raw || '').trim());
+      return u.protocol === 'https:' && u.hostname === 'arspb.nstc.gov.tw' ? u.href : '';
+    } catch (_) { return ''; }
+  };
+  const projectUrl = nstcUrl(r['研究計畫URL']);
+  const publicationUrl = nstcUrl(r['研究著作URL']);
+  const externalLabel = LANG === 'en' ? 'Open NSTC website ↗' : '開啟國科會網站 ↗';
+  const tabName = (zh, en) => LANG === 'en' ? en : zh;
+  const projectsTab = projectUrl
+    ? `<a class="fd-tab-btn" href="${esc(projectUrl)}" target="_blank" rel="noopener noreferrer" aria-label="${tabName('研究計畫（開啟國科會網站）','Research Projects (opens NSTC website)')}">${tabName('研究計畫','Research Projects')} ↗</a>`
+    : `<button class="fd-tab-btn active" data-act="switchFdTab" data-tab="fd-projs">${t('研究計畫')} (${projs.length})</button>`;
+  const pubsTab = publicationUrl
+    ? `<a class="fd-tab-btn" href="${esc(publicationUrl)}" target="_blank" rel="noopener noreferrer" aria-label="${tabName('研究著作（開啟國科會網站）','Research Publications (opens NSTC website)')}">${tabName('研究著作','Research Publications')} ↗</a>`
+    : `<button class="fd-tab-btn${projectUrl ? ' active' : ''}" data-act="switchFdTab" data-tab="fd-pubs">${t('研究著作')} (${pubs.length})</button>`;
+
+  const fdLabel = (zh, en) => LANG === 'en' ? en : zh;
+  const hasResearchLinks = !!(projectUrl || publicationUrl || projs.length || pubs.length);
+  const labRaw = (LANG === 'en' && r['實驗室 Laboratory_en']) || r['實驗室 Laboratory'] || r['實驗室'] || '';
+  const positionText = LANG === 'en' ? (r['現職 Position_en'] || r['現職 Position'] || '') : (r['現職 Position'] || '');
   const labURL = (labRaw.match(/https?:\/\/[^\s\n]+/)||[])[0] || '';
   const labName= labRaw.replace(/\n?https?:\/\/[^\s\n]+/g,'').trim();
 
@@ -626,24 +660,21 @@ function openFacultyDetail(sectionKey, idx, sheetName) {
   <div class="fd-main">
     <h1>${esc(name)}</h1><div class="fd-rank">${esc(title)}</div>
     <hr class="fd-divider">
-    ${(labName||labURL) ? `<div class="fd-section"><h3>實驗室 Laboratory</h3><p>${esc(labName)}${labURL?` <a href="${esc(labURL)}" target="_blank" rel="noopener noreferrer">${esc(labURL)}</a>`:''}</p></div>` : ''}
-    ${r['現職 Position']         ? `<div class="fd-section"><h3>現職 Position</h3>${toBullets(r['現職 Position'])}</div>`                   : ''}
-    ${r['學歷 Education']         ? `<div class="fd-section"><h3>學歷 Education</h3>${toBullets(r['學歷 Education'])}</div>`                   : ''}
-    ${r['經歷 Experience']        ? `<div class="fd-section"><h3>經歷 Experience</h3>${toBullets(r['經歷 Experience'])}</div>`                  : ''}
-    ${r['學術榮譽 Academic honor'] ? `<div class="fd-section"><h3>學術榮譽 Academic honor</h3>${toBullets(r['學術榮譽 Academic honor'])}</div>` : ''}
-    ${r['研究領域 Research area']  ? `<div class="fd-section"><h3>研究領域 Research area</h3>${toBullets(r['研究領域 Research area'])}</div>`   : ''}
-    <div class="fd-tabs">
-      <button class="fd-tab-btn active" data-act="switchFdTab" data-tab="fd-projs">${t('研究計畫')} (${projs.length})</button>
-      <button class="fd-tab-btn"        data-act="switchFdTab" data-tab="fd-pubs">${t('研究著作')} (${pubs.length})</button>
-    </div>
-    <div id="fd-projs">
+    ${(labName||labURL) ? `<div class="fd-section"><h3>${fdLabel('實驗室 Laboratory', 'Laboratory')}</h3><p>${esc(labName)}${labURL?` <a href="${esc(labURL)}" target="_blank" rel="noopener noreferrer">${esc(labURL)}</a>`:''}</p></div>` : ''}
+    ${positionText         ? `<div class="fd-section"><h3>${fdLabel('現職 Position', 'Current Position')}</h3>${toBullets(positionText)}</div>`                   : ''}
+    ${r['學歷 Education']         ? `<div class="fd-section"><h3>${fdLabel('學歷 Education', 'Education')}</h3>${toBullets(r['學歷 Education'])}</div>`                   : ''}
+    ${r['經歷 Experience']        ? `<div class="fd-section"><h3>${fdLabel('經歷 Experience', 'Experience')}</h3>${toBullets(r['經歷 Experience'])}</div>`                  : ''}
+    ${r['學術榮譽 Academic honor'] ? `<div class="fd-section"><h3>${fdLabel('學術榮譽 Academic honor', 'Academic Honors')}</h3>${toBullets(r['學術榮譽 Academic honor'])}</div>` : ''}
+    ${r['研究領域 Research area']  ? `<div class="fd-section"><h3>${fdLabel('研究領域 Research area', 'Research Areas')}</h3>${toBullets(r['研究領域 Research area'])}</div>`   : ''}
+    ${hasResearchLinks ? `<div class="fd-tabs">${projectsTab}${pubsTab}</div>` : ''}
+    <div id="fd-projs" style="display:${hasResearchLinks && !projectUrl ? 'block' : 'none'}">
       ${projs.length
         ? `<table class="proj-table"><thead><tr><th>${t('計畫年度')}</th><th>${t('計畫名稱')}</th><th>${t('執行起迄')}</th></tr></thead><tbody>`
           + projs.map(p=>`<tr><td>${esc(String(p['計畫年度']||''))}</td><td>${esc(p['計畫名稱']||'')}</td><td>${esc(p['執行起迄']||'')}</td></tr>`).join('')
           + '</tbody></table>'
         : `<p style="color:var(--muted);font-size:.9rem">${t('暫無研究計畫資料')}</p>`}
     </div>
-    <div id="fd-pubs" style="display:none">
+    <div id="fd-pubs" style="display:${projectUrl && !publicationUrl ? 'block' : 'none'}">
       ${pubs.length
         ? pubs.map(p=>`<div class="pub-item"><div class="pub-title">${esc(p['論文標題']||'')}</div><div class="pub-meta">${esc(p['出版期刊']||'')}${p['出版年度']?' · '+esc(String(p['出版年度']).replace('.0','')):''}</div></div>`).join('')
         : `<p style="color:var(--muted);font-size:.9rem">${t('暫無著作資料')}</p>`}
@@ -674,7 +705,7 @@ function switchFdTab(btn, tabId) {
 function renderStaff(area, sheets, sheetName) {
   const cols = ['姓名','職稱','辦公室','Email','辦公室電話','工作執掌'];
   const rows = (sheets[sheetName] || []).filter(rowEnabled);
-  let html = `<h2 class="section-heading">${esc(sheetName)} <span class="section-count">${rows.length}${t(' 位')}</span></h2><div class="table-wrap"><table class="data-table"><thead><tr>${cols.map(c=>`<th>${esc(c)}</th>`).join('')}</tr></thead><tbody>`;
+  let html = `<h2 class="section-heading">${esc(LANG === 'en' ? ({'辦公室人員':'Administrative Staff','助理人員':'Research Assistants','在學博士生':'PhD Students'}[sheetName] || sheetName) : sheetName)} <span class="section-count">${rows.length}${LANG === 'en' ? ' People' : ' 位'}</span></h2><div class="table-wrap"><table class="data-table"><thead><tr>${cols.map(c=>`<th>${esc(LANG === 'en' ? ({'姓名':'Name','職稱':'Position','辦公室':'Office','辦公室電話':'Office Phone','工作執掌':'Responsibilities','實驗室':'Laboratory','研究室電話':'Office Phone','實驗室電話':'Lab Phone','實驗室 Laboratory':'Laboratory','中文姓名':'Chinese Name','英文姓名':'English Name','指導教授':'Advisor','研究室分機':'Extension'}[c] || c) : c)}</th>`).join('')}</tr></thead><tbody>`;
   rows.forEach(r => {
     html += '<tr>' + cols.map(c => `<td>${c==='Email'?emailSpan(r[c]):esc(r[c]||'')}</td>`).join('') + '</tr>';
   });
@@ -685,7 +716,7 @@ function renderAssistant(area, sheets, sheetName) {
   const cols = ['姓名','職稱','辦公室','實驗室','Email','研究室電話','實驗室電話','實驗室 Laboratory'];
   const last = cols.length - 1;
   const rows = (sheets[sheetName] || []).filter(rowEnabled);
-  let html = `<h2 class="section-heading">${esc(sheetName)} <span class="section-count">${rows.length}${t(' 位')}</span></h2><div class="table-wrap"><table class="data-table nowrap-table"><thead><tr>${cols.map(c=>`<th>${esc(c)}</th>`).join('')}</tr></thead><tbody>`;
+  let html = `<h2 class="section-heading">${esc(LANG === 'en' ? ({'辦公室人員':'Administrative Staff','助理人員':'Research Assistants','在學博士生':'PhD Students'}[sheetName] || sheetName) : sheetName)} <span class="section-count">${rows.length}${LANG === 'en' ? ' People' : ' 位'}</span></h2><div class="table-wrap"><table class="data-table nowrap-table"><thead><tr>${cols.map(c=>`<th>${esc(LANG === 'en' ? ({'姓名':'Name','職稱':'Position','辦公室':'Office','辦公室電話':'Office Phone','工作執掌':'Responsibilities','實驗室':'Laboratory','研究室電話':'Office Phone','實驗室電話':'Lab Phone','實驗室 Laboratory':'Laboratory','中文姓名':'Chinese Name','英文姓名':'English Name','指導教授':'Advisor','研究室分機':'Extension'}[c] || c) : c)}</th>`).join('')}</tr></thead><tbody>`;
   rows.forEach(r => { html += '<tr>' + cols.map((c,i)=>`<td${i===last?' class="wrap-col"':''}>${c==='Email'?emailSpan(r[c]):esc(String(r[c]||''))}</td>`).join('') + '</tr>'; });
   area.innerHTML = html + '</tbody></table></div>';
 }
@@ -693,7 +724,7 @@ function renderAssistant(area, sheets, sheetName) {
 function renderPhd(area, sheets, sheetName) {
   const cols = ['中文姓名','英文姓名','指導教授','研究室分機'];
   const rows = (sheets[sheetName] || []).filter(rowEnabled);
-  let html = `<h2 class="section-heading">${esc(sheetName)} <span class="section-count">${rows.length}${t(' 位')}</span></h2><div class="table-wrap"><table class="data-table"><thead><tr>${cols.map(c=>`<th>${esc(c)}</th>`).join('')}</tr></thead><tbody>`;
+  let html = `<h2 class="section-heading">${esc(LANG === 'en' ? ({'辦公室人員':'Administrative Staff','助理人員':'Research Assistants','在學博士生':'PhD Students'}[sheetName] || sheetName) : sheetName)} <span class="section-count">${rows.length}${LANG === 'en' ? ' People' : ' 位'}</span></h2><div class="table-wrap"><table class="data-table"><thead><tr>${cols.map(c=>`<th>${esc(LANG === 'en' ? ({'姓名':'Name','職稱':'Position','辦公室':'Office','辦公室電話':'Office Phone','工作執掌':'Responsibilities','實驗室':'Laboratory','研究室電話':'Office Phone','實驗室電話':'Lab Phone','實驗室 Laboratory':'Laboratory','中文姓名':'Chinese Name','英文姓名':'English Name','指導教授':'Advisor','研究室分機':'Extension'}[c] || c) : c)}</th>`).join('')}</tr></thead><tbody>`;
   rows.forEach(r => { html += '<tr>' + cols.map(c=>`<td>${r[c]!==''?esc(String(r[c])):''}</td>`).join('') + '</tr>'; });
   area.innerHTML = html + '</tbody></table></div>';
 }
@@ -702,7 +733,7 @@ function renderGenericTable(area, sheets, sheetName) {
   const rows = sheets[sheetName] || [];
   if (!rows.length) { area.innerHTML = '<div class="error-msg">此工作頁無資料</div>'; return; }
   const cols = Object.keys(rows[0]).filter(k => k !== '_lastMod');
-  let html = `<h2 class="section-heading">${esc(sheetName)}</h2><div class="table-wrap"><table class="data-table"><thead><tr>${cols.map(c=>`<th>${esc(c)}</th>`).join('')}</tr></thead><tbody>`;
+  let html = `<h2 class="section-heading">${esc(sheetName)}</h2><div class="table-wrap"><table class="data-table"><thead><tr>${cols.map(c=>`<th>${esc(LANG === 'en' ? ({'姓名':'Name','職稱':'Position','辦公室':'Office','辦公室電話':'Office Phone','工作執掌':'Responsibilities','實驗室':'Laboratory','研究室電話':'Office Phone','實驗室電話':'Lab Phone','實驗室 Laboratory':'Laboratory','中文姓名':'Chinese Name','英文姓名':'English Name','指導教授':'Advisor','研究室分機':'Extension'}[c] || c) : c)}</th>`).join('')}</tr></thead><tbody>`;
   rows.forEach(r => { html += '<tr>' + cols.map(c=>`<td>${esc(String(r[c]||''))}</td>`).join('') + '</tr>'; });
   area.innerHTML = html + '</tbody></table></div>';
 }
@@ -795,18 +826,25 @@ function renderActivities(area, sheets, sheetName) {
   area.innerHTML = html;
 }
 
+/* 研究成果英文版優先使用 Excel「題目」欄（原有英文論文題名），中文維持「標題」欄。 */
+function researchDisplayTitle(r) {
+  const zh = String(r['標題'] || '').trim();
+  const en = String(r['題目'] || '').trim();
+  return LANG === 'en' ? (en || zh) : zh;
+}
+
 function renderResearch(area, sheets, sheetName) {
   researchRows = sheets[sheetName] || [];
   let html = `<h2 class="section-heading">${t('研究成果 ')}<span class="section-count">${researchRows.length}${t(' 項')}</span></h2><div class="research-grid">`;
   researchRows.forEach((r, idx) => {
     const photo = r['照片URL']||'';
-    html += `<div class="research-card" role="button" tabindex="0" aria-label="${LANG==='en'?`Details of ${esc(r['標題']||'')}`:`${esc(r['標題']||'研究成果')} 詳細資料`}" data-act="openResearch" data-idx="${idx}">`;
+    html += `<div class="research-card" role="button" tabindex="0" aria-label="${LANG==='en'?`Details of ${esc(researchDisplayTitle(r))}`:`${esc(researchDisplayTitle(r) || '研究成果')} 詳細資料`}" data-act="openResearch" data-idx="${idx}">`;
     if (photo) {
-      html += `<img class="rc-img" loading="lazy" decoding="async" src="${esc(photo)}" alt="${esc(r['標題']||'')}" data-onerr="hideflex">`;
+      html += `<img class="rc-img" loading="lazy" decoding="async" src="${esc(photo)}" alt="${esc(researchDisplayTitle(r))}" data-onerr="hideflex">`;
       html += '<div class="rc-no-img" style="display:none">🔬</div>';
     } else { html += '<div class="rc-no-img">🔬</div>'; }
     const authors = r['作者']||'';
-    html += `<div class="rc-body"><div class="rc-journal">${esc(r['期刊']||'')}</div><div class="rc-title">${esc(r['標題']||'')}</div><div class="rc-authors">${esc(authors.length>80?authors.slice(0,80)+'…':authors)}</div></div></div>`;
+    html += `<div class="rc-body"><div class="rc-journal">${esc(r['期刊']||'')}</div><div class="rc-title">${esc(researchDisplayTitle(r))}</div><div class="rc-authors">${esc(authors.length>80?authors.slice(0,80)+'…':authors)}</div></div></div>`;
   });
   area.innerHTML = html + '</div>';
 }
@@ -817,17 +855,17 @@ function openResearchModal(idx) {
   document.getElementById('modal-body').innerHTML = `
 <div class="rmodal-head">
   <div class="rj">${esc(r['期刊']||'')}</div>
-  <h2>${esc(r['標題']||'')}</h2>
+  <h2>${esc(researchDisplayTitle(r))}</h2>
   <div class="ra">${esc(r['作者']||'')}</div>
 </div>
 <div class="rmodal-body">
-  ${photo?`<img src="${esc(photo)}" alt="${esc(r['標題']||'')}" data-onerr="hide"><p class="rmodal-caption">${esc(r['圖說明']||'')}</p>`:''}
+  ${photo?`<img src="${esc(photo)}" alt="${esc(researchDisplayTitle(r))}" data-onerr="hide"><p class="rmodal-caption">${esc(r['圖說明']||'')}</p>`:''}
   ${(()=>{ /* 摘要依語言分流：中文版=中文說明、英文版=英文摘要；缺文互為回退（2026-07-06b） */
     const z=String(r['研究說明(中文)']||'').trim(), e2=String(r['研究說明(英文)']||'').trim();
     const en=LANG==='en', ab=en?(e2||z):(z||e2);
     return ab?`<div class="rmodal-desc"><strong>${en?'Abstract':'摘要'}</strong><br>${esc(ab)}</div>`:'';
   })()}
-  ${r['題目']?`<div class="rmodal-desc" style="font-style:italic">${esc(r['題目'])}</div>`:''}
+  ${LANG !== 'en' && r['題目'] ? `<div class="rmodal-desc" style="font-style:italic">${esc(r['題目'])}</div>` : ''}
   ${r['網頁連結']?`<a class="rmodal-link" href="${esc(r['網頁連結'])}" target="_blank" rel="noopener noreferrer">🔗 ${t('查看完整內容')}</a>`:''}
 </div>`;
   document.getElementById('modal-overlay').classList.add('open');
@@ -905,7 +943,7 @@ function renderCourseUG(area, sheets, sheetName) {
   });
   html += '</div>';
   grades.forEach((g,i) => {
-    html += `<div id="ug-${i}" class="tab-panel${i===0?' active':''}" data-group="ug"><div class="table-wrap"><table class="data-table ug-course-table"><colgroup><col class="ug-c-cat"><col class="ug-c-name"><col class="ug-c-course"><col class="ug-c-code"><col class="ug-c-term"></colgroup><thead><tr><th>${t('分類')}</th><th>${t('課程名稱')}</th><th>Course</th><th>${t('課號')}</th><th>${t('全/半年')}</th></tr></thead><tbody>`;
+    html += `<div id="ug-${i}" class="tab-panel${i===0?' active':''}" data-group="ug"><div class="table-wrap"><table class="data-table ug-course-table"><colgroup><col class="ug-c-cat"><col class="ug-c-name"><col class="ug-c-course"><col class="ug-c-code"><col class="ug-c-term"></colgroup><thead><tr><th>${t('分類')}</th><th>${LANG==='en'?'Course (Chinese)':t('課程名稱')}</th><th>${LANG==='en'?'Course Title':'Course'}</th><th>${t('課號')}</th><th>${t('全/半年')}</th></tr></thead><tbody>`;
       (gradeMap[g]||[]).forEach(r => {
       const cat = r['分類']||'', cc = catColors[cat];
       const catBadge = cc ? `<span class="cat-inline" style="background:${cc.bg};border:1px solid ${cc.border};color:${cc.text}">${esc(t(cat))}</span>` : '';
@@ -920,9 +958,9 @@ function renderCourseUG(area, sheets, sheetName) {
 }
 function renderCoursePG(area, sheets, sheetName) {
   const rows = sheets[sheetName]||[];
-  let html = `<h2 class="section-heading">${t('研究所課程')}</h2><div class="table-wrap"><table class="data-table nowrap-table"><thead><tr><th>${t('課程名稱')}</th><th>Course</th><th>${t('課號')}</th><th>${t('必/選')}</th><th>${t('學分')}</th></tr></thead><tbody>`;
+  let html = `<h2 class="section-heading">${t('研究所課程')}</h2><div class="table-wrap"><table class="data-table nowrap-table"><thead><tr><th>${LANG==='en'?'Course (Chinese)':t('課程名稱')}</th><th>${LANG==='en'?'Course Title':'Course'}</th><th>${t('課號')}</th><th>${LANG==='en'?'Requirement':t('必/選')}</th><th>${t('學分')}</th></tr></thead><tbody>`;
   rows.forEach(r => {
-    const req = String(r['必/選']||''), bc = req.includes('必')?'req-must':'req-elec';
+    const reqZh=String(r['必/選']||''), bc = reqZh.includes('必')?'req-must':'req-elec', req = LANG === 'en' ? (reqZh.includes('必') ? 'Required' : reqZh.includes('選') ? 'Elective' : reqZh) : reqZh;
     html += `<tr><td>${esc(r['科目名']||'')}</td><td>${esc(r['Course']||'')}</td><td><code>${esc(r['課號']||'')}</code></td><td><span class="req-badge ${bc}">${esc(req)}</span></td><td>${esc(String(r['學分數']||''))}</td></tr>`;
   });
   html += '</tbody></table></div>';
@@ -945,9 +983,9 @@ function buildEmiSection(rows, title) {
     }
     return true;
   });
-  let html = `<div class="emi-section-block"><div class="emi-section-title">${esc(title)} <span class="emi-section-subtitle">English as Medium of Instruction</span></div>`;
+  let html = `<div class="emi-section-block" data-student-course-fix="2026-11-20-v3"><div class="emi-section-title">${esc(LANG === 'en' ? title.replace('大學部', 'Undergraduate').replace('研究所', 'Graduate').replace('課程地圖', 'Course Map') : title)} <span class="emi-section-subtitle">English as Medium of Instruction</span></div>`;
   html += '<div class="table-wrap"><table class="data-table" style="table-layout:fixed;width:100%"><thead><tr>';
-  header.forEach(h => { html += `<th>${esc(String(h||'').split('\n')[0])}</th>`; });
+  header.forEach(h => { const v=String(h||'').split('\n')[0]; html += `<th>${esc(LANG === 'en' ? ({'課程名稱':'Course (Chinese)','必/選修':'Requirement','修課年級':'Year','上學期學分數':'First-semester credits','下學期學分數':'Second-semester credits','備註':'Notes'}[v] || v) : v)}</th>`; });
   html += '</tr></thead><tbody>';
   /* 必/選修欄依表頭偵測（大學部地圖有此欄，研究所無） */
   const reqIdx = header.findIndex(h => String(h||'').startsWith('必/選'));
@@ -962,7 +1000,7 @@ function buildEmiSection(rows, title) {
     });
     html += '</tr>';
   });
-  html += `</tbody></table></div><p class="emi-note">${noteText || '說明：「x」表示該學期不開課　｜　上/下學期欄數字為學分數'}</p></div>`;
+  html += `</tbody></table></div><p class="emi-note">${LANG === 'en' ? (noteText || 'Note: x means the course is not offered in that semester; numbers indicate credits.') : (noteText || '說明：「x」表示該學期不開課　｜　上/下學期欄數字為學分數')}</p></div>`;
   return html;
 }
 
@@ -976,7 +1014,7 @@ function renderAnnualMeeting(area, sheets) {
   let html = `<div class="meeting-desc">${esc(desc).replace(/\\n/g,'<br>')}</div>`;
 
   if (albumDefs.length) {
-    html += '<div class="section-heading mt-24">活動相簿</div><div class="tab-bar">';
+    html += `<div class="section-heading mt-24">${LANG === 'en' ? 'Photo Gallery' : '活動相簿'}</div><div class="tab-bar">`;
     albumDefs.forEach((r,i) => {
       html += `<button class="tab-btn${i===0?' tab-navy':''}" data-group="alb" data-panel="alb-${i}">${esc(r['分類']||'')}</button>`;
     });
@@ -988,7 +1026,7 @@ function renderAnnualMeeting(area, sheets) {
     });
   }
 
-  html += '<div class="section-heading mt-24">歷年小年會</div>';
+  html += `<div class="section-heading mt-24">${LANG === 'en' ? 'Past Annual Physics Meetings' : '歷年小年會'}</div>`;
   const yearOrder = [], yearMap = {};
   histRows.forEach(r => {
     const yr = String(r['年份']||''), cls = r['實驗班']||'';
@@ -1015,11 +1053,11 @@ function renderAnnualMeeting(area, sheets) {
       const rowsOfClass = yearMap[y][c];
       const customRow = rowsOfClass.find(r => String(r['照片URL']||'').trim());
       const custom = customRow ? String(customRow['照片URL']).trim() : '';
-      const photoSrc  = custom || `files/student/annualmeeting/previousmeeting/${y}/${c}.webp`;
-      const photoBase = custom ? custom.replace(/\.[^.\/]+$/,'') : `files/student/annualmeeting/previousmeeting/${y}/${c}`;
+      const photoSrc  = custom || `files/student/annual-meeting/previousmeeting/${y}/${c}.webp`;
+      const photoBase = custom ? custom.replace(/\.[^.\/]+$/,'') : `files/student/annual-meeting/previousmeeting/${y}/${c}`;
       html += '<div class="ameet-row">';
       html += `<div class="ameet-photo"><img src="${esc(photoSrc)}" data-base="${esc(photoBase)}" loading="lazy" alt="${esc(y)} ${esc(c)}" data-onerr="ameet"></div>`;
-      html += '<table class="data-table ameet-table"><thead><tr><th>組員</th><th>專題題目</th></tr></thead><tbody>';
+      html += `<table class="data-table ameet-table"><thead><tr><th>${LANG === 'en' ? 'Team Members' : '組員'}</th><th>${LANG === 'en' ? 'Project Title' : '專題題目'}</th></tr></thead><tbody>`;
       yearMap[y][c].forEach(r => {
         const title = r['專題題目']||'', url = r['海報URL']||'';
         html += `<tr><td>${esc(r['組員']||'')}</td><td>${url?`<a href="${esc(url)}" target="_blank" rel="noopener noreferrer">${esc(title)}</a>`:esc(title)}</td></tr>`;
@@ -1033,7 +1071,9 @@ function renderAnnualMeeting(area, sheets) {
   initTabs(area);
 }
 
+const CAROUSEL_MAX_BY_FOLDER = {"files/student/annual-meeting/alumni": 10, "files/student/annual-meeting/award": 16, "files/student/annual-meeting/banner": 4, "files/student/annual-meeting/oral": 28, "files/student/annual-meeting/poster": 28, "files/student/spaces/1FPLZ/images": 17, "files/student/spaces/7FMFR/images": 6, "files/student/spaces/ChenR/images": 6, "files/student/spaces/ExhR/images": 4, "files/student/spaces/StudyR/images": 1, "files/student/spaces/workshop/images": 4};
 function buildCarousel(id, folder, maxCount) {
+  maxCount = CAROUSEL_MAX_BY_FOLDER[String(folder).replace(/\/$/, "")] || maxCount;
   if (!folder) return '<p style="color:var(--muted);font-size:.88rem;padding:12px">（圖片資料夾未設定）</p>';
   let slides = '', dots = '';
   for (let i = 1; i <= maxCount; i++) {
@@ -1114,7 +1154,7 @@ function ameetImgFail(img) {
 
 function renderScholarship(area, sheets, sheetName) {
   const rows = sheets[sheetName]||[];
-  let html = '<h2 class="section-heading">獎學金</h2><div class="link-cards">';
+  let html = `<h2 class="section-heading">${LANG === 'en' ? 'Scholarships' : '獎學金'}</h2><div class="link-cards">`;
   rows.forEach(r => {
     html += `<a href="${esc(r['URL']||'#')}" target="_blank" rel="noopener noreferrer" class="link-card"><div class="lc-title">${esc(r['連結標籤']||'')}</div><div class="lc-desc">${esc(r['說明']||'')}</div></a>`;
   });
@@ -1173,8 +1213,9 @@ function renderSpaces(area, sheets, sheetName) {
   let html = `<h2 class="section-heading">${t('學生活動空間')}</h2><div class="spaces-grid">`;
   rows.forEach((r, idx) => {
     const v = Object.values(r);
-    const name=String(v[0]||'').replace(/\n/g,' '), loc=String(v[1]||''), hours=String(v[2]||'');
-    const desc=String(v[3]||''), folder=String(v[4]||'');
+    const useEn = LANG === 'en';
+    const name=String((useEn && v[5]) || v[0] || '').replace(/\n/g,' '), loc=String(v[1]||''), hours=String((useEn && v[6]) || v[2] || '');
+    const desc=String((useEn && v[7]) || v[3] || ''), folder=String(v[4]||'');
     html += `<div class="space-card"><div class="sp-header"><div class="sp-name">${esc(name)}</div><div class="sp-meta"><span class="sp-loc">📍 ${esc(loc)}</span><span class="sp-hours">🕐 ${esc(hours)}</span></div></div><div class="sp-desc">${esc(desc).replace(/\n/g,'<br>')}</div>`;
     if (folder) html += buildCarousel('sp'+idx, folder, 17);
     html += '</div>';
@@ -1193,7 +1234,7 @@ function renderTheses(area, sheets, sheetName) {
   const rows = (sheets[sheetName]||[]).filter(r => r['學生']);
   let html = `<h2 class="section-heading">${t('研究生論文')} <span class="section-count">${rows.length}${t(' 筆')}</span></h2><div class="table-wrap"><table class="data-table" style="table-layout:fixed;width:100%"><colgroup><col style="width:6em"><col style="width:7em"><col style="width:5.5em"><col style="width:5em"><col></colgroup><thead><tr><th>${t('學生')}</th><th>${t('指導老師')}</th><th style="white-space:nowrap">${t('學位')}</th><th>${t('學年度')}</th><th>${t('論文題目')}</th></tr></thead><tbody>`;
   rows.forEach(r => {
-    const deg = String(r['碩/博士']||''), bc = deg.includes('博')?'badge-phd':'badge-ms';
+    const deg = String(r['碩/博士']||''), originalDeg = String(r['\u0000zh']?.['碩/博士'] || deg), bc = (originalDeg.includes('博') || /PhD/i.test(deg)) ? 'badge-phd' : 'badge-ms';
     html += `<tr><td>${esc(r['學生']||'')}</td><td>${esc(r['指導老師']||'')}</td><td><span class="deg-badge ${bc}">${esc(deg)}</span></td><td>${esc(String(r['學年度']||'').replace('.0',''))}</td><td>${esc(r['論文題目']||'')}</td></tr>`;
   });
   area.innerHTML = html + '</tbody></table></div>';
@@ -1210,7 +1251,7 @@ function renderPrograms(area, sheets, sheetName) {
   const rows = sheets[sheetName]||[];
   let html = `<h2 class="section-heading">${t('相關學程')}</h2><div class="program-list">`;
   rows.forEach(r => {
-    html += `<div class="prog-row"><div class="prog-name">${esc(r['學程名稱']||'')}</div><div class="prog-desc">${esc(r['說明']||'')}</div>${r['URL']?`<a class="prog-link" href="${esc(r['URL'])}" target="_blank" rel="noopener noreferrer">查看網頁 →</a>`:''}</div>`;
+    html += `<div class="prog-row"><div class="prog-name">${esc(r['學程名稱']||'')}</div><div class="prog-desc">${esc(r['說明']||'')}</div>${r['URL']?`<a class="prog-link" href="${esc(r['URL'])}" target="_blank" rel="noopener noreferrer">${LANG === 'en' ? 'Visit website' : '查看網頁'} →</a>`:''}</div>`;
   });
   area.innerHTML = html + '</div>';
 }
@@ -1220,11 +1261,22 @@ function renderJournals(area, sheets, sheetName) {
   let html = `<h2 class="section-heading">${t('物理系刊')}</h2><div class="journal-grid">`;
   rows.forEach(r => {
     const pdf=r['PDF路徑或URL']||'', cover=r['封面路徑']||'', note=r['備註']||'';
-    html += `<div class="journal-card"><div class="jc-cover">${cover?`<img src="${esc(cover)}" alt="${esc(r['期次/標題']||'')}" loading="lazy" data-onerr="hide">`:' 📖'}</div><div class="jc-body"><div class="jc-issue">${esc(r['期次/標題']||'')}</div><div class="jc-year">${esc(String(r['出版年份']||''))}</div><div class="jc-links">${pdf?`<a class="jc-btn" href="${esc(pdf)}" target="_blank" rel="noopener noreferrer">${pdf.startsWith('http')?'🔗 線上閱讀':'📄 PDF'}</a>`:''}${note&&note.startsWith('http')?`<a class="jc-btn jc-yt" href="${esc(note)}" target="_blank" rel="noopener noreferrer">▶ YouTube</a>`:''}</div></div></div>`;
+    html += `<div class="journal-card"><div class="jc-cover">${cover?`<img src="${esc(cover)}" alt="${esc(r['期次/標題']||'')}" loading="lazy" data-onerr="hide">`:' 📖'}</div><div class="jc-body"><div class="jc-issue">${esc(r['期次/標題']||'')}</div><div class="jc-year">${esc(String(r['出版年份']||''))}</div><div class="jc-links">${pdf?`<a class="jc-btn" href="${esc(pdf)}" target="_blank" rel="noopener noreferrer">${pdf.startsWith('http')?(LANG==='en'?'🔗 Read online':'🔗 線上閱讀'):'📄 PDF'}</a>`:''}${note&&note.startsWith('http')?`<a class="jc-btn jc-yt" href="${esc(note)}" target="_blank" rel="noopener noreferrer">▶ YouTube</a>`:''}</div></div></div>`;
   });
   area.innerHTML = html + '</div>';
 }
 
+/* 正式英文公告直接取自 news.xlsx 的「英文公告」工作表。
+   舊站原文完整保存在 Excel，無需 news_en.json 或對應 CSV。 */
+const NEWS_CATEGORY_EN = {
+  '全部':'All', '其他':'General', '演講':'Seminars', '獎學金':'Scholarships',
+  '招生':'Admissions', '研討會':'Conferences', '考試':'Examinations',
+  '計畫':'Projects', '活動':'Events', '徵才':'Recruitment',
+  '學術':'Academic', '公告':'Announcements', '課程':'Courses', '榮譽':'Honors'
+};
+function newsCategoryLabel(cat) {
+  return LANG === 'en' ? (NEWS_CATEGORY_EN[cat] || cat) : cat;
+}
 /* ── 所有公告 ── */
 const NEWS_PAGE_SIZE = 30;
 let newsState = { all:[], cat:'全部', year:'', shown:NEWS_PAGE_SIZE };
@@ -1262,9 +1314,9 @@ function parseNewsSheet(ws) {
     title: String(at(r,'標題')).trim(),
     body:  String(at(r,'內文(純文字)')).trim(),
     links: [
-      { name:String(at(r,'連結1名稱')).trim(), url:String(at(r,'連結1網址')).trim() },
-      { name:String(at(r,'連結2名稱')).trim(), url:String(at(r,'連結2網址')).trim() },
-      { name:String(at(r,'連結3名稱')).trim(), url:String(at(r,'連結3網址')).trim() },
+      { slot:1, name:String(at(r,'連結1名稱')).trim(), url:String(at(r,'連結1網址')).trim() },
+      { slot:2, name:String(at(r,'連結2名稱')).trim(), url:String(at(r,'連結2網址')).trim() },
+      { slot:3, name:String(at(r,'連結3名稱')).trim(), url:String(at(r,'連結3網址')).trim() },
     ].filter(l => l.url),
     src:   String(at(r,'原始連結')).trim(),
     pub:   String(at(r,'發布者')).trim(),
@@ -1275,23 +1327,28 @@ function parseNewsSheet(ws) {
 function newsItemHTML(r, showBadge) {
   return `<div class="news-item">
   <div class="news-item-row" role="button" tabindex="0" aria-expanded="false" data-act="newsToggle">
-    ${showBadge ? `<span class="news-badge">${esc(r.cat)}</span>` : ''}
+    ${showBadge ? `<span class="news-badge">${esc(newsCategoryLabel(r.cat))}</span>` : ''}
     <div class="news-item-title">${esc(r.title)}</div>
     <div class="news-item-date">${esc(newsFmtDate(r.date))}</div>
   </div>
   <div class="news-item-body">
-    <div class="news-meta-line">🗓 ${esc(newsFmtDate(r.date))}${r.pub ? '　📋 發布者：' + esc(r.pub) : ''}${r.subs.length ? '　🏷 次分類：' + esc(r.subs.join('、')) : ''}</div>
-    ${r.body ? `<div class="news-body-text">${esc(r.body)}</div>` : '<div class="news-body-text" style="color:var(--muted)">（無內文）</div>'}
+    <div class="news-meta-line">🗓 ${esc(newsFmtDate(r.date))}${r.pub ? (LANG === 'en' ? '　📋 Publisher: ' : '　📋 發布者：') + esc(r.pub) : ''}${r.subs.length ? (LANG === 'en' ? '　🏷 Subcategory: ' : '　🏷 次分類：') + esc(r.subs.map(newsCategoryLabel).join(LANG === 'en' ? ', ' : '、')) : ''}</div>
+    ${r.body ? `<div class="news-body-text">${esc(r.body)}</div>` : `<div class="news-body-text" style="color:var(--muted)">${LANG === 'en' ? '(No description)' : '（無內文）'}</div>`}
     ${r.links.length ? `<div class="news-links-block">${r.links.map(l => `<a href="${esc(l.url)}" target="_blank" rel="noopener">🔗 ${esc(l.name || l.url)}</a>`).join('')}</div>` : ''}
-    ${r.src ? `<div class="news-src-link"><a href="${esc(r.src)}" target="_blank" rel="noopener">查看原始公告 →</a></div>` : ''}
+    ${r.src ? `<div class="news-src-link"><a href="${esc(r.src)}" target="_blank" rel="noopener">${LANG === 'en' ? 'View original announcement' : '查看原始公告'} →</a></div>` : ''}
   </div>
 </div>`;
 }
 
-function renderNews(area, sheets, sheetName) {
-  const ws = sheets[sheetName];
-  if (!ws || !ws.length) { area.innerHTML = '<div class="error-msg">找不到公告資料工作頁</div>'; return; }
-
+async function renderNews(area, sheets, sheetName) {
+  /* 英文版限定舊站正式發佈的 70 則，中文版維持原公告總庫。 */
+  const useEnglish = LANG === 'en';
+  const selectedSheet = useEnglish ? '英文公告' : sheetName;
+  const ws = sheets[selectedSheet];
+  if (!ws || !ws.length) {
+    area.innerHTML = `<div class="error-msg">${useEnglish ? 'English announcement worksheet is missing.' : '找不到公告資料工作頁'}</div>`;
+    return;
+  }
   const rows = parseNewsSheet(ws);
 
   const catOrder = [];
@@ -1301,9 +1358,9 @@ function renderNews(area, sheets, sheetName) {
   newsState = { all:rows, cat:'全部', year:'', shown:NEWS_PAGE_SIZE };
 
   area.innerHTML = `
-<h2 class="section-heading">所有公告 <span class="section-count" id="news-count">${rows.length} 則</span></h2>
+<h2 class="section-heading">${LANG === 'en' ? 'All Announcements' : '所有公告'} <span class="section-count" id="news-count">${rows.length}${LANG === 'en' ? ' announcements' : ' 則'}</span></h2>
 <div class="news-toolbar">
-  <select class="news-year-sel" id="news-year" aria-label="依年份篩選公告"><option value="">全部年份</option>${years.map(y=>`<option value="${y}">${y}</option>`).join('')}</select>
+  <select class="news-year-sel" id="news-year" aria-label="依年份篩選公告"><option value="">${LANG === 'en' ? 'All Years' : '全部年份'}</option>${years.map(y=>`<option value="${y}">${y}</option>`).join('')}</select>
 </div>
 <div class="news-tabs" id="news-tabs"></div>
 <div id="news-list"></div>`;
@@ -1313,7 +1370,7 @@ function renderNews(area, sheets, sheetName) {
     const count = cat === '全部' ? rows.length : rows.filter(r => r.cat === cat || r.subs.includes(cat)).length;
     const btn = document.createElement('button');
     btn.className = 'news-tab' + (cat === '全部' ? ' active' : '');
-    btn.innerHTML = `${esc(cat)}<span class="n">${count}</span>`;
+    btn.innerHTML = `${esc(newsCategoryLabel(cat))}<span class="n">${count}</span>`;
     btn.onclick = () => {
       newsState.cat = cat;
       newsState.shown = NEWS_PAGE_SIZE;
@@ -1355,7 +1412,7 @@ function renderNews(area, sheets, sheetName) {
     } else {
       /* 分類模式 */
       const target = [...tabsEl.querySelectorAll('.news-tab')]
-        .find(b => b.textContent.replace(/\d+$/,'').trim() === param);
+        .find(b => b.textContent.replace(/\d+$/,'').trim() === (LANG === 'en' ? newsCategoryLabel(param) : param));
       if (target) target.click();
       else newsRenderList();
     }
@@ -1403,10 +1460,10 @@ function newsRenderList() {
   if (!listEl) return;
   const filtered = newsFiltered();
   const countEl = document.getElementById('news-count');
-  if (countEl) countEl.textContent = filtered.length + ' 則';
+  if (countEl) countEl.textContent = filtered.length + (LANG === 'en' ? ' announcements' : ' 則');
 
   if (!filtered.length) {
-    listEl.innerHTML = '<div class="news-empty">查無符合的公告</div>';
+    listEl.innerHTML = '<div class="news-empty">' + (LANG === 'en' ? 'No announcements found.' : '查無符合的公告') + '</div>';
     return;
   }
 
@@ -1417,9 +1474,9 @@ function newsRenderList() {
   });
 
   if (filtered.length > newsState.shown) {
-    html += `<button class="news-more-btn" data-act="newsLoadMore">載入更多（已顯示 ${slice.length} / ${filtered.length} 則）</button>`;
+    html += `<button class="news-more-btn" data-act="newsLoadMore">${LANG === 'en' ? `Load more (${slice.length} / ${filtered.length})` : `載入更多（已顯示 ${slice.length} / ${filtered.length} 則）`}</button>`;
   } else {
-    html += `<div class="news-count-info">已顯示全部 ${filtered.length} 則公告</div>`;
+    html += `<div class="news-count-info">${LANG === 'en' ? `Showing all ${filtered.length} announcements` : `已顯示全部 ${filtered.length} 則公告`}</div>`;
   }
   listEl.innerHTML = html;
 }
@@ -1489,6 +1546,7 @@ document.addEventListener('click', e => {
     case 'newsLoadMore':  newsLoadMore(); break;
     case 'scholNewsMore': scholNewsMore(); break;
     case 'openResearch':  openResearchModal(parseInt(t.dataset.idx, 10)); break;
+    case 'openFacultyWebsite': { const u = t.dataset.website || ''; if (/^https:\/\/[^\s]+$/i.test(u)) window.open(u, '_blank', 'noopener,noreferrer'); break; }
     case 'openFaculty':   openFacultyDetail(t.dataset.sec, parseInt(t.dataset.idx, 10), t.dataset.sheet); break;
     case 'switchFdTab':   switchFdTab(t, t.dataset.tab); break;
   }
@@ -1921,9 +1979,28 @@ async function init() {
   document.querySelectorAll('img[data-onerr]').forEach(img => {
     if (img.complete && img.naturalWidth === 0) img.dispatchEvent(new Event('error'));
   });
+  /* 系徽返回首頁：使用原有 navigateTo 路由；不新增外部 JS。
+     使用獨立 ID（不用 data-act），即使 app.js 被快取成舊版，
+     HTML 的正常 href 仍可透過完整頁面載入返回中文首頁。 */
+  const logoHome = document.getElementById('site-logo-home');
+  if (logoHome) {
+    logoHome.addEventListener('click', e => {
+      const homeSec = SECTIONS.find(s => s.show && s.key === 'intro')
+                   || SECTIONS.find(s => s.show && getPages(s.key).length);
+      const homePages = homeSec ? getPages(homeSec.key) : [];
+      const homePg = homePages.find(p => p.id === 'history') || homePages[0];
+      if (!homeSec || !homePg) return; // 資料未載入：保留原生連結的備援跳轉
+      e.preventDefault();
+      closeMobileNav();
+      closeModal();
+      navigateTo(homeSec.key, homePg.id);
+      window.scrollTo(0, 0);
+    });
+  }
   /* 雙語：自初始 hash 判定語言（在任何渲染之前），並綁定切換鈕 */
   const __init_lang = parseLangHash(location.hash.replace('#',''));
   if (__init_lang.en) { LANG = 'en'; document.documentElement.lang = 'en'; }
+  if (logoHome) logoHome.href = LANG === 'en' ? './?logoHome=1#en/intro/history' : './?logoHome=1#intro/history';
   const __lb = document.getElementById('lang-toggle');
   if (__lb) { __lb.textContent = LANG === 'en' ? '中' : 'EN';
     __lb.onclick = () => {
