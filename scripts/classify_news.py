@@ -209,6 +209,115 @@ def collect_attachments(package):
     return result
 
 
+
+def parse_revision(manifest):
+    text = manifest.read_text(encoding="utf-8-sig")
+    match = re.search(r"操作類型：\s*(EDIT|HIDE|RESTORE)", text)
+    if not match:
+        return None
+
+    sheet = re.search(r"目標工作表：\s*(公告總庫|英文公告)", text)
+    target = re.search(r"目標公告編號：\s*(\d+)", text)
+
+    if not sheet or not target:
+        fail("修改更新包缺少目標工作表或公告編號")
+
+    return match.group(1), sheet.group(1), target.group(1)
+
+
+def verify_revision(source, operation, target_sheet, target_id):
+    if not NEWS.is_file():
+        fail("找不到 GitHub 最新 news.xlsx")
+
+    old = load_workbook(NEWS, read_only=True)
+    new = load_workbook(source, read_only=True)
+
+    try:
+        if old.sheetnames != new.sheetnames:
+            fail("Excel 工作表結構不一致")
+
+        if target_sheet not in old.sheetnames:
+            fail("目標工作表不存在")
+
+        changed_rows = 0
+        target_count = 0
+        links = []
+        unchanged_links = set()
+
+        for name in old.sheetnames:
+            previous = rows_of(old[name])
+            updated = rows_of(new[name])
+
+            if len(previous) != len(updated):
+                fail("修改公告不允許新增或刪除 Excel 列")
+
+            for before, after in zip(previous, updated):
+                old_id = norm_id(before[1]) if len(before) > 1 else ""
+                new_id = norm_id(after[1]) if len(after) > 1 else ""
+
+                is_target = name == target_sheet and old_id == target_id
+
+                if not is_target:
+                    if before != after:
+                        fail(
+                            f"{name} 的其他公告發生變更；"
+                            "更新包可能過期或資料遭意外修改"
+                        )
+                    continue
+
+                target_count += 1
+
+                if old_id != new_id:
+                    fail("不允許修改公告 WP-ID")
+
+                size = max(len(before), len(after), 15)
+                left = list(before) + [None] * (size - len(before))
+                right = list(after) + [None] * (size - len(after))
+
+                changes = [
+                    i for i in range(size)
+                    if left[i] != right[i]
+                ]
+
+                if not changes:
+                    fail("公告內容沒有任何變更")
+
+                if operation == "EDIT":
+                    allowed = {2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 14}
+                    if any(i not in allowed for i in changes):
+                        fail("編輯操作修改了不允許的 Excel 欄位")
+                else:
+                    if changes != [0]:
+                        fail("隱藏或恢復只能修改 A 欄顯示狀態")
+
+                    old_visible = norm_id(left[0])
+                    new_visible = norm_id(right[0])
+                    expected = (
+                        ("1", "0") if operation == "HIDE"
+                        else ("0", "1")
+                    )
+
+                    if (old_visible, new_visible) != expected:
+                        fail("公告顯示狀態與操作類型不一致")
+
+                changed_rows += 1
+
+                for col in (8, 10, 12):
+                    if right[col]:
+                        link = str(right[col])
+                        links.append(link)
+                        if right[col] == left[col]:
+                            unchanged_links.add(link)
+
+        if target_count != 1 or changed_rows != 1:
+            fail("目標公告不存在或公告編號重複")
+
+        return links, unchanged_links
+
+    finally:
+        old.close()
+        new.close()
+
 def process(package):
     print(f"正在處理：{package.name}", flush=True)
 
@@ -221,13 +330,32 @@ def process(package):
     if not source_excel.is_file() or not manifest.is_file():
         fail("缺少 news.xlsx 或發布審核清單.txt")
 
-    zh_id, en_id = parse_manifest(manifest)
-    links = verify_excel(source_excel, zh_id, en_id)
+    revision = parse_revision(manifest)
+    unchanged_links = set()
+
+    if revision is None:
+        zh_id, en_id = parse_manifest(manifest)
+        links = verify_excel(source_excel, zh_id, en_id)
+    else:
+        operation, target_sheet, target_id = revision
+        links, unchanged_links = verify_revision(
+            source_excel, operation, target_sheet, target_id
+        )
+        zh_id, en_id = target_id, None
+
     attachments = collect_attachments(package)
 
     references = set()
 
     for link in links:
+        # 未修改的歷史網址可能已失效；不應因此阻止修改標題。
+        if (
+            link in unchanged_links
+            and not link.startswith("files/")
+            and not re.match(r"^https?://", link, re.I)
+        ):
+            continue
+
         relative = safe_local_path(link)
         if relative is None:
             continue
@@ -237,6 +365,7 @@ def process(package):
         if (
             relative not in attachments
             and not (ROOT / relative).is_file()
+            and link not in unchanged_links
         ):
             fail(f"公告附件不存在：{link}")
 
@@ -271,7 +400,8 @@ def process(package):
     shutil.copy2(source_excel, temp)
     os.replace(temp, NEWS)
 
-    shutil.rmtree(package)
+    if package.parent.resolve() == INCOMING.resolve():
+        shutil.rmtree(package)
 
     print(f"中文公告：{zh_id}")
     if en_id:
