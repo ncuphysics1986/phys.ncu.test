@@ -38,6 +38,7 @@ const LOADP = {};   /* LOADP[sectionKey] = 載入中的 Promise（漸進式載�
 let curSection  = '';
 let curPageId   = '';
 let returnState = null;
+let activeFacultyDetail = null;  /* 語言切換時保留目前教師的工作頁與原始列索引 */
 let researchRows = [];
 
 /* ════════════════════════════════════════════════════
@@ -362,6 +363,7 @@ function closeMobileNav() {
    NAVIGATION
 ════════════════════════════════════════════════════ */
 async function navigateTo(sectionKey, pageId) {
+  activeFacultyDetail = null;  /* 一般換頁應離開教師詳細頁 */
   document.getElementById('detail-view').style.display = 'none';
   document.getElementById('list-view').style.display   = '';
 
@@ -608,6 +610,7 @@ function openFacultyDetail(sectionKey, idx, sheetName) {
   const sheets = DATA[sectionKey];
   const r      = (sheets[sheetName]||[])[idx];
   if (!r) return;
+  activeFacultyDetail = { sectionKey, pageId: curPageId, sheetName, idx };
   const name   = r['姓名']  || '';
   const title  = r['職稱']  || '';
   const photo  = r['照片URL'] || '';
@@ -687,6 +690,7 @@ function openFacultyDetail(sectionKey, idx, sheetName) {
   document.getElementById('hero-title').textContent = name;
   document.getElementById('hero-sub').textContent   = title;
   document.getElementById('bc-page').textContent    = name;
+  document.title = name + (LANG === 'en' ? TITLE_SUFFIX.en : TITLE_SUFFIX.zh);
 }
 
 function closeFacultyDetail() {
@@ -2003,13 +2007,22 @@ async function init() {
   if (logoHome) logoHome.href = LANG === 'en' ? './?logoHome=1#en/intro/history' : './?logoHome=1#intro/history';
   const __lb = document.getElementById('lang-toggle');
   if (__lb) { __lb.textContent = LANG === 'en' ? '中' : 'EN';
-    __lb.onclick = () => {
+    __lb.onclick = async () => {
+      // 詳細頁不在 URL hash 裡，必須於切換語言前另存教師身份（原始列索引不受翻譯影響）。
+      const detail = activeFacultyDetail ? { ...activeFacultyDetail } : null;
       setLang(LANG !== 'en');
       let sec = curSection;
       if (!SECTIONS.find(s => s.show && s.key === sec)) sec = SECTIONS.find(s => s.show)?.key;
       const pgs = getPages(sec) || [];
       const pg = (sec === curSection && curPageId && pgs.find(p => p.id === curPageId)) ? curPageId : pgs[0]?.id;
-      if (pg) navigateTo(sec, pg);
+      if (pg) {
+        await navigateTo(sec, pg);
+        // 同一位教師：中文 → 英文、英文 → 中文都維持個人資料頁。
+        if (detail && detail.sectionKey === sec && detail.pageId === pg &&
+            DATA[sec]?.[detail.sheetName]?.[detail.idx]) {
+          openFacultyDetail(detail.sectionKey, detail.idx, detail.sheetName);
+        }
+      }
     }; }
 
   document.getElementById('list-view').innerHTML = `<div class="loading">${t('讀取設定檔與資料中')}</div>`;
