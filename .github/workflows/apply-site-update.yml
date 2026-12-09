@@ -1,0 +1,44 @@
+name: Apply physics website Excel and attachment ZIP
+
+on:
+  push:
+    paths:
+      - 'incoming/physics_site_update_package.zip'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: physics-website-updates
+  cancel-in-progress: false
+
+jobs:
+  apply:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: true
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Install workbook validator
+        run: python -m pip install 'openpyxl>=3.1,<4'
+      - name: Apply validated update package
+        run: python scripts/apply_site_update.py incoming/physics_site_update_package.zip --site-root .
+      - name: Commit updated site files
+        shell: bash
+        run: |
+          set -euo pipefail
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add -- faculty.xlsx research.xlsx student.xlsx highschool.xlsx files/
+          # Remove processed upload so the next package can be uploaded under the same filename.
+          git rm -f --ignore-unmatch incoming/physics_site_update_package.zip
+          if git diff --cached --quiet; then
+            echo 'No site content changed.'
+            exit 0
+          fi
+          git commit -m 'Apply website Excel and attachment update package'
+          git push
