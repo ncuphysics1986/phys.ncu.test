@@ -182,7 +182,7 @@ function setLang(en) { if ((LANG === 'en') === !!en) return;
   for (const k in DATA) overlayRows(DATA[k], en);
   const tg = document.getElementById('lang-toggle'); if (tg) tg.textContent = en ? '中' : 'EN';
   const logoHomeLink = document.getElementById('site-logo-home');
-  if (logoHomeLink) logoHomeLink.href = en ? './?logoHome=1#en/intro/history' : './?logoHome=1#intro/history';
+  if (logoHomeLink) logoHomeLink.href = en ? './#en/home' : './#home';
   document.querySelectorAll('[data-footer-lang]').forEach(el => { el.hidden = el.dataset.footerLang !== (en ? 'en' : 'zh'); });
   buildNav(); buildMobileNav();
 }
@@ -259,6 +259,11 @@ function goTo(hash) {
 function buildNav() {
   const menu = document.getElementById('main-menu');
   menu.innerHTML = '';
+  { const li=document.createElement('li'); li.dataset.section='home';
+    const a=document.createElement('a'); a.href=LANG==='en'?'#en/home':'#home';
+    a.textContent=LANG==='en'?'Home':'首頁';
+    a.onclick=e=>{e.preventDefault();navigateHome();};
+    li.appendChild(a); menu.appendChild(li); }
   SECTIONS.filter(s => s.show).forEach(sec => {
     const li = document.createElement('li');
     li.dataset.section = sec.key;
@@ -286,6 +291,7 @@ function buildNav() {
     li.appendChild(a); li.appendChild(ul);
     menu.appendChild(li);
   });
+  menu.querySelectorAll(':scope > li').forEach(li=>li.classList.toggle('active',li.dataset.section===curSection));
   buildMobileNav();   /* 行動版目錄與桌機選單同步重建 */
 }
 
@@ -299,6 +305,11 @@ function buildMobileNav() {
     lb.textContent = LANG === 'en' ? '中文版' : 'English';
     lb.onclick = () => document.getElementById('lang-toggle')?.click();
     body.appendChild(lb); }
+  { const secDiv=document.createElement('div'); secDiv.className='mnav-sec';
+    const btn=document.createElement('button'); btn.type='button'; btn.className='mnav-sec-title';
+    btn.textContent=LANG==='en'?'Home':'首頁';
+    btn.onclick=()=>{navigateHome();closeMobileNav();};
+    secDiv.appendChild(btn);body.appendChild(secDiv); }
   SECTIONS.filter(s => s.show).forEach(sec => {
     const secDiv = document.createElement('div');
     secDiv.className = 'mnav-sec';
@@ -362,7 +373,132 @@ function closeMobileNav() {
 /* ════════════════════════════════════════════════════
    NAVIGATION
 ════════════════════════════════════════════════════ */
+/* ── Independent landing page: no workbook/schema changes ── */
+function homeOpenSection(sectionKey) {
+  const sec=SECTIONS.find(s=>s.show&&s.key===sectionKey);
+  if (!sec) return;
+  const pages=getPages(sectionKey);
+  if (pages.length) navigateTo(sectionKey,pages[0].id);
+  else if (LOADP[sectionKey]) LOADP[sectionKey].then(()=>{
+    const p=getPages(sectionKey)[0];if(p)navigateTo(sectionKey,p.id);
+  });
+}
+function homeDateNumber(v) {
+  if (v instanceof Date) return v.getTime();
+  if (typeof v==='number') return (v-25569)*86400000;
+  const n=Date.parse(String(v||''));return Number.isFinite(n)?n:0;
+}
+function homeSectionButton(key, label, cls='home-more') {
+  return `<button type="button" class="${cls}" data-home-section="${esc(key)}">${esc(label)} <span aria-hidden="true">→</span></button>`;
+}
+function homeNewsRows() {
+  const sheets=DATA.news||{};
+  const zh=sheets['公告總庫']||[];
+  const en=sheets['英文公告']||[];
+  const rows=parseNewsSheet(LANG==='en'?en:zh);
+  return rows.sort((a,b)=>homeDateNumber(b.date)-homeDateNumber(a.date));
+}
+async function homeFillNews() {
+  const important=document.getElementById('home-important-list');
+  const latest=document.getElementById('home-latest-list');
+  if(!important||!latest)return;
+  try {
+    if(LOADP.news)await LOADP.news;
+    if(curSection!=='home'||!important.isConnected)return;
+    const entries=homeNewsRows();
+    const priority=entries.filter(r=>r.subs.some(sub=>sub.trim()==='首頁重要'));
+    const featured=priority.slice(0,7);
+    const recent=entries.slice(0,10);
+    const listHTML=items=>items.map(r=>`<li class="home-notice-row">
+       <span class="home-notice-date">${esc(newsFmtDate(r.date))}</span>
+       <button type="button" class="home-notice-link" data-home-news="${esc(r.wpid)}">${esc(r.title)}</button>
+      </li>`).join('');
+    important.innerHTML=featured.length?listHTML(featured):'<li class="home-empty">目前尚無公告資料。</li>';
+    latest.innerHTML=recent.length?listHTML(recent):'<li class="home-empty">目前尚無公告資料。</li>';
+    for(const btn of document.querySelectorAll('[data-home-news]'))btn.addEventListener('click',async()=>{
+      const sec=SECTIONS.find(s=>s.key==='news'&&s.show);if(!sec)return;
+      const pages=getPages('news');if(!pages.length)return;
+      newsPendingParam=btn.dataset.homeNews;
+      await navigateTo('news',pages[0].id);
+    });
+  } catch(e) {
+    if(important.isConnected)important.innerHTML='<li class="home-empty">公告資料無法載入，請確認 news.xlsx 是否存在。</li>';
+    if(latest.isConnected)latest.innerHTML='';
+    console.warn('Home announcements:',e);
+  }
+}
+async function homeFillResearch() {
+  const target=document.getElementById('home-research-grid');
+  if(!target)return;
+  try {
+    if(LOADP.research)await LOADP.research;
+    if(curSection!=='home'||!target.isConnected)return;
+    const rows=(DATA.research?.['研究成果']||[]).filter(r=>String(r['標題']||r['題目']||'').trim()).slice(0,6);
+    target.innerHTML=rows.length?rows.map(r=>{
+      const t=LANG==='en'?(r['題目']||r['標題']):(r['標題']||r['題目']);
+      return `<article class="home-paper">
+        <div class="home-paper-accent"></div>
+        <div class="home-paper-inner"><div class="home-paper-journal">${esc(r['期刊']||'RESEARCH HIGHLIGHTS')}</div>
+        <h3>${esc(t)}</h3>
+        <p>${esc(String(r['作者']||'').slice(0,160))}</p>
+        ${r['網頁連結']&&/^https?:\/\//i.test(String(r['網頁連結']))?`<a href="${esc(r['網頁連結'])}" target="_blank" rel="noopener noreferrer">${LANG==='en'?'Read publication':'查看研究論文'} →</a>`:''}
+        </div></article>`;
+    }).join(''):'<p class="home-empty">目前沒有研究成果資料。</p>';
+  } catch(e){if(target.isConnected)target.innerHTML='<p class="home-empty">研究資料讀取失敗。</p>';console.warn('Home research:',e);}
+}
+function navigateHome() {
+  activeFacultyDetail=null;
+  curSection='home';curPageId='';
+  document.body.classList.add('show-home');
+  document.getElementById('detail-view').style.display='none';
+  document.getElementById('list-view').style.display='';
+  document.querySelectorAll('#main-menu > li').forEach(li=>li.classList.toggle('active',li.dataset.section==='home'));
+  const en=LANG==='en';
+  document.title=(en?'Home':'首頁')+(en?TITLE_SUFFIX.en:TITLE_SUFFIX.zh);
+  document.getElementById('hero-title').textContent=en?'Department of Physics':'國立中央大學物理學系';
+  document.getElementById('hero-sub').textContent=en?'National Central University':'Department of Physics · National Central University';
+  document.getElementById('hero-bg').style.backgroundImage='';
+  document.getElementById('breadcrumb').hidden=true;
+  document.getElementById('sub-nav').innerHTML='';
+  const menu=[
+    ['faculty',en?'Faculty':'系所師資','♙'],
+    ['intro',en?'About us':'認識物理系','◈'],
+    ['alumni',en?'Alumni':'系友專區','◎'],
+    ['highschool',en?'Admissions':'招生資訊','✦'],
+    ['student',en?'Students':'學生專區','▤'],
+    ['research',en?'Research':'研究成果','⚛'],
+  ].filter(([key])=>SECTIONS.some(s=>s.key===key&&s.show));
+  const quick=menu.map(([key,title,icon])=>`<button class="home-portal" type="button" data-home-section="${key}"><span class="home-portal-icon">${icon}</span><span>${esc(title)}</span><b aria-hidden="true">›</b></button>`).join('');
+  document.getElementById('list-view').innerHTML=`
+    <div class="home-legacy-banner" role="img" aria-label="${en?'NCU Department of Physics':'國立中央大學物理學系'}">
+      <div class="home-banner-inner"><span class="home-banner-kicker">NATIONAL CENTRAL UNIVERSITY</span>
+      <h2>${en?'Department of Physics':'國立中央大學物理學系'}</h2>
+      <div class="home-banner-line"></div><p>Department of Physics, National Central University</p></div>
+    </div>
+    <div class="home-portal-row" aria-label="${en?'Quick links':'系所快速入口'}">${quick}</div>
+    <section class="home-legacy-section">
+      <div class="home-heading"><div><span>RESEARCH HIGHLIGHTS</span><h2>${en?'Research Highlights':'研究成果'}</h2></div>${homeSectionButton('research',en?'More Research':'更多研究成果')}</div>
+      <div id="home-research-grid" class="home-research-grid"><p class="home-empty">${en?'Loading research…':'正在讀取研究成果…'}</p></div>
+    </section>
+    <div class="home-notice-columns">
+      <section class="home-legacy-section home-notice-box"><div class="home-heading"><div><span>IMPORTANT</span><h2>${en?'Important Notices':'重要公告'}</h2></div>${homeSectionButton('news',en?'More':'更多')}</div>
+        <ul class="home-notice-list" id="home-important-list"><li class="home-empty">${en?'Loading notices…':'正在讀取重要公告…'}</li></ul></section>
+      <section class="home-legacy-section home-notice-box"><div class="home-heading"><div><span>WHAT'S NEW</span><h2>${en?'Latest News':'最新公告'}</h2></div>${homeSectionButton('news',en?'More':'更多')}</div>
+        <ul class="home-notice-list" id="home-latest-list"><li class="home-empty">${en?'Loading news…':'正在讀取最新公告…'}</li></ul></section>
+    </div>
+    <section class="home-legacy-section home-bottom-links"><div class="home-heading"><div><span>EXPLORE</span><h2>${en?'Explore Our Department':'探索物理學系'}</h2></div></div><div class="home-bottom-row">
+      ${homeSectionButton('faculty',en?'Faculty':'系所師資','home-bottom-btn')}
+      ${homeSectionButton('intro',en?'About Us':'系所簡介','home-bottom-btn')}
+      ${homeSectionButton('alumni',en?'Alumni':'系友專區','home-bottom-btn')}
+    </div></section>`;
+  document.querySelectorAll('[data-home-section]').forEach(el=>el.addEventListener('click',()=>homeOpenSection(el.dataset.homeSection)));
+  const hash=en?'#en/home':'#home';
+  if(location.hash!==hash)history.replaceState(null,'',hash);
+  homeFillResearch();homeFillNews();
+}
+
 async function navigateTo(sectionKey, pageId) {
+  document.body.classList.remove('show-home');
   activeFacultyDetail = null;  /* 一般換頁應離開教師詳細頁 */
   document.getElementById('detail-view').style.display = 'none';
   document.getElementById('list-view').style.display   = '';
@@ -374,6 +510,7 @@ async function navigateTo(sectionKey, pageId) {
   }
 
   curSection = sectionKey; curPageId = pageId;
+  document.getElementById('breadcrumb').hidden=false;
 
   document.querySelectorAll('#main-menu > li')
     .forEach(li => li.classList.toggle('active', li.dataset.section === sectionKey));
@@ -1983,34 +2120,22 @@ async function init() {
   document.querySelectorAll('img[data-onerr]').forEach(img => {
     if (img.complete && img.naturalWidth === 0) img.dispatchEvent(new Event('error'));
   });
-  /* 系徽返回首頁：使用原有 navigateTo 路由；不新增外部 JS。
-     使用獨立 ID（不用 data-act），即使 app.js 被快取成舊版，
-     HTML 的正常 href 仍可透過完整頁面載入返回中文首頁。 */
+  /* 系徽返回獨立首頁。 */
   const logoHome = document.getElementById('site-logo-home');
-  if (logoHome) {
-    logoHome.addEventListener('click', e => {
-      const homeSec = SECTIONS.find(s => s.show && s.key === 'intro')
-                   || SECTIONS.find(s => s.show && getPages(s.key).length);
-      const homePages = homeSec ? getPages(homeSec.key) : [];
-      const homePg = homePages.find(p => p.id === 'history') || homePages[0];
-      if (!homeSec || !homePg) return; // 資料未載入：保留原生連結的備援跳轉
-      e.preventDefault();
-      closeMobileNav();
-      closeModal();
-      navigateTo(homeSec.key, homePg.id);
-      window.scrollTo(0, 0);
-    });
-  }
+  if (logoHome) logoHome.addEventListener('click',e=>{
+    e.preventDefault();closeMobileNav();closeModal();navigateHome();window.scrollTo(0,0);
+  });
   /* 雙語：自初始 hash 判定語言（在任何渲染之前），並綁定切換鈕 */
   const __init_lang = parseLangHash(location.hash.replace('#',''));
   if (__init_lang.en) { LANG = 'en'; document.documentElement.lang = 'en'; }
-  if (logoHome) logoHome.href = LANG === 'en' ? './?logoHome=1#en/intro/history' : './?logoHome=1#intro/history';
+  if (logoHome) logoHome.href = LANG === 'en' ? './#en/home' : './#home';
   const __lb = document.getElementById('lang-toggle');
   if (__lb) { __lb.textContent = LANG === 'en' ? '中' : 'EN';
     __lb.onclick = async () => {
       // 詳細頁不在 URL hash 裡，必須於切換語言前另存教師身份（原始列索引不受翻譯影響）。
       const detail = activeFacultyDetail ? { ...activeFacultyDetail } : null;
       setLang(LANG !== 'en');
+      if (curSection==='home') { navigateHome(); return; }
       let sec = curSection;
       if (!SECTIONS.find(s => s.show && s.key === sec)) sec = SECTIONS.find(s => s.show)?.key;
       const pgs = getPages(sec) || [];
@@ -2050,8 +2175,10 @@ async function init() {
   const [rawSec, rawPg, hashSub] = __init_lang.seg;
   const hashSec = decSeg(rawSec), hashPg = decSeg(rawPg);
   if (hashSub) newsPendingParam = decodeURIComponent(hashSub);
-  let targetKey = SECTIONS.find(s => s.show && s.key === hashSec)?.key
-               || SECTIONS.find(s => s.show)?.key;
+  const showHome = !hashSec || hashSec==='home';
+  let targetKey = showHome ? null : (SECTIONS.find(s => s.show && s.key === hashSec)?.key
+               || SECTIONS.find(s => s.show)?.key);
+  if (showHome) { buildNav(); navigateHome(); }
 
   /* 只等目標分區載完就先渲染（小檔案幾百 ms 內完成，不被公告 1.7MB 拖慢） */
   if (targetKey) {
@@ -2072,6 +2199,7 @@ async function init() {
     const [rawSec, rawPg, sub] = seg;
     const sec = decSeg(rawSec), pg = decSeg(rawPg);
     if (sub) newsPendingParam = decodeURIComponent(sub);
+    if (!sec || sec==='home') { navigateHome(); return; }
     const s = SECTIONS.find(s => s.show && s.key === sec);
     if (s && pg) navigateTo(sec, pg);
     else if (!s || !pg) {                       /* 語言切換或不完整 hash → 導向可見首頁 */
