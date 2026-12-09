@@ -398,32 +398,85 @@ function homeNewsRows() {
   const rows=parseNewsSheet(LANG==='en'?en:zh);
   return rows.sort((a,b)=>homeDateNumber(b.date)-homeDateNumber(a.date));
 }
-async function homeFillNews() {
-  const important=document.getElementById('home-important-list');
-  const latest=document.getElementById('home-latest-list');
-  if(!important||!latest)return;
+/* 首頁公告分類：沿用 news.xlsx 的「分類／次分類」與既有首頁重要標記。 */
+const HOME_NEWS_TABS = [
+  {key:'全部',zh:'全部公告',en:'All News',match:[]},
+  {key:'課程訊息',zh:'課程訊息',en:'Courses',match:['課程訊息','課程']},
+  {key:'招生',zh:'招生公告',en:'Admissions',match:['招生','招生公告']},
+  {key:'考試',zh:'考試公告',en:'Examinations',match:['考試','考試公告']},
+  {key:'獎學金',zh:'獎學金公告',en:'Scholarships',match:['獎學金','獎學金公告']},
+  {key:'計畫',zh:'計畫公告',en:'Projects',match:['計畫','計畫公告']},
+  {key:'演講',zh:'演講公告',en:'Seminars',match:['演講','演講公告']},
+  {key:'研討會',zh:'研討會公告',en:'Conferences',match:['研討會','研討會公告']},
+  {key:'高中生專區',zh:'高中生專區',en:'High School',match:['高中生專區','高中生','高中生公告']},
+];
+let homeNewsSelected='全部';
+function homeNewsIsPinned(r){return r.subs.some(sub=>['首頁重要','置頂','公告置頂'].includes(sub.trim()));}
+/* 課程分類相容舊資料：先使用明確分類，未標記時以課程主題標題補足。
+   不修改 news.xlsx，也不影響正式公告列表的既有分類。 */
+const HOME_COURSE_CATEGORY_RE = /^(?:課程|課程訊息|課程公告|課務|教務|選課|修課|開課|課程相關|課程資訊)$/;
+const HOME_COURSE_TITLE_RE = /(?:課程|課表|選課|修課|加退選|開課|停開課|停修|學分抵免|學分學程|授課|教學助理|TA甄選|課務|暑修|重補修|教學意見調查)/i;
+function homeNewsMatches(r,tab){
+  const values=[r.cat,...r.subs].map(s=>String(s||'').trim()).filter(Boolean);
+  if(tab.key==='課程訊息'){
+    if(values.some(v=>HOME_COURSE_CATEGORY_RE.test(v)))return true;
+    // 標題輔助判斷：只涵蓋明確的課程／選課／教學行政用詞。
+    // 若公告已經被歸為其他明確類別（例如獎學金、招生），不要僅因標題提及課程就抓進來。
+    const nonCourseCategories=['招生','獎學金','考試','計畫','演講','研討會','高中生專區','徵才','學術','活動'];
+    if(values.some(v=>nonCourseCategories.some(c=>v===c||v===c+'公告')))return false;
+    return HOME_COURSE_TITLE_RE.test(String(r.title||''));
+  }
+  return tab.match.some(label=>values.includes(label));
+}
+function homeNewsLinkHTML(r,pinned){
+  return `<li class="home-tab-news-row${pinned?' is-pinned':''}">
+    <button type="button" class="home-tab-news-title" data-home-news="${esc(r.wpid)}">${esc(r.title)}</button>
+    <time class="home-tab-news-date">${esc(newsFmtDate(r.date))}</time>
+  </li>`;
+}
+async function homeFillNews(){
+  const tabs=document.getElementById('home-news-tabs');
+  const list=document.getElementById('home-news-list');
+  const more=document.getElementById('home-news-more');
+  if(!tabs||!list)return;
   try {
     if(LOADP.news)await LOADP.news;
-    if(curSection!=='home'||!important.isConnected)return;
+    if(curSection!=='home'||!list.isConnected)return;
     const entries=homeNewsRows();
-    const priority=entries.filter(r=>r.subs.some(sub=>sub.trim()==='首頁重要'));
-    const featured=priority.slice(0,7);
-    const recent=entries.slice(0,10);
-    const listHTML=items=>items.map(r=>`<li class="home-notice-row">
-       <span class="home-notice-date">${esc(newsFmtDate(r.date))}</span>
-       <button type="button" class="home-notice-link" data-home-news="${esc(r.wpid)}">${esc(r.title)}</button>
-      </li>`).join('');
-    important.innerHTML=featured.length?listHTML(featured):'<li class="home-empty">目前尚無公告資料。</li>';
-    latest.innerHTML=recent.length?listHTML(recent):'<li class="home-empty">目前尚無公告資料。</li>';
-    for(const btn of document.querySelectorAll('[data-home-news]'))btn.addEventListener('click',async()=>{
-      const sec=SECTIONS.find(s=>s.key==='news'&&s.show);if(!sec)return;
+    const en=LANG==='en';
+    if(!HOME_NEWS_TABS.some(tab=>tab.key===homeNewsSelected))homeNewsSelected='全部';
+    const render=()=>{
+      const selected=HOME_NEWS_TABS.find(tab=>tab.key===homeNewsSelected)||HOME_NEWS_TABS[0];
+      tabs.innerHTML=HOME_NEWS_TABS.map(tab=>{
+        const count=tab.key==='全部'?entries.length:entries.filter(r=>homeNewsMatches(r,tab)).length;
+        return `<button type="button" class="home-tab-news-tab${tab.key===homeNewsSelected?' active':''}" role="tab" aria-selected="${tab.key===homeNewsSelected}" data-home-news-tab="${esc(tab.key)}">${en?tab.en:tab.zh}<span class="home-tab-count">${count}</span></button>`;
+      }).join('');
+      const pins=selected.key==='全部'?entries.filter(homeNewsIsPinned):[];
+      const normal=(selected.key==='全部'?entries.filter(r=>!homeNewsIsPinned(r)):entries.filter(r=>homeNewsMatches(r,selected)));
+      const limited=normal.slice(0,15);
+      list.innerHTML=(pins.map(r=>homeNewsLinkHTML(r,true)).join('')+limited.map(r=>homeNewsLinkHTML(r,false)).join(''))||`<li class="home-empty">${en?'No announcements in this category.':'這個分類目前沒有公告。'}</li>`;
+      if(more)more.textContent=en?'View all announcements':'查看更多公告';
+      tabs.querySelectorAll('[data-home-news-tab]').forEach(btn=>btn.addEventListener('click',()=>{
+        homeNewsSelected=btn.dataset.homeNewsTab;render();
+      }));
+      list.querySelectorAll('[data-home-news]').forEach(btn=>btn.addEventListener('click',async()=>{
+        const sec=SECTIONS.find(s=>s.key==='news'&&s.show);if(!sec)return;
+        const pages=getPages('news');if(!pages.length)return;
+        newsPendingParam=btn.dataset.homeNews;
+        await navigateTo('news',pages[0].id);
+      }));
+    };
+    render();
+    if(more)more.onclick=async()=>{
       const pages=getPages('news');if(!pages.length)return;
-      newsPendingParam=btn.dataset.homeNews;
+      // 原新聞頁使用原分類名稱，課程訊息同時支援舊「課程」。
+      const key=homeNewsSelected;
+      const actual=key==='全部'?'':(key==='課程訊息'?'課程':key);
+      newsPendingParam=actual;
       await navigateTo('news',pages[0].id);
-    });
-  } catch(e) {
-    if(important.isConnected)important.innerHTML='<li class="home-empty">公告資料無法載入，請確認 news.xlsx 是否存在。</li>';
-    if(latest.isConnected)latest.innerHTML='';
+    };
+  }catch(e){
+    if(list.isConnected)list.innerHTML='<li class="home-empty">公告資料無法載入，請確認 news.xlsx 是否存在。</li>';
     console.warn('Home announcements:',e);
   }
 }
@@ -476,16 +529,16 @@ function navigateHome() {
       <div class="home-banner-line"></div><p>Department of Physics, National Central University</p></div>
     </div>
     <div class="home-portal-row" aria-label="${en?'Quick links':'系所快速入口'}">${quick}</div>
+    <section class="home-legacy-section home-tabbed-news" aria-label="${en?'Announcements':'首頁公告'}">
+      <div class="home-heading"><div><span>ANNOUNCEMENTS</span><h2>${en?'Announcements':'系所公告'}</h2></div></div>
+      <div class="home-tab-news-tabs" id="home-news-tabs" role="tablist" aria-label="${en?'Announcement categories':'公告分類'}"></div>
+      <ul class="home-tab-news-list" id="home-news-list"><li class="home-empty">${en?'Loading news…':'正在讀取公告…'}</li></ul>
+      <button type="button" id="home-news-more" class="home-tab-news-more">${en?'View all announcements':'查看更多公告'}</button>
+    </section>
     <section class="home-legacy-section">
       <div class="home-heading"><div><span>RESEARCH HIGHLIGHTS</span><h2>${en?'Research Highlights':'研究成果'}</h2></div>${homeSectionButton('research',en?'More Research':'更多研究成果')}</div>
       <div id="home-research-grid" class="home-research-grid"><p class="home-empty">${en?'Loading research…':'正在讀取研究成果…'}</p></div>
     </section>
-    <div class="home-notice-columns">
-      <section class="home-legacy-section home-notice-box"><div class="home-heading"><div><span>IMPORTANT</span><h2>${en?'Important Notices':'重要公告'}</h2></div>${homeSectionButton('news',en?'More':'更多')}</div>
-        <ul class="home-notice-list" id="home-important-list"><li class="home-empty">${en?'Loading notices…':'正在讀取重要公告…'}</li></ul></section>
-      <section class="home-legacy-section home-notice-box"><div class="home-heading"><div><span>WHAT'S NEW</span><h2>${en?'Latest News':'最新公告'}</h2></div>${homeSectionButton('news',en?'More':'更多')}</div>
-        <ul class="home-notice-list" id="home-latest-list"><li class="home-empty">${en?'Loading news…':'正在讀取最新公告…'}</li></ul></section>
-    </div>
     <section class="home-legacy-section home-bottom-links"><div class="home-heading"><div><span>EXPLORE</span><h2>${en?'Explore Our Department':'探索物理學系'}</h2></div></div><div class="home-bottom-row">
       ${homeSectionButton('faculty',en?'Faculty':'系所師資','home-bottom-btn')}
       ${homeSectionButton('intro',en?'About Us':'系所簡介','home-bottom-btn')}
