@@ -398,35 +398,125 @@ function homeNewsRows() {
   const rows=parseNewsSheet(LANG==='en'?en:zh);
   return rows.sort((a,b)=>homeDateNumber(b.date)-homeDateNumber(a.date));
 }
-/* 首頁公告分類：沿用 news.xlsx 的「分類／次分類」與既有首頁重要標記。 */
+/* 首頁公告專用分類：不修改 news.xlsx，也不影響「所有公告」頁面。 */
 const HOME_NEWS_TABS = [
-  {key:'全部',zh:'全部公告',en:'All News',match:[]},
-  {key:'課程訊息',zh:'課程訊息',en:'Courses',match:['課程訊息','課程']},
-  {key:'招生',zh:'招生公告',en:'Admissions',match:['招生','招生公告']},
-  {key:'考試',zh:'考試公告',en:'Examinations',match:['考試','考試公告']},
-  {key:'獎學金',zh:'獎學金公告',en:'Scholarships',match:['獎學金','獎學金公告']},
-  {key:'計畫',zh:'計畫公告',en:'Projects',match:['計畫','計畫公告']},
-  {key:'演講',zh:'演講公告',en:'Seminars',match:['演講','演講公告']},
-  {key:'研討會',zh:'研討會公告',en:'Conferences',match:['研討會','研討會公告']},
-  {key:'高中生專區',zh:'高中生專區',en:'High School',match:['高中生專區','高中生','高中生公告']},
+  {key:'全部',zh:'全部公告',en:'All News'},
+  {key:'課程訊息',zh:'課程訊息',en:'Courses'},
+  {key:'招生',zh:'招生公告',en:'Admissions'},
+  {key:'考試',zh:'考試公告',en:'Examinations'},
+  {key:'獎學金',zh:'獎學金公告',en:'Scholarships'},
+  {key:'計畫',zh:'計畫公告',en:'Projects'},
+  {key:'演講',zh:'演講公告',en:'Seminars'},
+  {key:'研討會',zh:'研討會公告',en:'Conferences'},
+  {key:'高中生專區',zh:'高中生專區',en:'High School'},
+  {key:'其他',zh:'其他公告',en:'General'},
 ];
+const HOME_NEWS_PIN_MARKS=new Set(['首頁重要','置頂','公告置頂']);
+const HOME_NEWS_SUB_EN={
+  '全部':'All','重要公告':'Featured','助教資訊':'Teaching assistants',
+  '選課與修課':'Registration & courses','課程異動':'Course changes','其他課務':'Other courses',
+  '學士班':'Undergraduate','碩士班':'Master’s','博士班':'Doctoral','其他招生':'Other admissions',
+  '學位考試':'Degree examinations','資格考':'Qualifying examinations','其他考試':'Other examinations',
+  '獲獎名單':'Recipients','申請資訊':'Applications','其他獎助':'Other scholarships',
+  '徵件與申請':'Calls & applications','補助與成果':'Grants & results','其他計畫':'Other projects',
+  'Colloquium':'Colloquium','Seminar':'Seminar','專題講座':'Lectures','其他演講':'Other talks',
+  '研討會活動':'Conferences & events','徵稿資訊':'Calls for papers','其他研討會':'Other conferences',
+  '招生相關':'Admissions','活動資訊':'Events','其他高中生公告':'Other high-school news',
+  '行政與場地':'Administration & facilities','徵才招募':'Recruitment',
+  '榮譽表揚':'Honors','其他公告':'Other announcements',
+};
 let homeNewsSelected='全部';
-function homeNewsIsPinned(r){return r.subs.some(sub=>['首頁重要','置頂','公告置頂'].includes(sub.trim()));}
-/* 課程分類相容舊資料：先使用明確分類，未標記時以課程主題標題補足。
-   不修改 news.xlsx，也不影響正式公告列表的既有分類。 */
-const HOME_COURSE_CATEGORY_RE = /^(?:課程|課程訊息|課程公告|課務|教務|選課|修課|開課|課程相關|課程資訊)$/;
-const HOME_COURSE_TITLE_RE = /(?:課程|課表|選課|修課|加退選|開課|停開課|停修|學分抵免|學分學程|授課|教學助理|TA甄選|課務|暑修|重補修|教學意見調查)/i;
-function homeNewsMatches(r,tab){
-  const values=[r.cat,...r.subs].map(s=>String(s||'').trim()).filter(Boolean);
-  if(tab.key==='課程訊息'){
-    if(values.some(v=>HOME_COURSE_CATEGORY_RE.test(v)))return true;
-    // 標題輔助判斷：只涵蓋明確的課程／選課／教學行政用詞。
-    // 若公告已經被歸為其他明確類別（例如獎學金、招生），不要僅因標題提及課程就抓進來。
-    const nonCourseCategories=['招生','獎學金','考試','計畫','演講','研討會','高中生專區','徵才','學術','活動'];
-    if(values.some(v=>nonCourseCategories.some(c=>v===c||v===c+'公告')))return false;
-    return HOME_COURSE_TITLE_RE.test(String(r.title||''));
+let homeNewsSubSelected='全部';
+function homeNewsIsPinned(r){return r.subs.some(s=>HOME_NEWS_PIN_MARKS.has(String(s).trim()));}
+
+/* 舊站公告中大量「其他」沒有次分類；只在首頁用明確標題詞輔助歸類，
+   不覆寫 Excel 的官方分類、不影響完整公告頁的資料。 */
+const HOME_NEWS_SOURCE_CATS={
+  '課程':'課程訊息','課程訊息':'課程訊息','招生':'招生','招生公告':'招生',
+  '考試':'考試','考試公告':'考試','獎學金':'獎學金','獎學金公告':'獎學金',
+  '計畫':'計畫','計畫公告':'計畫','演講':'演講','演講公告':'演講',
+  '研討會':'研討會','研討會公告':'研討會',
+  '高中生':'高中生專區','高中生公告':'高中生專區','高中生專區':'高中生專區',
+};
+const HOME_NEWS_TITLE_CATS=[
+  ['獎學金',/(?:獎學金|助學金|獎助學金|獎助金)/i],
+  ['招生',/(?:招生|甄試入學|特殊選才|申請入學|考試入學|繁星推薦|入學簡章|入學複試)/i],
+  ['考試',/(?:資格考|學位考試|論文口試|口試公告|博士班資格考)/i],
+  ['課程訊息',/(?:課程|課表|選課|修課|加退選|停修|停開課|開課|教學助理|TA甄選|學分抵免|暑修|課務)/i],
+  ['研討會',/(?:研討會|國際會議|學術會議|conference|workshop)/i],
+  ['演講',/(?:演講|學術講座|專題講座|colloquium|seminar)/i],
+  ['計畫',/(?:計畫徵件|研究計畫申請|研究計畫徵件|教學實踐研究計畫|計畫補助申請)/i],
+  ['高中生專區',/(?:高中生專區|高中生參訪|高中物理營|高中生科學)/i],
+];
+function homeNewsCategories(r){
+  const cats=new Set();
+  const original=HOME_NEWS_SOURCE_CATS[String(r.cat||'').trim()];
+  if(original)cats.add(original);
+  /* 歷史資料允許跨分類（例如「招生＋高中生」、「學位考試＋演講」），
+     所以首頁分類筆數可能重疊；保留原來的跨分類行為。 */
+  r.subs.forEach(s=>{
+    const label=HOME_NEWS_SOURCE_CATS[String(s||'').trim()];
+    if(label)cats.add(label);
+  });
+  /* 官方沒有歸類時，才以明確標題詞歸類舊「其他」公告。 */
+  if(!cats.size){
+    const title=String(r.title||'');
+    const found=HOME_NEWS_TITLE_CATS.find(([,re])=>re.test(title));
+    cats.add(found?found[0]:'其他');
   }
-  return tab.match.some(label=>values.includes(label));
+  return [...cats];
+}
+function homeNewsSubCat(r,main){
+  const manual=r.subs.find(s=>{
+    const v=String(s||'').trim();
+    return v && !HOME_NEWS_PIN_MARKS.has(v) && v!==r.cat &&
+      HOME_NEWS_SOURCE_CATS[v]!==main;
+  });
+  if(manual)return String(manual).trim();
+  const title=String(r.title||'');
+  switch(main){
+    case '課程訊息':
+      if(/(?:教學助理|助教|TA甄選|TA需求)/i.test(title))return '助教資訊';
+      if(/(?:停課|停開|調課|教室異動|課程異動|補課)/i.test(title))return '課程異動';
+      if(/(?:選課|修課|加退選|學分|抵免|課表|暑修)/i.test(title))return '選課與修課';
+      return '其他課務';
+    case '招生':
+      if(/(?:博士|PhD|doctoral)/i.test(title))return '博士班';
+      if(/(?:碩士|研究所|master)/i.test(title))return '碩士班';
+      if(/(?:學士|大學部|高中|特殊選才|申請入學|繁星)/i.test(title))return '學士班';
+      return '其他招生';
+    case '考試':
+      if(/(?:資格考|qualifying)/i.test(title))return '資格考';
+      if(/(?:學位考試|口試|thesis defense)/i.test(title))return '學位考試';
+      return '其他考試';
+    case '獎學金':
+      if(/(?:獲獎|得獎|錄取名單|獲選|核定名單)/i.test(title))return '獲獎名單';
+      if(/(?:申請|截止|受理|徵選)/i.test(title))return '申請資訊';
+      return '其他獎助';
+    case '計畫':
+      if(/(?:申請|徵件|受理|截止|徵求)/i.test(title))return '徵件與申請';
+      if(/(?:補助|成果|獲獎|核定)/i.test(title))return '補助與成果';
+      return '其他計畫';
+    case '演講':
+      if(/colloquium/i.test(title))return 'Colloquium';
+      if(/seminar/i.test(title))return 'Seminar';
+      if(/(?:講座|演講|專題)/i.test(title))return '專題講座';
+      return '其他演講';
+    case '研討會':
+      if(/(?:徵稿|投稿|call for paper)/i.test(title))return '徵稿資訊';
+      if(/(?:研討會|conference|workshop|論壇)/i.test(title))return '研討會活動';
+      return '其他研討會';
+    case '高中生專區':
+      if(/(?:招生|入學|科學班)/i.test(title))return '招生相關';
+      if(/(?:活動|參訪|營隊|競賽)/i.test(title))return '活動資訊';
+      return '其他高中生公告';
+    default:
+      if(/(?:徵才|招聘|徵聘|招募|誠徵|徵求.*助理|徵人)/i.test(title))return '徵才招募';
+      if(/(?:恭賀|榮獲|得獎|獲獎|表揚|傑出)/i.test(title))return '榮譽表揚';
+      if(/(?:公告|通知|停水|停電|維修|施工|清潔|消毒|借用|通訊錄|失物|場地|教室|館舍|辦公室)/i.test(title))return '行政與場地';
+      if(/(?:活動|報名|參訪|展覽|競賽|工作坊)/i.test(title))return '活動資訊';
+      return '其他公告';
+  }
 }
 function homeNewsLinkHTML(r,pinned){
   return `<li class="home-tab-news-row${pinned?' is-pinned':''}">
@@ -434,30 +524,78 @@ function homeNewsLinkHTML(r,pinned){
     <time class="home-tab-news-date">${esc(newsFmtDate(r.date))}</time>
   </li>`;
 }
+/* 次分類僅用於首頁，不需修改 index.html / 全部公告頁樣式。 */
+function homeNewsEnsureStyles(){
+  if(document.getElementById('home-news-subcategory-style'))return;
+  const style=document.createElement('style');
+  style.id='home-news-subcategory-style';
+  style.textContent=`
+    .home-news-subcats{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin:12px 0 14px;padding:4px 0 6px}
+    .home-news-subcats[hidden]{display:none!important}
+    .home-news-sub-label{color:#456477;font-size:.86rem;font-weight:700;margin-right:2px}
+    .home-news-subbtn{appearance:none;cursor:pointer;border:1px solid #cedfe7;background:#fff;
+      border-radius:20px;color:#38576a;padding:6px 13px;font:inherit;font-size:.82rem;line-height:1.4}
+    .home-news-subbtn:hover,.home-news-subbtn:focus-visible{border-color:#07899a;color:#087f90}
+    .home-news-subbtn.active{background:#07899a;color:#fff;border-color:#07899a;font-weight:700}
+    .home-news-subcount{margin-left:5px;font-size:.76em;opacity:.8}
+    @media(max-width:640px){.home-news-subcats{gap:6px}.home-news-subbtn{padding:5px 10px;font-size:.79rem}}
+  `;
+  document.head.appendChild(style);
+}
 async function homeFillNews(){
   const tabs=document.getElementById('home-news-tabs');
+  const subtabs=document.getElementById('home-news-subcats');
   const list=document.getElementById('home-news-list');
   const more=document.getElementById('home-news-more');
-  if(!tabs||!list)return;
-  try {
+  if(!tabs||!subtabs||!list)return;
+  try{
     if(LOADP.news)await LOADP.news;
     if(curSection!=='home'||!list.isConnected)return;
-    const entries=homeNewsRows();
+    const entries=homeNewsRows().map(r=>{
+      const homeCats=homeNewsCategories(r);
+      const homeSubs={};
+      homeCats.forEach(main=>{homeSubs[main]=homeNewsSubCat(r,main);});
+      return {...r,homeCats,homeSubs};
+    });
     const en=LANG==='en';
     if(!HOME_NEWS_TABS.some(tab=>tab.key===homeNewsSelected))homeNewsSelected='全部';
+    const countByMain={};
+    HOME_NEWS_TABS.forEach(tab=>{countByMain[tab.key]=tab.key==='全部'?entries.length:entries.filter(r=>r.homeCats.includes(tab.key)).length;});
     const render=()=>{
       const selected=HOME_NEWS_TABS.find(tab=>tab.key===homeNewsSelected)||HOME_NEWS_TABS[0];
-      tabs.innerHTML=HOME_NEWS_TABS.map(tab=>{
-        const count=tab.key==='全部'?entries.length:entries.filter(r=>homeNewsMatches(r,tab)).length;
-        return `<button type="button" class="home-tab-news-tab${tab.key===homeNewsSelected?' active':''}" role="tab" aria-selected="${tab.key===homeNewsSelected}" data-home-news-tab="${esc(tab.key)}">${en?tab.en:tab.zh}<span class="home-tab-count">${count}</span></button>`;
-      }).join('');
-      const pins=selected.key==='全部'?entries.filter(homeNewsIsPinned):[];
-      const normal=(selected.key==='全部'?entries.filter(r=>!homeNewsIsPinned(r)):entries.filter(r=>homeNewsMatches(r,selected)));
-      const limited=normal.slice(0,15);
-      list.innerHTML=(pins.map(r=>homeNewsLinkHTML(r,true)).join('')+limited.map(r=>homeNewsLinkHTML(r,false)).join(''))||`<li class="home-empty">${en?'No announcements in this category.':'這個分類目前沒有公告。'}</li>`;
-      if(more)more.textContent=en?'View all announcements':'查看更多公告';
+      tabs.innerHTML=HOME_NEWS_TABS.map(tab=>
+        `<button type="button" class="home-tab-news-tab${tab.key===homeNewsSelected?' active':''}" role="tab" aria-selected="${tab.key===homeNewsSelected}" data-home-news-tab="${esc(tab.key)}">${en?tab.en:tab.zh}<span class="home-tab-count">${countByMain[tab.key]}</span></button>`
+      ).join('');
+      const group=selected.key==='全部'?entries:entries.filter(r=>r.homeCats.includes(selected.key));
+      if(selected.key==='全部'){
+        homeNewsSubSelected='全部';
+        subtabs.hidden=true;
+        subtabs.innerHTML='';
+      }else{
+        const counts={};
+        group.forEach(r=>{counts[r.homeSubs[selected.key]]=(counts[r.homeSubs[selected.key]]||0)+1;});
+        const names=Object.keys(counts).sort((a,b)=>counts[b]-counts[a]||a.localeCompare(b,'zh-Hant'));
+        if(homeNewsSubSelected!=='全部'&&!names.includes(homeNewsSubSelected))homeNewsSubSelected='全部';
+        subtabs.hidden=false;
+        subtabs.innerHTML=`<span class="home-news-sub-label">${en?'Topics':'次分類'}</span>`+
+          ['全部',...names].map(name=>{
+            const count=name==='全部'?group.length:counts[name];
+            const label=en?(HOME_NEWS_SUB_EN[name]||name):name;
+            return `<button type="button" class="home-news-subbtn${name===homeNewsSubSelected?' active':''}" aria-pressed="${name===homeNewsSubSelected}" data-home-news-sub="${esc(name)}">${esc(label)}<span class="home-news-subcount">${count}</span></button>`;
+          }).join('');
+        subtabs.querySelectorAll('[data-home-news-sub]').forEach(btn=>btn.addEventListener('click',()=>{
+          homeNewsSubSelected=btn.dataset.homeNewsSub;render();
+        }));
+      }
+      const shown=homeNewsSubSelected==='全部'?group:group.filter(r=>r.homeSubs[selected.key]===homeNewsSubSelected);
+      const pinned=selected.key==='全部'?shown.filter(homeNewsIsPinned):[];
+      const normal=selected.key==='全部'?shown.filter(r=>!homeNewsIsPinned(r)):shown;
+      list.innerHTML=(pinned.map(r=>homeNewsLinkHTML(r,true)).join('')+
+        normal.slice(0,15).map(r=>homeNewsLinkHTML(r,false)).join(''))||
+        `<li class="home-empty">${en?'No announcements in this category.':'這個分類目前沒有公告。'}</li>`;
       tabs.querySelectorAll('[data-home-news-tab]').forEach(btn=>btn.addEventListener('click',()=>{
-        homeNewsSelected=btn.dataset.homeNewsTab;render();
+        homeNewsSelected=btn.dataset.homeNewsTab;
+        homeNewsSubSelected='全部';render();
       }));
       list.querySelectorAll('[data-home-news]').forEach(btn=>btn.addEventListener('click',async()=>{
         const sec=SECTIONS.find(s=>s.key==='news'&&s.show);if(!sec)return;
@@ -467,12 +605,10 @@ async function homeFillNews(){
       }));
     };
     render();
+    /* 「所有公告」專供完整清單瀏覽，不帶入首頁分類篩選。 */
     if(more)more.onclick=async()=>{
       const pages=getPages('news');if(!pages.length)return;
-      // 原新聞頁使用原分類名稱，課程訊息同時支援舊「課程」。
-      const key=homeNewsSelected;
-      const actual=key==='全部'?'':(key==='課程訊息'?'課程':key);
-      newsPendingParam=actual;
+      newsPendingParam='';
       await navigateTo('news',pages[0].id);
     };
   }catch(e){
@@ -480,6 +616,7 @@ async function homeFillNews(){
     console.warn('Home announcements:',e);
   }
 }
+
 async function homeFillResearch() {
   const target=document.getElementById('home-research-grid');
   if(!target)return;
@@ -500,6 +637,7 @@ async function homeFillResearch() {
   } catch(e){if(target.isConnected)target.innerHTML='<p class="home-empty">研究資料讀取失敗。</p>';console.warn('Home research:',e);}
 }
 function navigateHome() {
+  homeNewsEnsureStyles();
   activeFacultyDetail=null;
   curSection='home';curPageId='';
   document.body.classList.add('show-home');
@@ -532,6 +670,7 @@ function navigateHome() {
     <section class="home-legacy-section home-tabbed-news" aria-label="${en?'Announcements':'首頁公告'}">
       <div class="home-heading"><div><span>ANNOUNCEMENTS</span><h2>${en?'Announcements':'系所公告'}</h2></div></div>
       <div class="home-tab-news-tabs" id="home-news-tabs" role="tablist" aria-label="${en?'Announcement categories':'公告分類'}"></div>
+      <div class="home-news-subcats" id="home-news-subcats" role="group" aria-label="${en?'Announcement topics':'公告次分類'}" hidden></div>
       <ul class="home-tab-news-list" id="home-news-list"><li class="home-empty">${en?'Loading news…':'正在讀取公告…'}</li></ul>
       <button type="button" id="home-news-more" class="home-tab-news-more">${en?'View all announcements':'查看更多公告'}</button>
     </section>
@@ -1518,7 +1657,7 @@ function parseNewsSheet(ws) {
 }
 
 /* 單則公告的條列卡片 HTML（展開式），newsRenderList 與 newslist 共用 */
-function newsItemHTML(r, showBadge) {
+function newsItemHTML(r, showBadge, showSubcategory = true) {
   return `<div class="news-item">
   <div class="news-item-row" role="button" tabindex="0" aria-expanded="false" data-act="newsToggle">
     ${showBadge ? `<span class="news-badge">${esc(newsCategoryLabel(r.cat))}</span>` : ''}
@@ -1526,7 +1665,7 @@ function newsItemHTML(r, showBadge) {
     <div class="news-item-date">${esc(newsFmtDate(r.date))}</div>
   </div>
   <div class="news-item-body">
-    <div class="news-meta-line">🗓 ${esc(newsFmtDate(r.date))}${r.pub ? (LANG === 'en' ? '　📋 Publisher: ' : '　📋 發布者：') + esc(r.pub) : ''}${r.subs.length ? (LANG === 'en' ? '　🏷 Subcategory: ' : '　🏷 次分類：') + esc(r.subs.map(newsCategoryLabel).join(LANG === 'en' ? ', ' : '、')) : ''}</div>
+    <div class="news-meta-line">🗓 ${esc(newsFmtDate(r.date))}${r.pub ? (LANG === 'en' ? '　📋 Publisher: ' : '　📋 發布者：') + esc(r.pub) : ''}${showSubcategory && r.subs.length ? (LANG === 'en' ? '　🏷 Subcategory: ' : '　🏷 次分類：') + esc(r.subs.map(newsCategoryLabel).join(LANG === 'en' ? ', ' : '、')) : ''}</div>
     ${r.body ? `<div class="news-body-text">${esc(r.body)}</div>` : `<div class="news-body-text" style="color:var(--muted)">${LANG === 'en' ? '(No description)' : '（無內文）'}</div>`}
     ${r.links.length ? `<div class="news-links-block">${r.links.map(l => `<a href="${esc(l.url)}" target="_blank" rel="noopener">🔗 ${esc(l.name || l.url)}</a>`).join('')}</div>` : ''}
     ${r.src ? `<div class="news-src-link"><a href="${esc(r.src)}" target="_blank" rel="noopener">${LANG === 'en' ? 'View original announcement' : '查看原始公告'} →</a></div>` : ''}
@@ -1535,84 +1674,49 @@ function newsItemHTML(r, showBadge) {
 }
 
 async function renderNews(area, sheets, sheetName) {
-  /* 英文版限定舊站正式發佈的 70 則，中文版維持原公告總庫。 */
-  const useEnglish = LANG === 'en';
-  const selectedSheet = useEnglish ? '英文公告' : sheetName;
-  const ws = sheets[selectedSheet];
-  if (!ws || !ws.length) {
-    area.innerHTML = `<div class="error-msg">${useEnglish ? 'English announcement worksheet is missing.' : '找不到公告資料工作頁'}</div>`;
+  /* 「所有公告」只提供完整清單與年份篩選；分類篩選僅在首頁。 */
+  const useEnglish=LANG==='en';
+  const selectedSheet=useEnglish?'英文公告':sheetName;
+  const ws=sheets[selectedSheet];
+  if(!ws||!ws.length){
+    area.innerHTML=`<div class="error-msg">${useEnglish?'English announcement worksheet is missing.':'找不到公告資料工作頁'}</div>`;
     return;
   }
-  const rows = parseNewsSheet(ws);
-
-  const catOrder = [];
-  rows.forEach(r => { if (!catOrder.includes(r.cat)) catOrder.push(r.cat); });
-  const years = [...new Set(rows.map(r => newsYear(r.date)).filter(Boolean))].sort((a,b) => b-a);
-
-  newsState = { all:rows, cat:'全部', year:'', shown:NEWS_PAGE_SIZE };
-
-  area.innerHTML = `
-<h2 class="section-heading">${LANG === 'en' ? 'All Announcements' : '所有公告'} <span class="section-count" id="news-count">${rows.length}${LANG === 'en' ? ' announcements' : ' 則'}</span></h2>
+  const rows=parseNewsSheet(ws);
+  const years=[...new Set(rows.map(r=>newsYear(r.date)).filter(Boolean))].sort((a,b)=>b-a);
+  newsState={all:rows,cat:'全部',year:'',shown:NEWS_PAGE_SIZE};
+  area.innerHTML=`
+<h2 class="section-heading">${useEnglish?'All Announcements':'所有公告'} <span class="section-count" id="news-count">${rows.length}${useEnglish?' announcements':' 則'}</span></h2>
 <div class="news-toolbar">
-  <select class="news-year-sel" id="news-year" aria-label="依年份篩選公告"><option value="">${LANG === 'en' ? 'All Years' : '全部年份'}</option>${years.map(y=>`<option value="${y}">${y}</option>`).join('')}</select>
+  <select class="news-year-sel" id="news-year" aria-label="${useEnglish?'Filter by year':'依年份篩選公告'}"><option value="">${useEnglish?'All Years':'全部年份'}</option>${years.map(y=>`<option value="${y}">${y}</option>`).join('')}</select>
 </div>
-<div class="news-tabs" id="news-tabs"></div>
 <div id="news-list"></div>`;
-
-  const tabsEl = document.getElementById('news-tabs');
-  ['全部', ...catOrder].forEach(cat => {
-    const count = cat === '全部' ? rows.length : rows.filter(r => r.cat === cat || r.subs.includes(cat)).length;
-    const btn = document.createElement('button');
-    btn.className = 'news-tab' + (cat === '全部' ? ' active' : '');
-    btn.innerHTML = `${esc(newsCategoryLabel(cat))}<span class="n">${count}</span>`;
-    btn.onclick = () => {
-      newsState.cat = cat;
-      newsState.shown = NEWS_PAGE_SIZE;
-      tabsEl.querySelectorAll('.news-tab').forEach(b => b.classList.remove('active'));
-      btn.classList.add('active');
+  document.getElementById('news-year').addEventListener('change',e=>{
+    newsState.year=e.target.value;
+    newsState.shown=NEWS_PAGE_SIZE;
+    newsRenderList();
+  });
+  /* 保留 WP-ID 直達與展開；不再從網址參數套用分類篩選。 */
+  const param=newsPendingParam;
+  newsPendingParam='';
+  if(/^\d+$/.test(param)){
+    const idx=rows.findIndex(r=>r.wpid===param);
+    if(idx!==-1){
+      newsState.shown=Math.max(NEWS_PAGE_SIZE,idx+1);
       newsRenderList();
-    };
-    tabsEl.appendChild(btn);
-  });
-
-  document.getElementById('news-year').addEventListener('change', e => {
-    newsState.year = e.target.value;
-    newsState.shown = NEWS_PAGE_SIZE;
-    newsRenderList();
-  });
-
-  /* goTo 第三段參數：數字 = WP-ID 直達該則公告；文字 = 切換分類頁籤 */
-  if (newsPendingParam) {
-    const param = newsPendingParam;
-    newsPendingParam = '';
-    if (/^\d+$/.test(param)) {
-      /* WP-ID 模式：搜尋該則公告並自動展開 */
-      const idx = rows.findIndex(r => r.wpid === param);
-      if (idx !== -1) {
-        newsState.cat = '全部';
-        newsState.shown = Math.max(NEWS_PAGE_SIZE, idx + 1);
-        newsRenderList();
-        setTimeout(() => {
-          const items = document.querySelectorAll('#news-list .news-item');
-          const el = items[idx];
-          if (el) {
-            el.classList.add('open');
-            el.scrollIntoView({ behavior:'smooth', block:'center' });
-          }
-        }, 50);
-      } else {
-        newsRenderList();
-      }
-    } else {
-      /* 分類模式 */
-      const target = [...tabsEl.querySelectorAll('.news-tab')]
-        .find(b => b.textContent.replace(/\d+$/,'').trim() === (LANG === 'en' ? newsCategoryLabel(param) : param));
-      if (target) target.click();
-      else newsRenderList();
+      setTimeout(()=>{
+        const el=document.querySelectorAll('#news-list .news-item')[idx];
+        if(el){
+          el.classList.add('open');
+          const toggle=el.querySelector('.news-item-row');
+          if(toggle)toggle.setAttribute('aria-expanded','true');
+          el.scrollIntoView({behavior:'smooth',block:'center'});
+        }
+      },50);
+      return;
     }
-  } else {
-    newsRenderList();
   }
+  newsRenderList();
 }
 
 /* Excel 日期序號或字串/Date 皆可解析 */
@@ -1664,7 +1768,7 @@ function newsRenderList() {
   const slice = filtered.slice(0, newsState.shown);
   let html = '';
   slice.forEach(r => {
-    html += newsItemHTML(r, newsState.cat === '全部');
+    html += newsItemHTML(r, false, false);
   });
 
   if (filtered.length > newsState.shown) {
