@@ -636,6 +636,43 @@ async function homeFillResearch() {
     }).join(''):'<p class="home-empty">目前沒有研究成果資料。</p>';
   } catch(e){if(target.isConnected)target.innerHTML='<p class="home-empty">研究資料讀取失敗。</p>';console.warn('Home research:',e);}
 }
+/* 無障礙：無子頁籤時保留隱藏的 div；有子頁籤時才建立真正的 nav。
+   避免 JavaScript 停用或停留首頁時，頁面出現空白的導覽地標。 */
+function updateSubNav(pages, activePageId) {
+  const prev = document.getElementById('sub-nav');
+  if (!prev) return;
+  if (!pages || !pages.length) {
+    if (prev.tagName.toLowerCase() === 'nav') {
+      const placeholder = document.createElement('div');
+      placeholder.id = 'sub-nav';
+      placeholder.hidden = true;
+      prev.replaceWith(placeholder);
+    } else {
+      prev.replaceChildren();
+      prev.hidden = true;
+    }
+    return;
+  }
+  let nav = prev;
+  if (prev.tagName.toLowerCase() !== 'nav') {
+    nav = document.createElement('nav');
+    nav.id = 'sub-nav';
+    prev.replaceWith(nav);
+  }
+  nav.hidden = false;
+  nav.setAttribute('aria-label', LANG === 'en' ? 'Section pages' : '子頁籤');
+  nav.replaceChildren();
+  pages.forEach(p => {
+    const btn = document.createElement('button');
+    btn.type = 'button';
+    btn.textContent = p.label;
+    btn.classList.toggle('active', p.id === activePageId);
+    if (p.id === activePageId) btn.setAttribute('aria-current', 'page');
+    btn.onclick = () => navigateTo(curSection, p.id);
+    nav.appendChild(btn);
+  });
+}
+
 function navigateHome() {
   homeNewsEnsureStyles();
   activeFacultyDetail=null;
@@ -650,7 +687,7 @@ function navigateHome() {
   document.getElementById('hero-sub').textContent=en?'National Central University':'Department of Physics · National Central University';
   document.getElementById('hero-bg').style.backgroundImage='';
   document.getElementById('breadcrumb').hidden=true;
-  document.getElementById('sub-nav').innerHTML='';
+  updateSubNav([]);
   const menu=[
     ['faculty',en?'Faculty':'系所師資','♙'],
     ['intro',en?'About us':'認識物理系','◈'],
@@ -720,15 +757,7 @@ async function navigateTo(sectionKey, pageId) {
   /* 無障礙：SPA 換頁時更新分頁標題，利於螢幕報讀器與檢測工具辨識當前頁面 */
   document.title = page.label + (LANG === 'en' ? TITLE_SUFFIX.en : TITLE_SUFFIX.zh);
 
-  const subNav = document.getElementById('sub-nav');
-  subNav.innerHTML = '';
-  pages.forEach(p => {
-    const btn = document.createElement('button');
-    btn.textContent = p.label;
-    btn.classList.toggle('active', p.id === pageId);
-    btn.onclick = () => navigateTo(sectionKey, p.id);
-    subNav.appendChild(btn);
-  });
+  updateSubNav(pages, pageId);
 
   /* Update URL hash */
   const newHash = langHash(sectionKey, pageId);
