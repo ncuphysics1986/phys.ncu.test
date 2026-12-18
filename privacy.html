@@ -35,7 +35,7 @@ body:has(#en:target) [data-lang="en"]{display:block}
 </style>
 </head>
 <body>
-<div class="top"><div class="top-row"><a href="index.html#home">國立中央大學物理學系 · <span lang="en">Department of Physics, NCU</span></a><nav class="langswitch" aria-label="語言選擇 / Language selection"><a id="privacy-lang-zh" href="privacy.html">繁體中文</a><a id="privacy-lang-en" href="privacy.html?lang=en#en" lang="en">English</a></nav></div></div>
+<div class="top"><div class="top-row"><a href="index.html#home"><span id="privacy-dept-zh">國立中央大學物理學系 · </span><span lang="en">Department of Physics, NCU</span></a><nav class="langswitch" aria-label="語言選擇 / Language selection"><a id="privacy-lang-zh" href="privacy.html">繁體中文</a><a id="privacy-lang-en" href="privacy.html?lang=en#en" lang="en">English</a></nav></div></div>
 <header class="header"><div class="eyebrow" lang="en">NATIONAL CENTRAL UNIVERSITY · DEPARTMENT OF PHYSICS</div><h1 data-lang="zh">隱私權政策聲明</h1><h1 data-lang="en" lang="en">Privacy Policy</h1><p data-lang="zh">了解本系網站如何處理使用者資訊，以及您可以如何聯繫我們。</p><p data-lang="en" lang="en">Information about website data practices and how to contact the department.</p></header>
 <main class="wrap"><article class="paper">
 <div id="en"></div>
@@ -85,10 +85,23 @@ body:has(#en:target) [data-lang="en"]{display:block}
 (function () {
   const zhLink = document.getElementById('privacy-lang-zh');
   const enLink = document.getElementById('privacy-lang-en');
+  const zhName = document.getElementById('privacy-dept-zh');
+  // Save original English-language spans before switching language; same-language
+  // nested lang declarations are redundant and flagged by HM2310200C.
+  const enTextElements = [...document.querySelectorAll('[lang="en"]')];
   function updatePolicyLanguage() {
     const english = new URLSearchParams(location.search).get('lang') === 'en' || /^#en(?:\d+)?$/.test(location.hash);
     document.body.classList.toggle('lang-en', english);
     document.documentElement.lang = english ? 'en' : 'zh-Hant';
+    // English content gets lang=en only when the document is Chinese.
+    // When the document itself is English, avoid duplicate lang=en on descendants.
+    enTextElements.forEach(el => {
+      if (english) el.removeAttribute('lang');
+      else el.setAttribute('lang', 'en');
+    });
+    // Chinese text remains on the bilingual masthead even in English mode.
+    if (english) zhName.setAttribute('lang', 'zh-Hant');
+    else zhName.removeAttribute('lang');
     document.title = english
       ? 'Privacy Policy | Department of Physics, National Central University'
       : '隱私權政策聲明｜國立中央大學物理學系';
