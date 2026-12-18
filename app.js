@@ -343,8 +343,10 @@ function openMobileNav() {
   const o = document.getElementById('mobile-nav-overlay');
   const t = document.getElementById('nav-toggle');
   if (!d) return;
+  // Native inert keeps every link inside the closed drawer out of keyboard focus and accessibility tree.
+  // Do not combine aria-hidden=true with focusable descendants (Freego HM1240400C/HM1240401C).
+  d.inert = false;
   d.classList.add('open'); o.classList.add('open');
-  d.setAttribute('aria-hidden', 'false');
   if (t) t.setAttribute('aria-expanded', 'true');
   document.body.classList.add('nav-open');
   const c = document.getElementById('mobile-nav-close'); if (c) c.focus();
@@ -354,10 +356,14 @@ function closeMobileNav() {
   const o = document.getElementById('mobile-nav-overlay');
   const t = document.getElementById('nav-toggle');
   if (!d) return;
+  // Prevent Tab from entering visually hidden drawer links, even during the slide-out.
+  const hadDrawerFocus = d.contains(document.activeElement);
+  d.inert = true;
   d.classList.remove('open'); o.classList.remove('open');
-  d.setAttribute('aria-hidden', 'true');
   if (t) t.setAttribute('aria-expanded', 'false');
   document.body.classList.remove('nav-open');
+  // Focus the toggle after unhiding it; useful for keyboard/assistive-tech users.
+  if (t && hadDrawerFocus) t.focus();
 }
 /* 一次性綁定漢堡鈕 / 關閉鈕 / 遮罩 / Esc（靜態元素，載入即可綁定） */
 (function initMobileNav() {
