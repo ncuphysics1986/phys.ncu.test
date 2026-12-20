@@ -989,7 +989,7 @@ function openFacultyDetail(sectionKey, idx, sheetName) {
   const nstcUrl = raw => {
     try {
       const u = new URL(String(raw || '').trim());
-      return u.protocol === 'https:' && u.hostname === 'arspb.nstc.gov.tw' ? u.href : '';
+      return u.protocol === 'https:' && ['arspb.nstc.gov.tw', 'wrs.nstc.gov.tw'].includes(u.hostname) ? u.href : '';
     } catch (_) { return ''; }
   };
   const projectUrl = nstcUrl(r['研究計畫URL']);
