@@ -848,6 +848,16 @@ body.show-home .home-tab-news-more:hover{background:#e8f4f6}
 #footer-nav .footer-privacy a{text-decoration:underline;text-underline-offset:3px;color:#e8f6fa}
 #footer-nav .footer-privacy a:hover,#footer-nav .footer-privacy a:focus{color:#fff}
 #footer-nav .footer-privacy [hidden]{display:none!important}
+
+/* 無障礙 AA 人工檢測 Q15 / CS2141006E：
+   視窗高度不足、縮放或手機/平板時，讓頁首回到一般文件流程，
+   避免黏滯頁首遮擋主要內容；一般大型桌機保留原有 sticky 行為。 */
+@media (max-height: 800px), (max-width: 1100px) {
+  #sticky-site-chrome {
+    position: static;
+    top: auto;
+  }
+}
 </style>
 </head>
 <body>
@@ -933,6 +943,6 @@ body.show-home .home-tab-news-more:hover{background:#e8f4f6}
   </div>
 </footer>
 
-<script src="app.js?v=nstc-20261220" defer></script>
+<script src="app.js?v=a11y-aa-round2-20261218" defer></script>
 </body>
 </html>
