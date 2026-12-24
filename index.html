@@ -85,7 +85,7 @@ code,kbd,samp,button,input,select,textarea{font-family:inherit}
 
 /* ── Header ── */
 #site-header{background:#fff;border-bottom:3px solid var(--gold);padding:14px 32px;display:flex;align-items:center;gap:18px;position:relative;z-index:100;box-shadow:0 2px 8px rgba(0,0,0,.08)}
-.logo-img{width:52px;height:52px;object-fit:contain}
+.logo-img{flex-shrink:0;width:52px;height:52px;object-fit:contain}
 .logo-text h1{font-size:1.15rem;color:var(--navy);font-weight:700;line-height:1.3}
 .logo-text p{font-size:.72rem;color:var(--muted);letter-spacing:.04em;text-transform:uppercase}
 #version-badge{margin-left:auto;background:var(--navy);color:#7af0a0;border:1px solid #3a6;border-radius:6px;padding:5px 14px;font-size:.78rem;white-space:nowrap;display:flex;align-items:center;gap:6px}
@@ -885,13 +885,13 @@ body.show-home .home-tab-news-more:hover{background:#e8f4f6}
 </div>
 
 <header id="site-header" role="banner">
-  <a id="site-logo-home" href="./#home" aria-label="返回首頁 / Back to homepage" title="返回首頁 / Back to homepage" style="display:inline-flex;align-items:center;flex-shrink:0;text-decoration:none;cursor:pointer">
-  <img class="logo-img" src="files/shared/branding/NCUPHYS_Logo.webp" alt="國立中央大學物理學系系徽" width="52" height="52" decoding="async" data-onerr="hide">
+  <a id="site-logo-home" href="./#home" aria-label="國立中央大學物理學系 Department of Physics · National Central University — 返回首頁 / Back to homepage" title="返回首頁 / Back to homepage" style="display:inline-flex;align-items:center;gap:inherit;min-width:0;text-decoration:none;cursor:pointer">
+    <img class="logo-img" src="files/shared/branding/NCUPHYS_Logo.webp" alt="國立中央大學物理學系系徽" width="52" height="52" decoding="async" data-onerr="hide">
+    <div class="logo-text">
+      <h1>國立中央大學物理學系</h1>
+      <p>Department of Physics · National Central University</p>
+    </div>
   </a>
-  <div class="logo-text">
-    <h1>國立中央大學物理學系</h1>
-    <p>Department of Physics · National Central University</p>
-  </div>
   <div id="version-badge"><span>✓</span><span id="vb-text">載入中…</span></div>
   <button id="nav-toggle" type="button" aria-expanded="false" aria-controls="mobile-nav" aria-label="開啟網頁目錄">
     <span class="hb-icon" aria-hidden="true"><span></span><span></span><span></span></span>
