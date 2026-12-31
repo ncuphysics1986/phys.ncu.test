@@ -1692,7 +1692,13 @@ function parseNewsSheet(ws) {
       { slot:4, name:String(at(r,'連結4名稱')).trim(), url:String(at(r,'連結4網址')).trim() },
       { slot:5, name:String(at(r,'連結5名稱')).trim(), url:String(at(r,'連結5網址')).trim() },
       { slot:6, name:String(at(r,'連結6名稱')).trim(), url:String(at(r,'連結6網址')).trim() },
-    ].filter(l => l.url),
+      /* 更多連結：第 7 個以後，每行一個「名稱｜網址」 */
+      ...String(at(r,'更多連結')).split('\n').map((x, i) => {
+        const k = x.lastIndexOf('｜');
+        return { slot:7 + i, name:x.slice(0, Math.max(k, 0)).trim(), url:x.slice(k + 1).trim() };
+      }),
+    ].filter((l, i, a) => l.url && a.findIndex(x => x.url === l.url) === i),   /* 同一網址只列一次 */
+    imgs:  String(at(r,'圖片')).split('\n').map(x => x.trim()).filter(x => /^(https:\/\/|files\/)/.test(x)),   /* 每行一張 */
     src:   String(at(r,'原始連結')).trim(),
     pub:   String(at(r,'發布者')).trim(),
   }));
@@ -1708,7 +1714,8 @@ function newsItemHTML(r, showBadge, showSubcategory = true) {
   </div>
   <div class="news-item-body">
     <div class="news-meta-line">🗓 ${esc(newsFmtDate(r.date))}${r.pub ? (LANG === 'en' ? '　📋 Publisher: ' : '　📋 發布者：') + esc(r.pub) : ''}${showSubcategory && r.subs.length ? (LANG === 'en' ? '　🏷 Subcategory: ' : '　🏷 次分類：') + esc(r.subs.map(newsCategoryLabel).join(LANG === 'en' ? ', ' : '、')) : ''}</div>
-    ${r.body ? `<div class="news-body-text">${esc(r.body)}</div>` : `<div class="news-body-text" style="color:var(--muted)">${LANG === 'en' ? '(No description)' : '（無內文）'}</div>`}
+    ${r.body ? `<div class="news-body-text">${esc(r.body)}</div>` : r.imgs.length ? '' : `<div class="news-body-text" style="color:var(--muted)">${LANG === 'en' ? '(No description)' : '（無內文）'}</div>`}
+    ${r.imgs.length ? `<div style="display:flex;flex-wrap:wrap;align-items:flex-start;gap:12px;margin:10px 0">${r.imgs.map((u, i) => `<a href="${esc(u)}" target="_blank" rel="noopener"><img src="${esc(u)}" alt="${esc(r.title)}${LANG === 'en' ? ' – image ' : ' 附圖 '}${i + 1}" loading="lazy" decoding="async" data-onerr="hide" style="display:block;max-width:100%;max-height:80vh;border:1px solid var(--border);border-radius:4px"></a>`).join('')}</div>` : ''}
     ${r.links.length ? `<div class="news-links-block">${r.links.map(l => `<a href="${esc(l.url)}" target="_blank" rel="noopener">🔗 ${esc(l.name || l.url)}</a>`).join('')}</div>` : ''}
     ${r.src ? `<div class="news-src-link"><a href="${esc(r.src)}" target="_blank" rel="noopener">${LANG === 'en' ? 'View original announcement' : '查看原始公告'} →</a></div>` : ''}
   </div>
