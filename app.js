@@ -184,7 +184,7 @@ function setLang(en) { if ((LANG === 'en') === !!en) return;
   const logoHomeLink = document.getElementById('site-logo-home');
   if (logoHomeLink) logoHomeLink.href = en ? './#en/home' : './#home';
   document.querySelectorAll('[data-footer-lang]').forEach(el => { el.hidden = el.dataset.footerLang !== (en ? 'en' : 'zh'); });
-  buildNav(); buildMobileNav();
+  buildNav(); buildMobileNav(); physicsFooter();
 }
 
 /* 安全解碼網址片段：location.hash 可能被瀏覽器百分比編碼（如中文分頁ID），
@@ -819,6 +819,7 @@ function renderPage(sectionKey, page) {
           if (sheetName && sheets[sheetName]) renderGenericTable(area, sheets, sheetName);
           else renderText(area, desc);
       }
+      physicsResources(area,layout,sectionKey,page);
     } catch(e) {
       area.innerHTML = `<div class="error-msg">⚠ 頁面載入失敗：${esc(e.message)}</div>`;
     }
@@ -1007,7 +1008,8 @@ function openFacultyDetail(sectionKey, idx, sheetName) {
   const hasResearchLinks = !!(projectUrl || publicationUrl || projs.length || pubs.length);
   const labRaw = (LANG === 'en' && r['實驗室 Laboratory_en']) || r['實驗室 Laboratory'] || r['實驗室'] || '';
   const positionText = LANG === 'en' ? (r['現職 Position_en'] || r['現職 Position'] || '') : (r['現職 Position'] || '');
-  const labURL = (labRaw.match(/https?:\/\/[^\s\n]+/)||[])[0] || '';
+  const isChen = r['Email'] === 'asperchen@phy.ncu.edu.tw';
+  const labURL = (labRaw.match(/https?:\/\/[^\s\n]+/)||[])[0] || (isChen ? 'https://ppslab1.webnode.tw/' : '');
   const labName= labRaw.replace(/\n?https?:\/\/[^\s\n]+/g,'').trim();
 
   document.getElementById('detail-view').innerHTML = `
@@ -1018,6 +1020,7 @@ function openFacultyDetail(sectionKey, idx, sheetName) {
       ? `<img class="fd-photo" src="${esc(photo)}" alt="${esc(name)}" data-onerr="hideflex"><div class="fd-no-photo" style="display:none">👤</div>`
       : '<div class="fd-no-photo">👤</div>'}
     <div class="fd-contact">
+      ${isChen ? '<a href="files/guide/chen.html" target="_blank" rel="noopener">'+fdLabel('所有部落格文章','Research blog')+' ↗</a>' : ''}
       ${r['辦公室']     ? `<div>🏢 ${t('辦公室')}：${esc(r['辦公室'])}</div>`       : ''}
       ${r['研究室電話'] ? `<div>📞 ${t('研究室')}：${esc(r['研究室電話'])}</div>`   : ''}
       ${/^S\d+-\d/.test(String(r['實驗室'] || '').trim()) ? `<div>🔬 ${fdLabel('實驗室位置','Lab room')}：${esc(r['實驗室'])}</div>` : ''}
@@ -2345,6 +2348,7 @@ async function init() {
 
   document.getElementById('list-view').innerHTML = `<div class="loading">${t('讀取設定檔與資料中')}</div>`;
 
+  physicsFooter();
   await applyWebsiteConfig();
   if (LANG === 'en') applyLangToSections();
 
@@ -2401,6 +2405,312 @@ async function init() {
       if (fk && fp) navigateTo(fk, fp);
     }
   });
+}
+
+const physicsLinks = {
+  "foot": [
+    [
+      "https://www.ncu.edu.tw/",
+      "國立中央大學",
+      "NCU"
+    ],
+    [
+      "https://ncu.edu.tw/asc",
+      "國立中央大學校友服務網",
+      "Alumni Service Center"
+    ],
+    [
+      "https://in.ncu.edu.tw/~ncunet/",
+      "國立中央大學校友總會",
+      "Alumni Association"
+    ],
+    [
+      "https://ncu.edu.tw/asc/distinguished/distinguished_newest.php",
+      "國立中央大學傑出校友網站",
+      "Distinguished Alumni"
+    ],
+    [
+      "https://rd.ncu.edu.tw/p/412-1012-2491.php?Lang=zh-tw",
+      "加強實質審查期刊專區",
+      "Journal Review"
+    ],
+    [
+      "https://computers.phy.ncu.edu.tw/",
+      "物理系電腦室（IP 申請）",
+      "Computer Center / IP"
+    ],
+    [
+      "https://careercenter.ncu.edu.tw/",
+      "國立中央大學職涯發展中心",
+      "Career Center"
+    ],
+    [
+      "https://sites.google.com/view/ncugpe/首頁",
+      "普通物理實驗室",
+      "General Physics Lab"
+    ],
+    [
+      "https://m.facebook.com/groups/ncuphy.alumni/",
+      "系友會Facebook",
+      "Physics Alumni Facebook"
+    ],
+    [
+      "https://www.youtube.com/channel/UCh5TUbH4sJ6ol3fG3qhUT6A/featured",
+      "YouTube",
+      "YouTube"
+    ],
+    [
+      "files/guide/vi.html",
+      "Tiếng Việt",
+      "Tiếng Việt"
+    ]
+  ],
+  "fields": [
+    [
+      "天文物理",
+      "Astrophysics",
+      [
+        "陳俞融",
+        "陳文屏",
+        "瞿怡仁"
+      ]
+    ],
+    [
+      "科學教育",
+      "Science Education",
+      [
+        "朱慶琪",
+        "鄭劭家"
+      ]
+    ],
+    [
+      "重力與高能物理",
+      "Gravity and High Energy Physics",
+      [
+        "陳江梅",
+        "余欣珊",
+        "郭家銘",
+        "瞿怡仁",
+        "張元翰",
+        "章文箴",
+        "江祖永",
+        "井上優貴",
+        "林伯儒"
+      ]
+    ],
+    [
+      "原分子與光學",
+      "Atomic, Molecular and Optical Physics",
+      [
+        "陳俞融",
+        "鄭王曜",
+        "廖文德"
+      ]
+    ],
+    [
+      "軟凝態與生物物理",
+      "Soft Matter and Biophysics",
+      [
+        "伊林",
+        "黎璧賢",
+        "曹恒光",
+        "陳宣毅",
+        "陳賜原",
+        "田溶根",
+        "羅健榮",
+        "薛雅薇",
+        "李紀倫",
+        "林耿慧",
+        "李明道",
+        "温福來",
+        "胡皓為"
+      ]
+    ],
+    [
+      "電漿與強場雷射物理",
+      "Plasma and High-Field Laser Physics",
+      [
+        "伊林",
+        "陳仕宏",
+        "白植豪",
+        "朱旭新",
+        "林明緯",
+        "黃振崗"
+      ]
+    ],
+    [
+      "凝態物理",
+      "Condensed Matter Physics",
+      [
+        "楊仲準",
+        "郭明庭",
+        "羅夢凡",
+        "陸大安",
+        "唐毓慧",
+        "陳永富",
+        "徐翰",
+        "林孟凱",
+        "粘正勳",
+        "陳炯豪",
+        "李昭融"
+      ]
+    ]
+  ],
+  "links": {
+    "alumni": [
+      [
+        "files/guide/association.html",
+        "系友會簡介",
+        "Alumni Association"
+      ],
+      [
+        "files/guide/giving.html",
+        "募款計畫",
+        "Giving"
+      ],
+      [
+        "files/guide/honors.html",
+        "傑出系友",
+        "Distinguished Alumni"
+      ],
+      [
+        "https://m.facebook.com/groups/ncuphy.alumni/",
+        "系友會Facebook",
+        "Physics Alumni Facebook"
+      ]
+    ],
+    "course_ug": [
+      [
+        "files/guide/map18.pdf",
+        "大學部課程地圖",
+        "Undergraduate curriculum"
+      ],
+      [
+        "files/guide/map19.pdf",
+        "114 學年度大學部 EMI 課程地圖",
+        "2025–26 EMI map"
+      ]
+    ],
+    "course_pg": [
+      [
+        "files/guide/map20.pdf",
+        "研究所課程地圖",
+        "Graduate curriculum"
+      ],
+      [
+        "https://cis.ncu.edu.tw/Course/main/news/announce",
+        "選課系統",
+        "Course registration"
+      ],
+      [
+        "files/guide/map22.pdf",
+        "113 學年度研究所 EMI 課程地圖",
+        "2024–25 EMI map"
+      ]
+    ],
+    "space": [
+      [
+        "files/introduction/regulations/safety/機械工廠-安全衛生工作守則.pdf",
+        "安全衛生工作守則",
+        "Occupational Safety and Health Regulations for the Machine Shop"
+      ],
+      [
+        "files/introduction/regulations/safety/機械工廠-圓鋸機操作標準說明書.pdf",
+        "圓鋸機操作標準說明書",
+        "Circular Saw Standard Operating Procedure"
+      ],
+      [
+        "files/introduction/regulations/safety/機械工廠-車床操作標準說明書.pdf",
+        "車床操作標準說明書",
+        "Lathe Standard Operating Procedure"
+      ],
+      [
+        "files/introduction/regulations/safety/機械工廠-鋸床操作標準說明書.pdf",
+        "鋸床操作標準說明書",
+        "Sawing Machine Standard Operating Procedure"
+      ],
+      [
+        "files/introduction/regulations/safety/機械工廠-鑽床操作標準說明書.pdf",
+        "鑽床操作標準說明書",
+        "Drill Press Standard Operating Procedure"
+      ],
+      [
+        "files/introduction/regulations/safety/機械工廠-氬焊機電焊機操作標準說明書.pdf",
+        "氬焊機電焊機操作標準說明書",
+        "TIG Welding and Arc Welding Machine Standard Operating Procedure"
+      ],
+      [
+        "files/introduction/regulations/safety/機械工廠-帶鋸機標準說明書.pdf",
+        "帶鋸機標準說明書",
+        "Band Saw Standard Operating Procedure"
+      ]
+    ],
+    "program": [
+      [
+        "files/introduction/regulations/graduate/國立中央大學物理學系與中央研究院合作辦理國際研究生學程修業辦法111.01.12教務會議通過.pdf",
+        "TIGP 修業辦法",
+        "TIGP degree requirements"
+      ]
+    ]
+  }
+};
+function physicsNav(entries,name,footer=false){
+ const nav=document.createElement('nav');
+ nav.setAttribute('aria-label',name);
+ nav.style.cssText='display:flex;flex-wrap:wrap;gap:10px 18px;align-items:center;line-height:1.55;'+(footer?'justify-content:center;max-width:1080px;margin:0 auto 18px;padding-bottom:18px;border-bottom:1px solid #496274':'background:#edf6f7;border-left:4px solid #00869a;padding:14px 18px;margin:0 0 24px');
+ for(const [url,zh,en] of entries){
+  const a=document.createElement('a');
+  a.textContent=LANG==='en'?en:zh;a.href=url;
+  a.target='_blank';a.rel='noopener noreferrer';
+  a.style.cssText='text-decoration:underline;text-underline-offset:4px;overflow-wrap:anywhere;color:'+(footer?'#effaff':'#005d70');
+  nav.append(a);
+ }
+ return nav;
+}
+function physicsFooter(){
+ const f=document.getElementById('footer-nav');
+ if(!f)return;
+ document.getElementById('physics-quicklinks')?.remove();
+ const n=physicsNav(physicsLinks.foot,LANG==='en'?'Quick links':'常用連結',true);
+ n.id='physics-quicklinks';f.prepend(n);
+}
+function physicsResources(area,layout,section,page){
+ const en=LANG==='en',h=area.querySelector('h2');
+ const put=n=>h?h.after(n):area.prepend(n);
+ const entries=physicsLinks.links[section==='alumni'?'alumni':layout];
+ if(entries && (section==='student'||section==='alumni')){
+  const nav=physicsNav(entries,en?'Related resources':'相關資源');
+  if(layout==='space'||section==='alumni'){
+   const label=document.createElement('strong');
+   label.textContent=section==='alumni'?(en?'Alumni links':'系友會'):(en?'Machine shop safety':'機械工廠安全與操作');
+   nav.prepend(label);
+  }
+  if(section==='alumni')area.prepend(nav);else put(nav);
+ }
+ if(layout==='scholarship' && !en){
+  const btn=document.createElement('button');btn.type='button';btn.textContent='查看獎學金公告 ↓';
+  btn.style.cssText='color:white;background:#006979;border:none;padding:11px 18px;border-radius:5px;cursor:pointer;font:inherit;margin-bottom:18px';
+  btn.onclick=()=>{const head=area.querySelector('#schol-news-count')?.parentElement;if(head){head.tabIndex=-1;head.focus({preventScroll:true});head.scrollIntoView({block:'center'});}};
+  put(btn);
+ }
+ if(section!=='faculty'||page.id!=='faculty')return;
+ const bar=document.createElement('div'),label=document.createElement('label'),sel=document.createElement('select'),status=document.createElement('span');
+ bar.style.cssText='display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:22px';
+ label.textContent=en?'By research field':'依領域別';label.htmlFor=sel.id='physics-fields';
+ sel.style.cssText='max-width:100%;font:inherit;padding:8px;border-radius:4px;color:#19384b;background:white;border:1px solid #59939e';
+ status.setAttribute('role','status');
+ const cards=Array.from(area.querySelectorAll('.faculty-card'));
+ const names=cards.map(c=>{const r=DATA.faculty['師資'][+c.dataset.idx];return String(r?.['\u0000zh']?.['姓名']||r?.['姓名']||c.querySelector('h3').textContent).replace(/\s/g,'')});
+ sel.add(new Option(en?'All fields':'全部領域',''));
+ const groups=physicsLinks.fields.slice();
+ groups.push(['其他／未分類','Other / unclassified',names.filter(n=>!physicsLinks.fields.some(g=>g[2].includes(n)))]);
+ groups.forEach(([zh,eng,list],i)=>{if(names.some(n=>list.includes(n)))sel.add(new Option(en?eng:zh,String(i)))});
+ sel.onchange=()=>{
+  let count=0;
+  cards.forEach((c,i)=>{const ok=sel.value===''||groups[+sel.value][2].includes(names[i]);c.style.display=ok?'':'none';if(ok)count++});
+  status.textContent=sel.value===''?'':(en?'Showing ':'顯示 ')+count+' / '+cards.length;
+ };
+ bar.append(label,sel,status);put(bar);
 }
 
 init();
