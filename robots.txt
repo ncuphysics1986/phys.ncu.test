@@ -1,0 +1,19 @@
+# 目的：阻止搜尋引擎索引／收錄資料檔（.xlsx）。
+#   robots.txt 只約束守規矩的爬蟲，無法阻止直接下載；不可公開的資料請勿放進 .xlsx。
+# 放置位置：網域根目錄。本 repo 使用自訂網域 new.phy.ncu.edu.tw，放在 repo 根目錄即生效。
+
+User-agent: *
+
+# 萬用字元規則（Google、Bing 等支援）
+Disallow: /*.xlsx$
+
+# 明確列出（相容不支援萬用字元的爬蟲）
+Disallow: /alumni.xlsx
+Disallow: /emi.xlsx
+Disallow: /faculty.xlsx
+Disallow: /highschool.xlsx
+Disallow: /introduction.xlsx
+Disallow: /news.xlsx
+Disallow: /research.xlsx
+Disallow: /student.xlsx
+Disallow: /website.xlsx
