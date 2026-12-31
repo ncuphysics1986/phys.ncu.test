@@ -241,7 +241,31 @@ function getPages(sectionKey) {
 
 /* ── goTo: jump to any page from content links
    Usage in xlsx: javascript:goTo('faculty/faculty') ── */
-let newsPendingParam = '';  /* goTo 第三段參數：數字=WP-ID（展開該則公告），文字=分類頁籤 */
+let newsPendingParam = '';  /* 網址第三段：公告=WP-ID（展開該則），教師／研究成果=detailKey（開啟該筆） */
+
+/* 固定網址：教師用信箱帳號（沒有信箱用姓名），研究成果用英文題目。改姓名、改列序都不影響既有網址。 */
+function facultyKey(r) {
+  return String(r['Email'] || '').split('@')[0].trim().toLowerCase() || String(r['\u0000zh']?.['姓名'] ?? r['姓名'] ?? '').trim();
+}
+function researchKey(r) {
+  const slug = String(r['題目'] || '').normalize('NFKD').replace(/[\u0300-\u036f]/g, '').toLowerCase()
+    .replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '').slice(0, 80).replace(/-+$/, '');
+  return slug || String(r['\u0000zh']?.['標題'] ?? r['標題'] ?? '').trim();
+}
+function setDetailHash(key) {
+  const h = langHash(curSection, curPageId) + '/' + encodeURIComponent(key);
+  if (key && decSeg(location.hash) !== decSeg(h)) history.pushState(null, '', h);
+}
+/* 換頁後，若網址帶有第三段就開啟該筆；找不到則把網址改回清單頁 */
+function openPendingDetail() {
+  const key = newsPendingParam;
+  if (!key || curSection === 'news') return;
+  newsPendingParam = '';
+  const card = [...document.querySelectorAll('#list-view [data-key]')].find(c => c.dataset.key === key);
+  if (!card) { history.replaceState(null, '', langHash(curSection, curPageId)); return; }
+  if (card.dataset.act === 'openFaculty') openFacultyDetail(card.dataset.sec, parseInt(card.dataset.idx, 10), card.dataset.sheet);
+  else openResearchModal(parseInt(card.dataset.idx, 10));
+}
 
 function goTo(hash) {
   const parts = hash.replace('#','').split('/');
@@ -766,8 +790,8 @@ async function navigateTo(sectionKey, pageId) {
   updateSubNav(pages, pageId);
 
   /* Update URL hash */
-  const newHash = langHash(sectionKey, pageId);
-  if (location.hash !== newHash) history.pushState(null, '', newHash);
+  const newHash = langHash(sectionKey, pageId) + (newsPendingParam ? '/' + encodeURIComponent(newsPendingParam) : '');
+  if (decSeg(location.hash) !== decSeg(newHash)) history.pushState(null, '', newHash);
 
   renderPage(sectionKey, page);
 }
@@ -820,6 +844,7 @@ function renderPage(sectionKey, page) {
           else renderText(area, desc);
       }
       physicsResources(area,layout,sectionKey,page);
+      openPendingDetail();   /* 清單畫好後，網址帶有第三段就開啟該筆 */
     } catch(e) {
       area.innerHTML = `<div class="error-msg">⚠ 頁面載入失敗：${esc(e.message)}</div>`;
     }
@@ -954,7 +979,7 @@ function renderFaculty(area, sheets, sheetName, sectionKey, page) {
     const detailAttrs = externalWebsite
       ? ` role="link" tabindex="0" aria-label="${LANG==='en'?'Open website of ':'開啟個人網站：'}${esc(r['姓名']||'')}" data-act="openFacultyWebsite" data-website="${esc(externalWebsite)}"`
       : detailable
-      ? ` role="button" tabindex="0" aria-label="${LANG==='en'?`Details of ${esc(r['姓名']||'')}`:`${esc(r['姓名']||'')} 詳細資料`}" data-act="openFaculty" data-sec="${esc(sectionKey)}" data-idx="${idx}" data-sheet="${esc(sheetName)}"`
+      ? ` role="button" tabindex="0" aria-label="${LANG==='en'?`Details of ${esc(r['姓名']||'')}`:`${esc(r['姓名']||'')} 詳細資料`}" data-act="openFaculty" data-key="${esc(facultyKey(r))}" data-sec="${esc(sectionKey)}" data-idx="${idx}" data-sheet="${esc(sheetName)}"`
       : '';
     html += `<div class="faculty-card${detailable ? '' : ' faculty-card-static'}"${detailAttrs}>`;
     if (photo) {
@@ -975,7 +1000,8 @@ function openFacultyDetail(sectionKey, idx, sheetName) {
   const sheets = DATA[sectionKey];
   const r      = (sheets[sheetName]||[])[idx];
   if (!r) return;
-  activeFacultyDetail = { sectionKey, pageId: curPageId, sheetName, idx };
+  activeFacultyDetail = { sectionKey, pageId: curPageId, sheetName, idx, key: facultyKey(r) };
+  setDetailHash(activeFacultyDetail.key);
   const name   = r['姓名']  || '';
   const title  = r['職稱']  || '';
   const photo  = r['照片URL'] || '';
@@ -1210,7 +1236,7 @@ function renderResearch(area, sheets, sheetName) {
   let html = `<h2 class="section-heading">${t('研究成果 ')}<span class="section-count">${researchRows.length}${t(' 項')}</span></h2><div class="research-grid">`;
   researchRows.forEach((r, idx) => {
     const photo = r['照片URL']||'';
-    html += `<div class="research-card" role="button" tabindex="0" aria-label="${LANG==='en'?`Details of ${esc(researchDisplayTitle(r))}`:`${esc(researchDisplayTitle(r) || '研究成果')} 詳細資料`}" data-act="openResearch" data-idx="${idx}">`;
+    html += `<div class="research-card" role="button" tabindex="0" aria-label="${LANG==='en'?`Details of ${esc(researchDisplayTitle(r))}`:`${esc(researchDisplayTitle(r) || '研究成果')} 詳細資料`}" data-act="openResearch" data-key="${esc(researchKey(r))}" data-idx="${idx}">`;
     if (photo) {
       html += `<img class="rc-img" loading="lazy" decoding="async" src="${esc(photo)}" alt="${esc(researchDisplayTitle(r))}" data-onerr="hideflex">`;
       html += '<div class="rc-no-img" style="display:none">🔬</div>';
@@ -1241,9 +1267,19 @@ function openResearchModal(idx) {
   ${r['網頁連結']?`<a class="rmodal-link" href="${esc(r['網頁連結'])}" target="_blank" rel="noopener noreferrer">🔗 ${t('查看完整內容')}</a>`:''}
 </div>`;
   document.getElementById('modal-overlay').classList.add('open');
+  researchOpen = true;
+  setDetailHash(researchKey(r));
+  document.title = researchDisplayTitle(r) + (LANG === 'en' ? TITLE_SUFFIX.en : TITLE_SUFFIX.zh);
 }
 
-function closeModal() { document.getElementById('modal-overlay').classList.remove('open'); }
+let researchOpen = false;   /* 研究成果彈窗開著時，網址帶有該篇的固定網址 */
+function closeModal() {
+  document.getElementById('modal-overlay').classList.remove('open');
+  if (!researchOpen) return;
+  researchOpen = false;
+  history.replaceState(null, '', langHash(curSection, curPageId));
+  document.title = document.getElementById('bc-page').textContent + (LANG === 'en' ? TITLE_SUFFIX.en : TITLE_SUFFIX.zh);
+}
 document.getElementById('modal-overlay').addEventListener('click', e => {
   if (e.target === document.getElementById('modal-overlay')) closeModal();
 });
@@ -1329,15 +1365,32 @@ function renderCourseUG(area, sheets, sheetName) {
   initTabs(area);
 }
 function renderCoursePG(area, sheets, sheetName) {
-  const rows = sheets[sheetName]||[];
-  let html = `<h2 class="section-heading">${t('研究所課程')}</h2><div class="table-wrap"><table class="data-table nowrap-table"><thead><tr><th>${LANG==='en'?'Course (Chinese)':t('課程名稱')}</th><th>${LANG==='en'?'Course Title':'Course'}</th><th>${t('課號')}</th><th>${LANG==='en'?'Requirement':t('必/選')}</th><th>${t('學分')}</th></tr></thead><tbody>`;
-  rows.forEach(r => {
+  /* tabindex：手機上表格要左右捲動，讓鍵盤也捲得到 */
+  const table = (rows, name) => `<div class="table-wrap" tabindex="0" role="region" aria-label="${esc(name)}"><table class="data-table nowrap-table"><thead><tr><th>${LANG==='en'?'Course (Chinese)':t('課程名稱')}</th><th>${LANG==='en'?'Course Title':'Course'}</th><th>${t('課號')}</th><th>${LANG==='en'?'Requirement':t('必/選')}</th><th>${t('學分')}</th></tr></thead><tbody>` + rows.map(r => {
     const reqZh=String(r['必/選']||''), bc = reqZh.includes('必')?'req-must':'req-elec', req = LANG === 'en' ? (reqZh.includes('必') ? 'Required' : reqZh.includes('選') ? 'Elective' : reqZh) : reqZh;
-    html += `<tr><td>${esc(r['科目名']||'')}</td><td>${esc(r['Course']||'')}</td><td><code>${esc(r['課號']||'')}</code></td><td><span class="req-badge ${bc}">${esc(req)}</span></td><td>${esc(String(r['學分數']||''))}</td></tr>`;
+    return `<tr><td>${esc(r['科目名']||'')}</td><td>${esc(r['Course']||'')}</td><td><code>${esc(r['課號']||'')}</code></td><td><span class="req-badge ${bc}">${esc(req)}</span></td><td>${esc(String(r['學分數']||''))}</td></tr>`;
+  }).join('') + '</tbody></table></div>';
+  area.innerHTML = `<h2 class="section-heading">${t('研究所課程')}</h2>` + table(sheets[sheetName]||[], t('研究所課程'))
+    + buildEmiSection(sheets['研究所EMI課程地圖'], '研究所 EMI 課程地圖')
+    + buildPastCourses(sheets['研究所歷年課程'], table);
+}
+
+/* 歷年開設課程：依「分類」欄分組，每組一個可展開的區塊；順序照工作頁。沒有這張工作頁就不顯示。 */
+function buildPastCourses(rows, table) {
+  const en = LANG === 'en', groups = new Map();
+  (rows || []).filter(r => String(r['課號'] || '').trim()).forEach(r => {
+    const g = String(r['分類'] || '').trim() || (en ? 'Others' : '其他');
+    if (!groups.has(g)) groups.set(g, []);
+    groups.get(g).push(r);
   });
-  html += '</tbody></table></div>';
-  html += buildEmiSection(sheets['研究所EMI課程地圖'], '研究所 EMI 課程地圖');
-  area.innerHTML = html;
+  if (!groups.size) return '';
+  const count = n => en ? `${n} courses` : `${n} 門`;
+  const total = [...groups.values()].reduce((sum, list) => sum + list.length, 0);
+  return `<div class="emi-section-block"><h2 class="section-heading">${en ? 'Past Courses' : '歷年開設課程'} <span class="section-count">${count(total)}</span></h2>`
+    + `<p class="emi-note" style="margin-bottom:14px">${en ? 'Courses offered in past years. They may not be available every semester; for current offerings, please use the Course registration link at the top of this page.' : '這些是過去開設過的課程，不一定每學期都有開。當學期的開課請查本頁上方的「選課系統」。'}</p>`
+    + '<div class="faq-list">' + [...groups].map(([g, list]) =>
+      `<details class="faq-item"><summary class="faq-q">${esc(g)}${en ? ` (${list.length})` : `（${list.length}）`}</summary><div class="faq-a">${table(list, g)}</div></details>`).join('')
+    + '</div></div>';
 }
 
 function buildEmiSection(rows, title) {
@@ -2351,7 +2404,7 @@ async function init() {
   const __lb = document.getElementById('lang-toggle');
   if (__lb) { __lb.textContent = LANG === 'en' ? '中' : 'EN';
     __lb.onclick = async () => {
-      // 詳細頁不在 URL hash 裡，必須於切換語言前另存教師身份（原始列索引不受翻譯影響）。
+      // 切換語言前先記住正在看的教師，換頁後由 openPendingDetail() 開回同一位。
       const detail = activeFacultyDetail ? { ...activeFacultyDetail } : null;
       setLang(LANG !== 'en');
       if (curSection==='home') { navigateHome(); return; }
@@ -2360,12 +2413,8 @@ async function init() {
       const pgs = getPages(sec) || [];
       const pg = (sec === curSection && curPageId && pgs.find(p => p.id === curPageId)) ? curPageId : pgs[0]?.id;
       if (pg) {
+        if (detail && detail.sectionKey === sec && detail.pageId === pg) newsPendingParam = detail.key;
         await navigateTo(sec, pg);
-        // 同一位教師：中文 → 英文、英文 → 中文都維持個人資料頁。
-        if (detail && detail.sectionKey === sec && detail.pageId === pg &&
-            DATA[sec]?.[detail.sheetName]?.[detail.idx]) {
-          openFacultyDetail(detail.sectionKey, detail.idx, detail.sheetName);
-        }
       }
     }; }
 
@@ -2394,7 +2443,7 @@ async function init() {
   /* 決定首頁目標分區（hash 優先，否則第一個分區） */
   const [rawSec, rawPg, hashSub] = __init_lang.seg;
   const hashSec = decSeg(rawSec), hashPg = decSeg(rawPg);
-  if (hashSub) newsPendingParam = decodeURIComponent(hashSub);
+  if (hashSub) newsPendingParam = decSeg(hashSub);
   const showHome = !hashSec || hashSec==='home';
   let targetKey = showHome ? null : (SECTIONS.find(s => s.show && s.key === hashSec)?.key
                || SECTIONS.find(s => s.show)?.key);
@@ -2414,11 +2463,12 @@ async function init() {
   Promise.allSettled(Object.values(LOADP)).then(() => buildNav());
 
   window.addEventListener('popstate', () => {
+    if (researchOpen) { researchOpen = false; closeModal(); }   /* 上一頁／下一頁：先收彈窗，網址由瀏覽器決定 */
     const { en, seg } = parseLangHash(location.hash.replace('#',''));
     if (en !== (LANG === 'en')) setLang(en);
     const [rawSec, rawPg, sub] = seg;
     const sec = decSeg(rawSec), pg = decSeg(rawPg);
-    if (sub) newsPendingParam = decodeURIComponent(sub);
+    newsPendingParam = sub ? decSeg(sub) : '';
     if (!sec || sec==='home') { navigateHome(); return; }
     const s = SECTIONS.find(s => s.show && s.key === sec);
     if (s && pg) navigateTo(sec, pg);
@@ -2587,9 +2637,9 @@ const physicsLinks = {
         "Undergraduate curriculum"
       ],
       [
-        "files/guide/map19.pdf",
-        "114 學年度大學部 EMI 課程地圖",
-        "2025–26 EMI map"
+        "files/guide/EMI課程地圖_115學年度.pdf",
+        "115 學年度 EMI 課程地圖",
+        "2026–27 EMI map"
       ]
     ],
     "course_pg": [
@@ -2604,9 +2654,9 @@ const physicsLinks = {
         "Course registration"
       ],
       [
-        "files/guide/map22.pdf",
-        "113 學年度研究所 EMI 課程地圖",
-        "2024–25 EMI map"
+        "files/guide/EMI課程地圖_115學年度.pdf",
+        "115 學年度 EMI 課程地圖",
+        "2026–27 EMI map"
       ]
     ],
     "space": [
