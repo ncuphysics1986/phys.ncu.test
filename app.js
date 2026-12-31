@@ -1020,7 +1020,8 @@ function openFacultyDetail(sectionKey, idx, sheetName) {
     <div class="fd-contact">
       ${r['辦公室']     ? `<div>🏢 ${t('辦公室')}：${esc(r['辦公室'])}</div>`       : ''}
       ${r['研究室電話'] ? `<div>📞 ${t('研究室')}：${esc(r['研究室電話'])}</div>`   : ''}
-      ${r['實驗室電話'] ? `<div>🔬 ${t('實驗室')}：${esc(r['實驗室電話'])}</div>`   : ''}
+      ${/^S\d+-\d/.test(String(r['實驗室'] || '').trim()) ? `<div>🔬 ${fdLabel('實驗室位置','Lab room')}：${esc(r['實驗室'])}</div>` : ''}
+      ${r['實驗室電話'] ? `<div>📞 ${fdLabel('實驗室電話','Lab phone')}：${esc(r['實驗室電話'])}</div>`   : ''}
       ${r['Email']      ? `<div>${emailSpan(r['Email'])}</div>` : ''}
     </div>
   </div>
@@ -1246,10 +1247,10 @@ document.getElementById('modal-overlay').addEventListener('click', e => {
 
 function renderLab(area, sheets, sheetName) {
   const rows = sheets[sheetName]||[];
-  let html = `<h2 class="section-heading">${t('實驗室 ')}<span class="section-count">${rows.length}${t(' 間')}</span></h2><div class="table-wrap"><table class="data-table"><thead><tr><th>${t('中文名稱')}</th><th>${t('英文名稱')}</th><th>${t('實驗室主持人')}</th><th>${t('實驗室網頁')}</th></tr></thead><tbody>`;
+  let html = `<h2 class="section-heading">${t('實驗室 ')}<span class="section-count">${rows.length}${t(' 間')}</span></h2><div class="table-wrap"><table class="data-table"><thead><tr><th>${t('中文名稱')}</th><th>${t('英文名稱')}</th><th>${t('實驗室主持人')}</th><th scope="col">${LANG==='en'?'Lab location':'實驗室位置'}</th><th>${t('實驗室網頁')}</th></tr></thead><tbody>`;
   rows.forEach(r => {
     const web = r['實驗室網頁']||'';
-    html += `<tr><td>${esc(r['中文名稱']||'')}</td><td>${esc(r['英文名稱']||'')}</td><td>${esc(r['實驗室主持人']||'')}</td><td>${web?`<a href="${esc(web)}" target="_blank" rel="noopener noreferrer">🔗 連結</a>`:''}</td></tr>`;
+    html += `<tr><td>${esc(r['中文名稱']||'')}</td><td>${esc(r['英文名稱']||'')}</td><td>${esc(r['實驗室主持人']||'')}</td><td>${String(r['實驗室位置']||'—').split('、').map(room=>`<span style="white-space:nowrap">${esc(room)}</span>`).join('<br>')}</td><td>${web?`<a href="${esc(web)}" target="_blank" rel="noopener noreferrer">🔗 連結</a>`:''}</td></tr>`;
   });
   area.innerHTML = html + '</tbody></table></div>';
 }
