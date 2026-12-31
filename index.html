@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <!-- ════════════════════════════════════════════════════════════════
   國立中央大學物理學系網站 · 單一權威版本（index.html）
-  最後整理：2026-07-04（＋課表緊湊卡片樣式）
+  最後整理：2026-12-31（恢復 boot.js 版本載入、文字對比達 AA、og:image 換新網域）
   ────────────────────────────────────────────────────────────────
   檔案結構：
     index.html       ← HTML 外殼 + 內嵌 CSS（本檔）
@@ -9,7 +9,7 @@
     app-version.txt  ← app.js 版本號（改它即可破除快取，見網站手冊.md §7）
     app.js           ← 全部 JavaScript（渲染引擎、路由、委派）
     *.xlsx           ← 8 個資料檔（內容由系上自行於 Excel 維護）
-    robots.txt       ← 須放網域根目錄的另一個 repo，方能生效
+    robots.txt       ← 擋搜尋引擎索引 .xlsx；使用自訂網域時放本 repo 根目錄即生效
   ⚠ 部署：index.html 與 app.js 必須一起上傳；整檔取代，勿手動合併片段。
     改了 app.js 記得同步更新 app-version.txt 的版本號。
   ────────────────────────────────────────────────────────────────
@@ -34,7 +34,7 @@
 <meta name="theme-color" content="#1a2a4a">
 <meta property="og:title" content="國立中央大學物理學系">
 <meta property="og:description" content="系所簡介、師資陣容、學術成果、招生資訊與最新公告。">
-<meta property="og:image" content="https://ncuphysics1986.github.io/phys.ncu.test/files/shared/branding/NCUPHYS_Logo.webp">
+<meta property="og:image" content="https://new.phy.ncu.edu.tw/files/shared/branding/NCUPHYS_Logo.webp">
 <meta property="og:type" content="website">
 <title>國立中央大學物理學系</title>
 <link rel="icon" type="image/webp" href="files/shared/branding/NCUPHYS_Logo.webp">
@@ -215,7 +215,7 @@ body.nav-open{overflow:hidden}
 .chair-dates{font-size:.78rem;color:var(--muted);margin-bottom:6px}
 .chair-edu{font-size:.78rem;color:var(--muted);margin-bottom:8px}
 .chair-tags{display:flex;flex-wrap:wrap;gap:4px;justify-content:center}
-.chair-tag{background:#e8eef8;color:var(--blue);font-size:.7rem;padding:2px 8px;border-radius:20px}
+.chair-tag{background:#e8eef8;color:#087587;font-size:.7rem;padding:2px 8px;border-radius:20px}
 
 /* ── Faculty cards ── */
 .faculty-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(185px,1fr));gap:20px}
@@ -329,7 +329,7 @@ body.nav-open{overflow:hidden}
 .badge{font-size:.7rem;padding:2px 7px;border-radius:3px;font-weight:700;flex-shrink:0;white-space:nowrap}
 .b-pdf{background:#fee2e2;color:#b91c1c}
 .b-doc{background:#dbeafe;color:#1d4ed8}
-.b-yt{background:#fee2e2;color:#dc2626}
+.b-yt{background:#fee2e2;color:#b91c1c}
 .b-link{background:#e0f2fe;color:#0369a1}
 .b-other{background:#fef9c3;color:#92400e}
 .b-sub{background:#ede9fe;color:#6d28d9;font-size:.7rem;padding:2px 7px;border-radius:3px;font-weight:600;flex-shrink:0;white-space:nowrap}
@@ -655,7 +655,7 @@ body.show-home #content{max-width:1260px;padding:22px clamp(12px,3vw,36px) 65px}
 .home-legacy-section{margin-bottom:33px}
 .home-heading{border-bottom:2px solid #d9e7ed;margin-bottom:16px;display:flex;align-items:flex-end;justify-content:space-between;padding-bottom:11px;gap:12px;position:relative}
 .home-heading::after{content:'';height:3px;width:96px;background:#00879a;position:absolute;bottom:-2px;left:0}
-.home-heading>div>span{display:block;color:#608596;letter-spacing:.14em;font-size:.6875rem;font-weight:750;margin-bottom:4px}
+.home-heading>div>span{display:block;color:var(--muted);letter-spacing:.14em;font-size:.6875rem;font-weight:750;margin-bottom:4px}
 .home-heading h2{font-size:1.375rem;color:#1d3a50;font-weight:800;margin:0}
 .home-more{color:#007a91;background:none;border:0;cursor:pointer;font-weight:700;font-size:.8125rem;padding:5px 0;font-family:inherit}
 .home-more:hover{text-decoration:underline}
@@ -663,9 +663,9 @@ body.show-home #content{max-width:1260px;padding:22px clamp(12px,3vw,36px) 65px}
 .home-paper{background:#fff;border:1px solid #dbe5ec;min-height:205px;display:flex;box-shadow:0 2px 10px rgba(20,50,65,.04)}
 .home-paper-accent{flex:0 0 5px;background:linear-gradient(#00869b,#efd164)}
 .home-paper-inner{padding:18px 16px;min-width:0;display:flex;flex-direction:column}
-.home-paper-journal{color:#09879a;font-size:.6875rem;letter-spacing:.045em;font-weight:800;margin-bottom:8px}
+.home-paper-journal{color:var(--blue);font-size:.6875rem;letter-spacing:.045em;font-weight:800;margin-bottom:8px}
 .home-paper h3{font-size:1rem;color:#203c50;line-height:1.45;margin:0 0 9px;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
-.home-paper p{font-size:.75rem;color:#73818d;line-height:1.6;margin:0 0 12px;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.home-paper p{font-size:.75rem;color:var(--muted);line-height:1.6;margin:0 0 12px;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
 .home-paper a{margin-top:auto;color:#087c91;font-size:.75rem;font-weight:750;text-decoration:none}.home-paper a:hover{text-decoration:underline}
 .home-notice-columns{display:grid;grid-template-columns:1fr 1fr;gap:26px;align-items:start}
 .home-notice-box{min-width:0}.home-notice-list{padding:0;margin:0;list-style:none}
@@ -676,7 +676,7 @@ body.show-home #content{max-width:1260px;padding:22px clamp(12px,3vw,36px) 65px}
 .home-bottom-row{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
 .home-bottom-btn{font:inherit;font-size:1rem;font-weight:750;text-align:left;background:#e8f3f5;border:1px solid #c9e0e4;color:#245468;border-radius:4px;padding:20px;cursor:pointer}
 .home-bottom-btn span{float:right}.home-bottom-btn:hover{background:#d9eef2}
-.home-empty{padding:20px 10px;color:#6b7c8e;font-size:.875rem;list-style:none}
+.home-empty{padding:20px 10px;color:var(--muted);font-size:.875rem;list-style:none}
 @media(max-width:850px){.home-portal-row{grid-template-columns:repeat(3,1fr)}.home-research-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.home-notice-columns{grid-template-columns:1fr}}
 @media(max-width:520px){.home-legacy-banner{min-height:235px;background-position:center}.home-banner-inner{padding:24px 20px}.home-research-grid{grid-template-columns:1fr}.home-portal-row{grid-template-columns:repeat(2,1fr)}.home-portal{padding:14px 6px}.home-bottom-row{grid-template-columns:1fr}.home-heading h2{font-size:1.25rem}}
 
@@ -689,12 +689,12 @@ body.show-home #content{max-width:1260px;padding:22px clamp(12px,3vw,36px) 65px}
  --navy:#203c50;
  --blue:#087d90;
  --gold:#00879a;
- --gold-text:#b8872e;
+ --gold-text:#8a6608;
  --light:#f7fafb;
  --border:#d9e6ec;
  --faintblue:#b8dce4;
  --text:#294253;
- --muted:#667d8b;
+ --muted:#5f7481;
  --white:#fff;
  --shadow:0 3px 16px rgba(24,59,73,.065);
 }
@@ -704,7 +704,7 @@ body{background:var(--light);color:var(--text)}
 #topbar a,#topbar .lang-btn{color:#e5f1f2;border-color:#7fa5af}
 #site-header{background:#fff;border-bottom:3px solid #00879a;box-shadow:0 3px 18px rgba(25,56,72,.075)}
 .logo-text h1{color:#1d3a50}
-.logo-text p{color:#61818e}
+.logo-text p{color:var(--muted)}
 #main-nav{background:#214357}
 #main-nav>ul>li>a{color:#e5f0f3}
 #main-nav>ul>li>a:hover,#main-nav>ul>li.active>a{border-bottom-color:#e7c66a;background:rgba(255,255,255,.07)}
@@ -718,8 +718,8 @@ body:not(.show-home) #hero::after{content:"";position:absolute;width:140px;heigh
 body:not(.show-home) #hero-bg{opacity:.12}
 body:not(.show-home) .hero-text h2{font-size:clamp(1.65rem,3vw,2.2rem);line-height:1.35;text-shadow:none}
 body:not(.show-home) .hero-text p{color:#c8e1e6;line-height:1.5;margin-top:9px}
-#breadcrumb{background:#f6fafb;border-bottom:1px solid #e0ebef;color:#708591}
-#breadcrumb span,#breadcrumb a{color:#078297}
+#breadcrumb{background:#f6fafb;border-bottom:1px solid #e0ebef;color:var(--muted)}
+#breadcrumb span,#breadcrumb a{color:var(--blue)}
 #sub-nav{background:#fff;border-bottom:1px solid #d9e6ec;gap:10px;box-shadow:0 3px 10px rgba(30,70,80,.035)}
 #sub-nav button,#sub-nav a{color:#55717e;padding:14px 16px}
 #sub-nav button:hover,#sub-nav a:hover{color:#007e92}
@@ -746,8 +746,8 @@ body:not(.show-home) .news-item-body{border-top-color:#d9e6ec}
 body:not(.show-home) .news-tab.active{background:#087f92;border-color:#087f92}
 body:not(.show-home) .news-tab:hover{border-color:#087f92;color:#087f92}
 body:not(.show-home) .news-badge{background:#fff4df;color:#865c21}
-body:not(.show-home) .news-more-btn{border-color:#00879a;color:#00879a}
-body:not(.show-home) .news-more-btn:hover{background:#00879a;color:white}
+body:not(.show-home) .news-more-btn{border-color:var(--blue);color:var(--blue)}
+body:not(.show-home) .news-more-btn:hover{background:var(--blue);color:white}
 body:not(.show-home) .news-year-sel{border-color:#d2e2e8}
 #footer-nav{background:#1d394b;border-top:4px solid #00879a;color:#d1e0e5;margin-top:36px}
 #footer-nav a{color:#d1e0e5}
@@ -828,6 +828,7 @@ body.show-home .home-tab-news-tab:hover{background:#d9e9ed}
 body.show-home .home-tab-news-tab.active{background:#087f92;color:#fff}
 body.show-home .home-tab-news-tab:focus-visible{outline:3px solid #e1b64c;outline-offset:-3px}
 body.show-home .home-tab-count{font-size:.6875rem;font-weight:600;opacity:.72;margin-left:5px}
+body.show-home .home-tab-news-tab.active .home-tab-count{opacity:1}
 body.show-home .home-tab-news-list{list-style:none;margin:0;padding:0}
 body.show-home .home-tab-news-row{display:grid;grid-template-columns:minmax(0,1fr) 112px;gap:12px;align-items:center;min-height:42px;border-bottom:2px solid #fff;background:#f0f4f5;padding:9px 14px}
 body.show-home .home-tab-news-row:nth-child(even):not(.is-pinned){background:#e8eff1}
@@ -836,7 +837,7 @@ body.show-home .home-tab-news-row.is-pinned:hover{background:#f5c5cb}
 body.show-home .home-tab-news-row:not(.is-pinned):hover{background:#d9e9ed}
 body.show-home .home-tab-news-title{font:inherit;font-size:.875rem;line-height:1.6;text-align:left;border:0;background:transparent;color:#334f60;cursor:pointer;min-width:0;overflow-wrap:anywhere;padding:0}
 body.show-home .home-tab-news-title:hover{text-decoration:underline;color:#087f92}
-body.show-home .home-tab-news-date{font-size:.75rem;color:#697c88;text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+body.show-home .home-tab-news-date{font-size:.75rem;color:#4a5963;text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
 body.show-home .home-tab-news-more{display:block;margin:14px 0 0 auto;border:1px solid #b4d5da;border-radius:5px;padding:10px 20px;background:white;color:#087f92;font:inherit;font-size:.8125rem;font-weight:700;cursor:pointer}
 body.show-home .home-tab-news-more:hover{background:#e8f4f6}
 @media(max-width:640px){body.show-home .home-tab-news-tab{flex:1 1 30%;min-height:43px;font-size:.75rem;padding:8px 5px}body.show-home .home-tab-count{font-size:.625rem}body.show-home .home-tab-news-row{grid-template-columns:minmax(0,1fr) 78px;gap:7px;padding:8px 9px}body.show-home .home-tab-news-title{font-size:.75rem}body.show-home .home-tab-news-date{font-size:.65625rem}}
@@ -943,6 +944,6 @@ body.show-home .home-tab-news-more:hover{background:#e8f4f6}
   </div>
 </footer>
 
-<script src="app.js?v=a11y-aa-round2-20261218" defer></script>
+<script src="boot.js" defer></script>
 </body>
 </html>

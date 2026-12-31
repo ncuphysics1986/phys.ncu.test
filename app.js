@@ -1689,6 +1689,9 @@ function parseNewsSheet(ws) {
       { slot:1, name:String(at(r,'連結1名稱')).trim(), url:String(at(r,'連結1網址')).trim() },
       { slot:2, name:String(at(r,'連結2名稱')).trim(), url:String(at(r,'連結2網址')).trim() },
       { slot:3, name:String(at(r,'連結3名稱')).trim(), url:String(at(r,'連結3網址')).trim() },
+      { slot:4, name:String(at(r,'連結4名稱')).trim(), url:String(at(r,'連結4網址')).trim() },
+      { slot:5, name:String(at(r,'連結5名稱')).trim(), url:String(at(r,'連結5網址')).trim() },
+      { slot:6, name:String(at(r,'連結6名稱')).trim(), url:String(at(r,'連結6網址')).trim() },
     ].filter(l => l.url),
     src:   String(at(r,'原始連結')).trim(),
     pub:   String(at(r,'發布者')).trim(),
@@ -2324,6 +2327,7 @@ async function init() {
   /* 雙語：自初始 hash 判定語言（在任何渲染之前），並綁定切換鈕 */
   const __init_lang = parseLangHash(location.hash.replace('#',''));
   if (__init_lang.en) { LANG = 'en'; document.documentElement.lang = 'en'; }
+  document.querySelectorAll('[data-footer-lang]').forEach(el => { el.hidden = el.dataset.footerLang !== LANG; });   /* 直接開英文網址時,頁尾政策連結也要是英文 */
   if (logoHome) logoHome.href = LANG === 'en' ? './#en/home' : './#home';
   const __lb = document.getElementById('lang-toggle');
   if (__lb) { __lb.textContent = LANG === 'en' ? '中' : 'EN';
