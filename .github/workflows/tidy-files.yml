@@ -26,6 +26,14 @@ jobs:
           python-version: "3.12"
       - name: 安裝工具
         run: python -m pip install pikepdf==10.16.0 pillow==13.0.0
+      - name: 第一次執行時從 phys-files 取得工具
+        run: |
+          if [ ! -f scripts/tidy_files.py ]; then
+            git clone -q --depth 1 https://github.com/ncuphysics1986/phys-files "$RUNNER_TEMP/phys-files"
+            cp "$RUNNER_TEMP/phys-files/tidy_files.py" scripts/
+            cp -r "$RUNNER_TEMP/phys-files/merge" scripts/
+            echo "PHYS_FILES=$RUNNER_TEMP/phys-files" >> "$GITHUB_ENV"
+          fi
       - name: 整理
         run: python scripts/tidy_files.py
       - name: 存進網站
