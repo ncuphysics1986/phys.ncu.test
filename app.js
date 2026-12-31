@@ -2637,9 +2637,9 @@ const physicsLinks = {
         "Undergraduate curriculum"
       ],
       [
-        "files/guide/EMI課程地圖_115學年度.pdf",
-        "115 學年度 EMI 課程地圖",
-        "2026–27 EMI map"
+        "files/guide/map19.pdf",
+        "114 學年度大學部 EMI 課程地圖",
+        "2025–26 EMI map"
       ]
     ],
     "course_pg": [
@@ -2654,9 +2654,9 @@ const physicsLinks = {
         "Course registration"
       ],
       [
-        "files/guide/EMI課程地圖_115學年度.pdf",
-        "115 學年度 EMI 課程地圖",
-        "2026–27 EMI map"
+        "files/guide/map22.pdf",
+        "113 學年度研究所 EMI 課程地圖",
+        "2024–25 EMI map"
       ]
     ],
     "space": [
