@@ -1651,7 +1651,7 @@ function newsCategoryLabel(cat) {
 }
 /* ── 所有公告 ── */
 const NEWS_PAGE_SIZE = 30;
-let newsState = { all:[], cat:'全部', year:'', shown:NEWS_PAGE_SIZE };
+let newsState = { all:[], cat:'全部', year:'', q:'', shown:NEWS_PAGE_SIZE };
 
 /* 公告總庫解析（欄位定位＋顯示過濾），renderNews 與 newslist 共用 */
 function parseNewsSheet(ws) {
@@ -1733,10 +1733,11 @@ async function renderNews(area, sheets, sheetName) {
   }
   const rows=parseNewsSheet(ws);
   const years=[...new Set(rows.map(r=>newsYear(r.date)).filter(Boolean))].sort((a,b)=>b-a);
-  newsState={all:rows,cat:'全部',year:'',shown:NEWS_PAGE_SIZE};
+  newsState={all:rows,cat:'全部',year:'',q:'',shown:NEWS_PAGE_SIZE};
   area.innerHTML=`
 <h2 class="section-heading">${useEnglish?'All Announcements':'所有公告'} <span class="section-count" id="news-count">${rows.length}${useEnglish?' announcements':' 則'}</span></h2>
 <div class="news-toolbar">
+  <input type="search" class="news-year-sel" id="news-search" style="flex:0 1 280px;min-width:0" placeholder="${useEnglish?'Search announcements':'搜尋公告標題或內容'}" aria-label="${useEnglish?'Search announcements':'搜尋公告標題或內容'}">
   <select class="news-year-sel" id="news-year" aria-label="${useEnglish?'Filter by year':'依年份篩選公告'}"><option value="">${useEnglish?'All Years':'全部年份'}</option>${years.map(y=>`<option value="${y}">${y}</option>`).join('')}</select>
 </div>
 <div id="news-list"></div>`;
@@ -1745,6 +1746,11 @@ async function renderNews(area, sheets, sheetName) {
     newsState.shown=NEWS_PAGE_SIZE;
     newsRenderList();
   });
+  /* 搜尋：空白分隔多個關鍵字，全部符合才列出；注音等輸入法選字中不觸發 */
+  const search=document.getElementById('news-search');
+  const runSearch=()=>{ newsState.q=search.value; newsState.shown=NEWS_PAGE_SIZE; newsRenderList(); };
+  search.addEventListener('input',e=>{ if(!e.isComposing) runSearch(); });
+  search.addEventListener('compositionend',runSearch);
   /* 保留 WP-ID 直達與展開；不再從網址參數套用分類篩選。 */
   const param=newsPendingParam;
   newsPendingParam='';
@@ -1795,7 +1801,12 @@ function newsFmtDate(d) {
 
 function newsFiltered() {
   const { all, cat, year } = newsState;
+  const words = String(newsState.q || '').toLowerCase().split(/\s+/).filter(Boolean);
   return all.filter(r => {
+    if (words.length) {
+      const text = r.text || (r.text = [r.title, r.body, ...r.links.map(l => l.name)].join(' ').toLowerCase());
+      if (!words.every(w => text.includes(w))) return false;
+    }
     if (cat !== '全部' && r.cat !== cat && !r.subs.includes(cat)) return false;
     if (year && newsYear(r.date) !== year) return false;
     return true;
@@ -1925,6 +1936,7 @@ document.addEventListener('keydown', e => {
   const content = document.getElementById('content');
   if (!content) return;
   hydrateEmails(content);
+  hydrateEmails(document.getElementById('footer-nav'));
   new MutationObserver(() => hydrateEmails(content))
     .observe(content, { childList: true, subtree: true });
 })();
