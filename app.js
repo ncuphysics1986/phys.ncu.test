@@ -2561,28 +2561,6 @@ const physicsLinks = {
     ]
   ],
   "links": {
-    "alumni": [
-      [
-        "files/guide/association.html",
-        "系友會簡介",
-        "Alumni Association"
-      ],
-      [
-        "files/guide/giving.html",
-        "募款計畫",
-        "Giving"
-      ],
-      [
-        "files/guide/honors.html",
-        "傑出系友",
-        "Distinguished Alumni"
-      ],
-      [
-        "https://m.facebook.com/groups/ncuphy.alumni/",
-        "系友會Facebook",
-        "Physics Alumni Facebook"
-      ]
-    ],
     "course_ug": [
       [
         "files/guide/map18.pdf",
@@ -2681,15 +2659,15 @@ function physicsFooter(){
 function physicsResources(area,layout,section,page){
  const en=LANG==='en',h=area.querySelector('h2');
  const put=n=>h?h.after(n):area.prepend(n);
- const entries=physicsLinks.links[section==='alumni'?'alumni':layout];
- if(entries && (section==='student'||section==='alumni')){
+ const entries=physicsLinks.links[layout];
+ if(entries && section==='student'){
   const nav=physicsNav(entries,en?'Related resources':'相關資源');
-  if(layout==='space'||section==='alumni'){
+  if(layout==='space'){
    const label=document.createElement('strong');
-   label.textContent=section==='alumni'?(en?'Alumni links':'系友會'):(en?'Machine shop safety':'機械工廠安全與操作');
+   label.textContent=en?'Machine shop safety':'機械工廠安全與操作';
    nav.prepend(label);
   }
-  if(section==='alumni')area.prepend(nav);else put(nav);
+  put(nav);
  }
  if(layout==='scholarship' && !en){
   const btn=document.createElement('button');btn.type='button';btn.textContent='查看獎學金公告 ↓';
