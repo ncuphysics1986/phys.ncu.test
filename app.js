@@ -1821,7 +1821,7 @@ function parseNewsSheet(ws) {
       { slot:6, name:String(at(r,'連結6名稱')).trim(), url:String(at(r,'連結6網址')).trim() },
       /* 更多連結：第 7 個以後，每行一個「名稱｜網址」 */
       ...linkLines(at(r,'更多連結')).map((l, i) => ({ slot:7 + i, ...l })),
-    ].filter((l, i, a) => l.url && !/^\s*javascript:/i.test(l.url) && a.findIndex(x => x.url === l.url) === i),   /* 同一網址只列一次 */
+    ].filter((l, i, a) => l.url && !/^\s*javascript:/i.test(l.url) && a.findIndex(x => decSeg(x.url) === decSeg(l.url)) === i),   /* 同一網址只列一次（%E4… 和中文寫法算同一個） */
     imgs:  String(at(r,'圖片')).split('\n').map(x => x.trim()).filter(x => /^(https:\/\/|files\/)/.test(x)),   /* 每行一張 */
     src:   String(at(r,'原始連結')).trim().replace(/^https?:\/\/(www\.)?phy\.ncu\.edu\.tw\/.*$/i, ''),   /* 舊站的原始公告不再連出去，內容都已在本站 */
     pub:   String(at(r,'發布者')).trim(),
