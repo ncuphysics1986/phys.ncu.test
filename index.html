@@ -271,11 +271,16 @@ body.nav-open{overflow:hidden}
 .ameet-photo{margin:0 0 16px}
 .ameet-photo img{width:100%;max-width:640px;height:auto;border-radius:10px;box-shadow:var(--shadow);display:block}
 .ameet-table{width:100%}
+.ameet-table td:first-child{word-break:keep-all}
+.ameet-sub{font-size:.8rem;color:var(--muted);margin-top:2px}
 .ameet-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,300px),1fr));gap:20px;margin-bottom:8px}
 .ameet-grid figure{margin:0}
 .ameet-grid figcaption{font-weight:700;color:var(--navy);margin-bottom:8px}
 .ameet-grid .ameet-photo{margin:0}
 .ameet-grid .ameet-photo img{max-width:100%}
+.course-photos{grid-template-columns:repeat(auto-fill,minmax(min(46%,210px),1fr));gap:12px;margin:16px 0 4px}
+.course-photos img{aspect-ratio:3/2;object-fit:cover}
+.course-group{font-size:1.05rem;color:var(--navy);margin-bottom:10px}
 @media(max-width:768px){.ameet-photo img{max-width:100%}}
 .data-table th{background:var(--navy);color:#fff;padding:10px 14px;text-align:left;font-weight:600;font-size:.82rem;letter-spacing:.04em}
 .data-table td{padding:10px 14px;border-bottom:1px solid var(--border);line-height:1.5}
@@ -347,6 +352,7 @@ body.nav-open{overflow:hidden}
 .comp-zh{font-weight:600;color:var(--navy);min-width:120px}
 .comp-en{color:var(--blue);min-width:180px;font-style:italic}
 .comp-desc{color:var(--text)}
+@media(max-width:768px){.comp-row{flex-wrap:wrap;gap:2px 16px}.comp-zh{min-width:0}.comp-desc{flex-basis:100%}}
 
 /* ── Student: course badges ── */
 .req-badge{font-size:.7rem;font-weight:700;padding:2px 7px;border-radius:3px}
@@ -604,6 +610,7 @@ i.cmp-ug,.cmp-fill.cmp-ug{background:var(--blue)}
 .faq-item[open] .faq-q::after{content:"\2212"}
 .faq-item[open] .faq-q{color:var(--blue);border-bottom:1px solid var(--border)}
 .faq-a{padding:16px 20px;font-size:.9rem;line-height:1.85;color:var(--text)}
+.faq-a p+p{margin-top:.8em}
 .faq-a a{color:var(--blue);text-decoration:underline;word-break:break-all}
 /* 數據亮點卡（為什麼選中央物理） */
 .stat-grid{display:grid;grid-template-columns:repeat(6,1fr);gap:12px;margin:0 0 36px}

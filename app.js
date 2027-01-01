@@ -171,6 +171,7 @@ const T_EN = {
   '研究生論文':'Theses','學生':'Student','指導老師':'Advisor','學位':'Degree','學年度':'Year','論文題目':'Thesis Title',
   '學生國外差旅':'Student Travel','教師':'Advisor','出國期間':'Period','國家':'Country','經費來源':'Funding','出國目的':'Purpose',
   '相關學程':'Related Programs','物理系刊':'Physics Newsletter',
+  '課程介紹':'Course Descriptions','導師：':'Instructor: ','實驗專題':'Research Projects','實驗物理課':'Experimental Physics','指導教授：':'Advisor: ',
 };
 const t = s => (LANG === 'en' && (s in T_EN)) ? T_EN[s] : s;
 function langHash(sec, pg) { return (LANG === 'en' ? '#en/' : '#') + sec + '/' + pg; }
@@ -830,7 +831,7 @@ function renderPage(sectionKey, page) {
         case 'timeline':       renderTimeline(area, sheets, sheetName, desc);      break;
         case 'text':           renderText(area, desc);                             break;
         case 'cards':          renderChairCards(area, sheets, sheetName, page);    break;
-        case 'table':          renderCompetency(area, sheets, sheetName);          break;
+        case 'table':          renderCompetency(area, sheets, sheetName, desc);    break;
         case 'links':          renderRegulations(area, sheets, sheetName, page);   break;
         case 'events':         renderActivities(area, sheets, sheetName);          break;
         case 'faculty':        renderFaculty(area, sheets, sheetName, sectionKey, page); break;
@@ -1153,7 +1154,7 @@ function renderGenericTable(area, sheets, sheetName) {
   area.innerHTML = html + '</tbody></table></div>';
 }
 
-function renderCompetency(area, sheets, sheetName) {
+function renderCompetency(area, sheets, sheetName, desc) {
   const rows = sheets[sheetName] || [];
   const groupOrder = [], groupMap = {};
   let cur = '';
@@ -1162,7 +1163,7 @@ function renderCompetency(area, sheets, sheetName) {
     if (!groupMap[cur]) { groupMap[cur]=[]; groupOrder.push(cur); }
     groupMap[cur].push(r);
   });
-  let html = `<h2 class="section-heading">${t('教育目標與核心能力')}</h2>`;
+  let html = `<h2 class="section-heading">${t('教育目標與核心能力')}</h2>${desc ? `<div class="meeting-desc">${esc(desc)}</div>` : ''}`;
   [...new Set(groupOrder)].forEach(g => {
     html += `<div class="comp-group"><h3>${esc(g)}</h3>`;
     groupMap[g].forEach(r => {
@@ -1348,8 +1349,8 @@ function initTabs(container) {
 function renderCourseUG(area, sheets, sheetName) {
   const catColors = {
     '理論物理':{ bg:'#2563a820', border:'#2563a8', text:'#2563a8' },
-    '實驗物理':{ bg:'#c8960c20', border:'#c8960c', text:'#c8960c' },
-    '數學課程':{ bg:'#2a7a4b20', border:'#2a7a4b', text:'#2a7a4b' },
+    '實驗物理':{ bg:'#c8960c20', border:'#c8960c', text:'#7a5a00' },
+    '數學課程':{ bg:'#2a7a4b20', border:'#2a7a4b', text:'#246a41' },
   };
   const gradeOrder = [], gradeMap = {};
   let curGrade = '';
@@ -1377,10 +1378,31 @@ function renderCourseUG(area, sheets, sheetName) {
     html += '</tbody></table></div>';
     html += '</div>';
   });
+  html += buildCourseIntro(sheets[sheetName], sheets['實驗物理介紹']);
   html += buildEmiSection(sheets['大學部EMI課程地圖'], '大學部 EMI 課程地圖');   // EMI 課程地圖移到全頁最下方（不再夾在一年級分頁內）
   area.innerHTML = html;
   initTabs(area);
 }
+
+/* 課程介紹：「大學部課程」有填說明的科目，加上「實驗物理介紹」各導師的班（照片欄每行一個路徑）。
+   說明裡空一行＝分段。英文版只列出有填「說明_en」「內容_en」的，都沒有就不顯示這一區。 */
+function buildCourseIntro(courses, labs) {
+  const groups = new Map();
+  const add = (group, r, col, title, photos) => {
+    const text = String((LANG === 'en' ? r[col + '_en'] : r[col]) || '').trim();
+    if (!text) return;
+    if (!groups.has(group)) groups.set(group, []);
+    groups.get(group).push(`<details class="faq-item"><summary class="faq-q">${esc(title)}</summary><div class="faq-a">`
+      + text.split(/\n\s*\n/).map(p => `<p>${esc(p.trim()).replace(/\n/g,'<br>')}</p>`).join('')
+      + (photos.length ? `<div class="ameet-grid course-photos">${photos.map((u, i) => `<a class="ameet-photo" href="${esc(u)}" target="_blank" rel="noopener"><img src="${esc(u)}" loading="lazy" decoding="async" alt="${esc(title)} ${i + 1}" data-onerr="ameet"></a>`).join('')}</div>` : '')
+      + '</div></details>');
+  };
+  (courses || []).forEach(r => add(r['分類'] || '', r, '說明', LANG === 'en' ? r['Course'] : r['科目名'], []));
+  (labs || []).forEach(r => add('實驗物理', r, '內容', t('導師：') + r['導師'], String(r['照片'] || '').split('\n').map(u => u.trim()).filter(Boolean)));
+  return groups.size ? `<div class="emi-section-block"><h2 class="section-heading">${t('課程介紹')}</h2>`
+    + [...groups].map(([g, items]) => `<h3 class="course-group">${esc(t(g))}</h3><div class="faq-list">${items.join('')}</div>`).join('') + '</div>' : '';
+}
+
 function renderCoursePG(area, sheets, sheetName) {
   /* tabindex：手機上表格要左右捲動，讓鍵盤也捲得到 */
   const table = (rows, name) => `<div class="table-wrap" tabindex="0" role="region" aria-label="${esc(name)}"><table class="data-table nowrap-table"><thead><tr><th>${LANG==='en'?'Course (Chinese)':t('課程名稱')}</th><th>${LANG==='en'?'Course Title':'Course'}</th><th>${t('課號')}</th><th>${LANG==='en'?'Requirement':t('必/選')}</th><th>${t('學分')}</th></tr></thead><tbody>` + rows.map(r => {
@@ -1496,6 +1518,7 @@ function renderAnnualMeeting(area, sheets) {
       // 合照路徑：優先用 Excel「照片URL」欄（取該實驗班任一列有填者）；未填則退回自動路徑
       const customRow = yearMap[y][c].find(r => String(r['照片URL']||'').trim());
       const custom = customRow ? String(customRow['照片URL']).trim() : '';
+      if (custom === '無') return '';   /* 這一班沒有合照 */
       const photoSrc  = custom || `files/student/annual-meeting/previousmeeting/${y}/${c}.webp`;
       const photoBase = custom ? custom.replace(/\.[^.\/]+$/,'') : `files/student/annual-meeting/previousmeeting/${y}/${c}`;
       return `<div class="ameet-photo"><img src="${esc(photoSrc)}" data-base="${esc(photoBase)}" loading="lazy" alt="${esc(y)} ${esc(c)}" data-onerr="ameet"></div>`;
@@ -1509,7 +1532,7 @@ function renderAnnualMeeting(area, sheets) {
     }
     if (classes.length > 1) {
       html += '<div class="tab-bar">';
-      classes.forEach((c,ci) => { html += `<button class="tab-btn${ci===0?' tab-blue':''}" data-group="cls-${y}" data-panel="cls-${y}-${ci}" data-style="tab-blue">${esc(c)}</button>`; });
+      classes.forEach((c,ci) => { html += `<button class="tab-btn${ci===0?' tab-blue':''}" data-group="cls-${y}" data-panel="cls-${y}-${ci}" data-style="tab-blue">${esc(t(c))}</button>`; });
       html += '</div>';
     }
     classes.forEach((c,ci) => {
@@ -1521,7 +1544,8 @@ function renderAnnualMeeting(area, sheets) {
         html += `<table class="data-table ameet-table"><thead><tr><th>${LANG === 'en' ? 'Team Members' : '組員'}</th><th>${LANG === 'en' ? 'Project Title' : '專題題目'}</th></tr></thead><tbody>`;
         teams.forEach(r => {
           const title = r['專題題目']||'', url = r['海報URL']||'';
-          html += `<tr><td>${esc(r['組員']||'')}</td><td>${url?`<a href="${esc(url)}" target="_blank" rel="noopener noreferrer">${esc(title)}</a>`:esc(title)}</td></tr>`;
+          const sub = [r['指導教授'] && t('指導教授：') + r['指導教授'], r['備註']].filter(Boolean).join('　');   /* 題目下方小字；兩欄都空白就不顯示 */
+          html += `<tr><td>${esc(r['組員']||'')}</td><td>${url?`<a href="${esc(url)}" target="_blank" rel="noopener noreferrer">${esc(title)}</a>`:esc(title)}${sub?`<div class="ameet-sub">${esc(sub)}</div>`:''}</td></tr>`;
         });
         html += '</tbody></table>';
       }
