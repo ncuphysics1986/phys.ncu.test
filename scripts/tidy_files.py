@@ -8,7 +8,8 @@
 3. 有 scripts/dedupe.csv 時：內容完全相同的附件只留一份（keep），news.xlsx 改連到留下的那份，再刪掉多餘的（drop）。做完就刪掉清單。
 4. 有 scripts/archive.csv 時：舊公告的附件改放封存區（phys-files）。逐一確認封存區的網址真的打得開、大小一樣，
    才改 news.xlsx 的連結並刪掉主站這份。還沒放好的會留在清單裡，再執行一次會接著做。
-5. 每次執行：壓縮 files/news/attachments/ 裡超過 300 KB 的 PDF 和 JPG。
+5. 有 scripts/check-emi.txt 時：逐一打開 EMI 專區的外部連結，404 的整列刪掉。逾時、拒絕連線等不能確定的保留並列出來。做完就刪掉 check-emi.txt。
+6. 每次執行：壓縮 files/news/attachments/ 裡超過 300 KB 的 PDF 和 JPG。
    PDF 只重壓裡面的大張圖片，文字、字型、連結、版面都不動；JPG 長邊最多 2400 像素。省不到 20% 就保留原檔。
 
 任何檢查不過就停止，網站不會有任何改變。原檔都留在 GitHub 的歷史紀錄裡。"""
@@ -28,6 +29,7 @@ DEDUPE = ROOT / "scripts" / "dedupe.csv"     # 欄位：drop、keep
 ARCHIVE = ROOT / "scripts" / "archive.csv"   # 欄位：path
 ARCHIVE_URL = os.environ.get("ARCHIVE_URL", "https://ncuphysics1986.github.io/phys-files/")
 NEWS_XLSX = ROOT / "news.xlsx"
+EMI_CHECK = ROOT / "scripts" / "check-emi.txt"
 NEWS = ROOT / "files" / "news" / "attachments"
 OLD_SITE = os.environ.get("OLD_SITE", "https://www.phy.ncu.edu.tw http://www.phy.ncu.edu.tw").split()
 WAIT = float(os.environ.get("RETRY_WAIT", "5"))
@@ -436,6 +438,52 @@ def clean(same):
     say(f"清掉 **{gone}** 個重複的附件，省下 {size / 1e6:.0f} MB。" + (f"另外 {len(same) - gone} 個還有別的頁面在用，保留。" if gone < len(same) else ""))
 
 
+# ── EMI 專區連結檢查 ─────────────────────────────────
+def link_state(url):
+    """回傳 "ok"、"gone"（確定 404 或 410）或問題說明。"""
+    why = ""
+    for turn in range(3):
+        try:
+            req = urllib.request.Request(urllib.parse.quote(url, safe=":/?#[]@!$&'()*+,;=%"), headers={"User-Agent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/130.0 Safari/537.36", "Accept": "text/html,*/*", "Accept-Language": "zh-TW,zh;q=0.9,en;q=0.8"})
+            with urllib.request.urlopen(req, timeout=30):
+                return "ok"
+        except urllib.error.HTTPError as e:
+            if e.code in (404, 410):
+                return "gone"
+            why = f"網站回覆 {e.code}"
+        except Exception as e:
+            why = f"連不上：{getattr(e, 'reason', e)}"
+        time.sleep(WAIT * (turn + 1))
+    return why
+
+
+def check_emi():
+    path, part = ROOT / "emi.xlsx", "xl/worksheets/sheet2.xml"
+    with zipfile.ZipFile(path) as z:
+        parts = [(i.filename, z.read(i)) for i in z.infolist()]
+    x = dict(parts)[part].decode("utf-8")
+    rows = []
+    for m in re.finditer(r'<x:row r="(\d+)"[^>]*>.*?</x:row>', x, re.S):
+        cell = dict(re.findall(r'<x:c r="([A-Z]+)\d+"[^>]*>.*?<x:v>(.*?)</x:v>', m[0], re.S))
+        if html.unescape(cell.get("D", "")).startswith("http"):
+            rows.append((m[0], html.unescape(cell.get("C", "")), html.unescape(cell["D"])))
+    if not rows:
+        stop("emi.xlsx 的格式和預期不同，沒有檢查連結。")
+    with cf.ThreadPoolExecutor(6) as pool:
+        states = list(pool.map(link_state, [r[2] for r in rows]))
+    gone = [r for r, s in zip(rows, states) if s == "gone"]
+    unsure = [(r, s) for r, s in zip(rows, states) if s not in ("ok", "gone")]
+    for r in gone:
+        x = x.replace(r[0], "")
+    if gone:
+        with zipfile.ZipFile(path, "w", zipfile.ZIP_DEFLATED, compresslevel=9) as z:
+            for name, data in parts:
+                z.writestr(name, x.encode("utf-8") if name == part else data)
+    EMI_CHECK.unlink()
+    say(f"EMI 專區檢查 {len(rows)} 個連結，刪掉 **{len(gone)}** 個 404。" + "".join(f"\n- 已刪：{r[1]}（{r[2]}）" for r in gone)
+        + ("\n\n不能確定、先保留：" + "".join(f"\n- {r[1]}（{r[2]}）：{s}" for r, s in unsure) if unsure else ""))
+
+
 def main():
     moved = merge() if MERGE.is_dir() else []
     lists, same = sorted(FETCH.glob("fetch*.csv")), duplicates() if DEDUPE.is_file() else {}
@@ -446,6 +494,8 @@ def main():
         clean(same)
     if ARCHIVE.is_file():
         archive()
+    if EMI_CHECK.is_file():
+        check_emi()
     todo = {p for p in [*NEWS.rglob("*"), *moved] if p.is_file() and p.suffix.lower() in KINDS and p.stat().st_size > MIN_SIZE}
     with cf.ProcessPoolExecutor() as pool:
         done = list(pool.map(shrink, sorted(todo), chunksize=4))
