@@ -1491,8 +1491,22 @@ function renderAnnualMeeting(area, sheets) {
   html += '</div>';
   years.forEach((y,i) => {
     const classes = Object.keys(yearMap[y] || {});
+    const teamsOf = c => yearMap[y][c].filter(r => String(r['組員']||'').trim() || String(r['專題題目']||'').trim());
+    const photoOf = c => {
+      // 合照路徑：優先用 Excel「照片URL」欄（取該實驗班任一列有填者）；未填則退回自動路徑
+      const customRow = yearMap[y][c].find(r => String(r['照片URL']||'').trim());
+      const custom = customRow ? String(customRow['照片URL']).trim() : '';
+      const photoSrc  = custom || `files/student/annual-meeting/previousmeeting/${y}/${c}.webp`;
+      const photoBase = custom ? custom.replace(/\.[^.\/]+$/,'') : `files/student/annual-meeting/previousmeeting/${y}/${c}`;
+      return `<div class="ameet-photo"><img src="${esc(photoSrc)}" data-base="${esc(photoBase)}" loading="lazy" alt="${esc(y)} ${esc(c)}" data-onerr="ameet"></div>`;
+    };
     html += `<div id="yr-${y}" class="tab-panel${i===0?' active':''}" data-group="yr">`;
     if (info[y]) html += annualMeetingInfo(y, info[y]);
+    if (!classes.some(c => teamsOf(c).length)) {   /* 沒有分組名單的年份（2025 起）：各班合照並排 */
+      if (classes.length) html += `<div class="ameet-grid">${classes.map(c => `<figure><figcaption>${esc(c)}</figcaption>${photoOf(c)}</figure>`).join('')}</div>`;
+      html += '</div>';
+      return;
+    }
     if (classes.length > 1) {
       html += '<div class="tab-bar">';
       classes.forEach((c,ci) => { html += `<button class="tab-btn${ci===0?' tab-blue':''}" data-group="cls-${y}" data-panel="cls-${y}-${ci}" data-style="tab-blue">${esc(c)}</button>`; });
@@ -1500,15 +1514,9 @@ function renderAnnualMeeting(area, sheets) {
     }
     classes.forEach((c,ci) => {
       html += `<div id="cls-${y}-${ci}" class="tab-panel${ci===0?' active':''}" data-group="cls-${y}">`;
-      // 合照路徑：優先用 Excel「照片URL」欄（取該實驗班任一列有填者）；未填則退回自動路徑
-      const rowsOfClass = yearMap[y][c];
-      const customRow = rowsOfClass.find(r => String(r['照片URL']||'').trim());
-      const custom = customRow ? String(customRow['照片URL']).trim() : '';
-      const photoSrc  = custom || `files/student/annual-meeting/previousmeeting/${y}/${c}.webp`;
-      const photoBase = custom ? custom.replace(/\.[^.\/]+$/,'') : `files/student/annual-meeting/previousmeeting/${y}/${c}`;
       html += '<div class="ameet-row">';
-      html += `<div class="ameet-photo"><img src="${esc(photoSrc)}" data-base="${esc(photoBase)}" loading="lazy" alt="${esc(y)} ${esc(c)}" data-onerr="ameet"></div>`;
-      const teams = rowsOfClass.filter(r => String(r['組員']||'').trim() || String(r['專題題目']||'').trim());
+      html += photoOf(c);
+      const teams = teamsOf(c);
       if (teams.length) {   /* 只有合照、還沒有名單的班級不畫空表格 */
         html += `<table class="data-table ameet-table"><thead><tr><th>${LANG === 'en' ? 'Team Members' : '組員'}</th><th>${LANG === 'en' ? 'Project Title' : '專題題目'}</th></tr></thead><tbody>`;
         teams.forEach(r => {
