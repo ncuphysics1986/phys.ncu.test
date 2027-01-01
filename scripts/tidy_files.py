@@ -6,7 +6,9 @@
    清單可以有好幾份（fetch*.csv）。check 欄填 1 的檔案先檢查內容，有學號、准考證號、手機、身分證字號，或讀不出文字的都不放。
    抓到的檔案如果公告還連到舊站，就把 news.xlsx 裡的連結改成本站位置。
 3. 有 scripts/dedupe.csv 時：內容完全相同的附件只留一份（keep），news.xlsx 改連到留下的那份，再刪掉多餘的（drop）。做完就刪掉清單。
-4. 每次執行：壓縮 files/news/attachments/ 裡超過 300 KB 的 PDF 和 JPG。
+4. 有 scripts/archive.csv 時：舊公告的附件改放封存區（phys-files）。逐一確認封存區的網址真的打得開、大小一樣，
+   才改 news.xlsx 的連結並刪掉主站這份。還沒放好的會留在清單裡，再執行一次會接著做。
+5. 每次執行：壓縮 files/news/attachments/ 裡超過 300 KB 的 PDF 和 JPG。
    PDF 只重壓裡面的大張圖片，文字、字型、連結、版面都不動；JPG 長邊最多 2400 像素。省不到 20% 就保留原檔。
 
 任何檢查不過就停止，網站不會有任何改變。原檔都留在 GitHub 的歷史紀錄裡。"""
@@ -23,6 +25,8 @@ ROOT = Path(__file__).resolve().parent.parent
 MERGE = ROOT / "scripts" / "merge"
 FETCH = ROOT / "scripts"                     # fetch*.csv 欄位：source（舊站 uploads 之後的路徑）、target（放在本站哪裡）、check（1＝先檢查個資）、note
 DEDUPE = ROOT / "scripts" / "dedupe.csv"     # 欄位：drop、keep
+ARCHIVE = ROOT / "scripts" / "archive.csv"   # 欄位：path
+ARCHIVE_URL = os.environ.get("ARCHIVE_URL", "https://ncuphysics1986.github.io/phys-files/")
 NEWS_XLSX = ROOT / "news.xlsx"
 NEWS = ROOT / "files" / "news" / "attachments"
 OLD_SITE = os.environ.get("OLD_SITE", "https://www.phy.ncu.edu.tw http://www.phy.ncu.edu.tw").split()
@@ -296,7 +300,7 @@ def fetch(lists):
     with cf.ThreadPoolExecutor(4) as pool:
         notes = [first, *pool.map(lambda r: fetch_one(r, room), rows[1:])]
     for p in lists:
-        left = [{**r, "note": n} for r, n in zip(rows, notes) if n and r["_list"] == p]
+        left = [{**r, "note": n} for r, n in zip(rows, notes) if n and r["_list"] == p and n != "舊站回覆 404"]      # 舊站已經沒有的不再重試
         if left:
             with open(p, "w", newline="", encoding="utf-8-sig") as f:
                 w = csv.DictWriter(f, ["source", "target", "check", "old_link", "note"], extrasaction="ignore")
@@ -336,7 +340,66 @@ def relink(moved, same):
     NEWS_XLSX.write_bytes(buf.getvalue())
 
 
-def site_text():
+# ── 舊附件移到封存區 ─────────────────────────────────
+def archived(path):
+    """封存區的網址打得開、大小和主站這份一樣。"""
+    for turn in range(3):
+        try:
+            req = urllib.request.Request(ARCHIVE_URL + urllib.parse.quote(path), method="HEAD", headers={"Accept-Encoding": "identity"})
+            with urllib.request.urlopen(req, timeout=30) as r:
+                return int(r.headers.get("Content-Length") or -1) == (ROOT / path).stat().st_size
+        except urllib.error.HTTPError as e:
+            if e.code == 404:
+                return False
+        except Exception:
+            pass
+        time.sleep(WAIT * (turn + 1))
+    return False
+
+
+def archive():
+    rows = [r["path"] for r in csv.DictReader(open(ARCHIVE, encoding="utf-8-sig"))]
+    here = [p for p in rows if p.startswith("files/news/attachments/") and (ROOT / p).is_file()]
+    if here and not any(archived(p) for p in here[:5]):
+        stop("封存區的網址打不開。請先確認 phys-files 已經執行完，而且 Settings → Pages 已經開啟。")
+    with cf.ThreadPoolExecutor(8) as pool:
+        ok = [p for p, good in zip(here, pool.map(archived, here)) if good]
+    forms = {f: p for p in ok for f in {html.escape(p, quote=False), urllib.parse.quote(p)}}
+    far = html.escape(ARCHIVE_URL, quote=False)
+
+    def point(m):
+        p = urllib.parse.unquote(html.unescape(m[0]))
+        return far + urllib.parse.quote(p)
+
+    names = "|".join(re.escape(f) for f in sorted(forms, key=len, reverse=True))
+    exact = re.compile(rf'(?<!{re.escape(far)})(?:{names})(?=[\s<|｜)"]|$)') if forms else None
+    with zipfile.ZipFile(NEWS_XLSX) as z:
+        parts = [(i.filename, z.read(i)) for i in z.infolist()]
+    buf = io.BytesIO()
+    with zipfile.ZipFile(buf, "w", zipfile.ZIP_DEFLATED, compresslevel=9) as z:
+        for name, data in parts:
+            if exact and name.startswith("xl/") and name.endswith(".xml") and b"files/news/attachments/" in data:
+                data = exact.sub(point, data.decode("utf-8")).encode("utf-8")
+            z.writestr(name, data)
+    NEWS_XLSX.write_bytes(buf.getvalue())
+    text, size, gone = site_text(skip_archive=True), 0, []
+    for p in ok:
+        if p not in text:
+            size += (ROOT / p).stat().st_size
+            (ROOT / p).unlink()
+            gone.append(p)
+    left = [p for p in here if p not in set(gone)]
+    if left:
+        with open(ARCHIVE, "w", newline="", encoding="utf-8-sig") as f:
+            w = csv.writer(f)
+            w.writerow(["path"])
+            w.writerows([p] for p in left)
+    else:
+        ARCHIVE.unlink()
+    say(f"移到封存區 **{len(gone)}** 個舊附件，主站省下 {size / 1e6:.0f} MB。" + (f"還有 {len(left)} 個沒移，留在清單裡。" if left else ""))
+
+
+def site_text(skip_archive=False):
     """網站所有資料檔和網頁的文字（網址已解碼），用來確認檔案還有沒有人連。"""
     out = []
     for p in [*ROOT.glob("*.xlsx"), *ROOT.glob("*.html"), ROOT / "app.js", *ROOT.glob("static/*.html"), *ROOT.glob("files/guide/*.html")]:
@@ -345,6 +408,8 @@ def site_text():
                 t = "\n".join(z.read(n).decode("utf-8", "ignore") for n in z.namelist() if n.endswith(".xml"))
         else:
             t = p.read_text(encoding="utf-8", errors="ignore") if p.exists() else ""
+        if skip_archive:
+            t = t.replace(html.escape(ARCHIVE_URL, quote=False) + "files/", "")
         out.append(urllib.parse.unquote(html.unescape(t)))
     return "\n".join(out)
 
@@ -379,6 +444,8 @@ def main():
         relink(links, same)
     if DEDUPE.is_file():
         clean(same)
+    if ARCHIVE.is_file():
+        archive()
     todo = {p for p in [*NEWS.rglob("*"), *moved] if p.is_file() and p.suffix.lower() in KINDS and p.stat().st_size > MIN_SIZE}
     with cf.ProcessPoolExecutor() as pool:
         done = list(pool.map(shrink, sorted(todo), chunksize=4))
