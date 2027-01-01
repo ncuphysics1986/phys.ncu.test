@@ -3,12 +3,15 @@
 1. 有 scripts/merge/ 時：把 phys-files 的檔案放回本站各資料夾，並換上已經改好連結的資料檔。只做一次，做完就刪掉 scripts/merge/。
 2. 有 scripts/fetch.csv 時：從舊系網抓清單上的檔案，放到指定位置（照片轉成 1600 像素以內的 WebP，PDF 超過 300 KB 就壓縮）。
    抓到的從清單劃掉，全部抓完就刪掉清單；沒抓到的（含網站空間不夠）留在清單裡並註明原因，再執行一次會接著抓。
-3. 每次執行：壓縮 files/news/attachments/ 裡超過 300 KB 的 PDF 和 JPG。
+   清單可以有好幾份（fetch*.csv）。check 欄填 1 的檔案先檢查內容，有學號、准考證號、手機、身分證字號，或讀不出文字的都不放。
+   抓到的檔案如果公告還連到舊站，就把 news.xlsx 裡的連結改成本站位置。
+3. 有 scripts/dedupe.csv 時：內容完全相同的附件只留一份（keep），news.xlsx 改連到留下的那份，再刪掉多餘的（drop）。做完就刪掉清單。
+4. 每次執行：壓縮 files/news/attachments/ 裡超過 300 KB 的 PDF 和 JPG。
    PDF 只重壓裡面的大張圖片，文字、字型、連結、版面都不動；JPG 長邊最多 2400 像素。省不到 20% 就保留原檔。
 
 任何檢查不過就停止，網站不會有任何改變。原檔都留在 GitHub 的歷史紀錄裡。"""
 import concurrent.futures as cf
-import csv, hashlib, io, json, os, shutil, ssl, subprocess, sys, tempfile, threading, time, urllib.error, urllib.parse, urllib.request, zipfile
+import csv, hashlib, html, io, json, os, re, shutil, ssl, subprocess, sys, tempfile, threading, time, urllib.error, urllib.parse, urllib.request, zipfile
 from pathlib import Path
 
 import pikepdf
@@ -18,7 +21,9 @@ from PIL import Image, ImageCms, ImageOps
 Image.MAX_IMAGE_PIXELS = None
 ROOT = Path(__file__).resolve().parent.parent
 MERGE = ROOT / "scripts" / "merge"
-FETCH = ROOT / "scripts" / "fetch.csv"       # 欄位：source（舊站 uploads 之後的路徑）、target（放在本站哪裡）、note
+FETCH = ROOT / "scripts"                     # fetch*.csv 欄位：source（舊站 uploads 之後的路徑）、target（放在本站哪裡）、check（1＝先檢查個資）、note
+DEDUPE = ROOT / "scripts" / "dedupe.csv"     # 欄位：drop、keep
+NEWS_XLSX = ROOT / "news.xlsx"
 NEWS = ROOT / "files" / "news" / "attachments"
 OLD_SITE = os.environ.get("OLD_SITE", "https://www.phy.ncu.edu.tw http://www.phy.ncu.edu.tw").split()
 WAIT = float(os.environ.get("RETRY_WAIT", "5"))
@@ -216,6 +221,32 @@ class Room:
             return True
 
 
+def read_text(data, suffix):
+    """取出文字；讀不出來回傳空字串。"""
+    if suffix == ".pdf":
+        try:
+            import pypdf
+        except ImportError:
+            subprocess.run([sys.executable, "-m", "pip", "install", "-q", "pypdf==5.4.0"], check=True)
+            import pypdf
+        pages = [p.extract_text() or "" for p in pypdf.PdfReader(io.BytesIO(data)).pages]
+        return "\n".join(pages) if all(len(p.strip()) > 20 for p in pages) else ""      # 有一頁是掃描圖就當作讀不出來
+    if suffix == ".xlsx":
+        with zipfile.ZipFile(io.BytesIO(data)) as z:
+            return "\n".join(re.sub(r"<[^>]+>", " ", z.read(n).decode("utf-8", "ignore")) for n in z.namelist() if n.startswith("xl/") and n.endswith(".xml") and "style" not in n and "theme" not in n)
+    return ""
+
+
+def personal(text):
+    """有沒有學號、准考證號、手機、身分證字號（寧可多攔）。"""
+    text = re.sub(r"(?<=\b\d) (?=\d\b)", "", text)
+    if re.search(r"(?<![A-Za-z])[A-Z][12]\d{8}(?!\d)|(?<!\d)09\d{2}[- ]?\d{3}[- ]?\d{3}(?!\d)|\d{6,}@", text):
+        return True
+    nums = [n for n in re.findall(r"(?<![\d.,])\d{6,10}(?![\d.,]*\d)", text)
+            if not re.fullmatch(r"0?34\d{6}|4\d{6}|20\d{2}(0\d|1[0-2])([0-2]\d|3[01])|(1[01]\d|9\d)(0\d|1[0-2])([0-2]\d|3[01])", n)]
+    return any(len(n) in (8, 9) for n in nums) or len(set(nums)) >= 2
+
+
 def fetch_one(row, room):
     """抓一個檔案。成功回傳 ""，失敗回傳原因；失敗時本站的檔案不會有任何變動。"""
     dst = (ROOT / row["target"]).resolve()
@@ -224,6 +255,15 @@ def fetch_one(row, room):
     data, why = download(row["source"])
     if why:
         return why
+    if dst.exists() and row.get("old_link") and dst.read_bytes() != data:
+        return "位置已經有另一個檔案"
+    if row.get("check") == "1":
+        try:
+            text = read_text(data, dst.suffix.lower())
+        except Exception:
+            text = ""
+        if not text.strip() or personal(text):
+            return "內容需要人工確認，沒有放"
     dst.parent.mkdir(parents=True, exist_ok=True)
     tmp = dst.with_name(hashlib.md5(dst.name.encode()).hexdigest() + dst.suffix)
     try:
@@ -233,6 +273,8 @@ def fetch_one(row, room):
             tmp.write_bytes(data)
             if len(data) > MIN_SIZE:
                 shrink(tmp)
+        elif dst.suffix.lower() in (".doc", ".xls") and data[:4] == b"\xd0\xcf\x11\xe0" or dst.suffix.lower() in (".docx", ".xlsx") and data[:2] == b"PK":
+            tmp.write_bytes(data)
         else:
             return "舊站回的內容不是這種檔案"
         if not room.take(tmp.stat().st_size - (dst.stat().st_size if dst.exists() else 0)):
@@ -245,28 +287,98 @@ def fetch_one(row, room):
     return ""
 
 
-def fetch():
-    rows, room = list(csv.DictReader(open(FETCH, encoding="utf-8-sig"))), Room()
+def fetch(lists):
+    rows = [{**r, "_list": p} for p in lists for r in csv.DictReader(open(p, encoding="utf-8-sig"))]
+    room = Room()
     first = fetch_one(rows[0], room)      # 先試一個：連不上就停，不要每個都等到逾時
     if first.startswith(("連不上", "舊站回覆 401", "舊站回覆 403")):
         stop(f"連不到舊系網，沒有抓任何檔案。原因：{first}")
     with cf.ThreadPoolExecutor(4) as pool:
         notes = [first, *pool.map(lambda r: fetch_one(r, room), rows[1:])]
-    left = [{**r, "note": n} for r, n in zip(rows, notes) if n]
-    if left:
-        with open(FETCH, "w", newline="", encoding="utf-8-sig") as f:
-            w = csv.DictWriter(f, ["source", "target", "note"])
-            w.writeheader()
-            w.writerows(left)
-    else:
-        FETCH.unlink()
-    say(f"從舊系網抓回 **{len(rows) - len(left)}** 個檔案。" + (f"\n\n沒抓到 {len(left)} 個：\n\n" + "\n".join(f"- `{r['source']}`：{r['note']}" for r in left) if left else ""))
+    for p in lists:
+        left = [{**r, "note": n} for r, n in zip(rows, notes) if n and r["_list"] == p]
+        if left:
+            with open(p, "w", newline="", encoding="utf-8-sig") as f:
+                w = csv.DictWriter(f, ["source", "target", "check", "old_link", "note"], extrasaction="ignore")
+                w.writeheader()
+                w.writerows(left)
+        else:
+            p.unlink()
+    bad = [(r, n) for r, n in zip(rows, notes) if n]
+    say(f"從舊系網抓回 **{len(rows) - len(bad)}** 個檔案。" + (f"\n\n沒放 {len(bad)} 個：\n\n" + "\n".join(f"- `{r['source']}`：{n}" for r, n in bad) if bad else ""))
+    return {r["source"]: r["target"] for r, n in zip(rows, notes) if not n and r.get("old_link")}
+
+
+# ── 公告連結 ─────────────────────────────────────────
+def relink(moved, same):
+    """改 news.xlsx 的連結。moved：舊站路徑 → 本站位置；same：多餘的檔案 → 留下的檔案。"""
+    def old(m):
+        new = moved.get(urllib.parse.unquote(html.unescape(m[1])))
+        return html.escape(new, quote=False) if new else m[0]
+
+    def encoded(m):
+        new = same.get(urllib.parse.unquote(html.unescape(m[0])))
+        return html.escape(new, quote=False) if new else m[0]
+
+    with zipfile.ZipFile(NEWS_XLSX) as z:
+        parts = [(i, z.read(i)) for i in z.infolist()]
+    buf = io.BytesIO()
+    with zipfile.ZipFile(buf, "w", zipfile.ZIP_DEFLATED, compresslevel=9) as z:
+        for i, data in parts:
+            if i.filename.startswith("xl/") and i.filename.endswith(".xml"):
+                x = data.decode("utf-8")
+                x = re.sub(r"https?://(?:(?:www\.)?phy\.ncu\.edu\.tw|140\.114\.78\.40)/wp-content/uploads/([^\s\"<>()|｜]+)", old, x)
+                x = re.sub(r"files/news/[^\s\"<>|｜]*%[0-9A-Fa-f]{2}[^\s\"<>|｜]*", encoded, x)
+                for a in sorted(same, key=len, reverse=True):
+                    x = x.replace(html.escape(a, quote=False), html.escape(same[a], quote=False))
+                data = x.encode("utf-8")
+            z.writestr(i.filename, data)
+    NEWS_XLSX.write_bytes(buf.getvalue())
+
+
+def site_text():
+    """網站所有資料檔和網頁的文字（網址已解碼），用來確認檔案還有沒有人連。"""
+    out = []
+    for p in [*ROOT.glob("*.xlsx"), *ROOT.glob("*.html"), ROOT / "app.js", *ROOT.glob("static/*.html"), *ROOT.glob("files/guide/*.html")]:
+        if p.suffix == ".xlsx":
+            with zipfile.ZipFile(p) as z:
+                t = "\n".join(z.read(n).decode("utf-8", "ignore") for n in z.namelist() if n.endswith(".xml"))
+        else:
+            t = p.read_text(encoding="utf-8", errors="ignore") if p.exists() else ""
+        out.append(urllib.parse.unquote(html.unescape(t)))
+    return "\n".join(out)
+
+
+def duplicates():
+    """讀 dedupe.csv，只留下現在仍然一模一樣的。"""
+    out = {}
+    for r in csv.DictReader(open(DEDUPE, encoding="utf-8-sig")):
+        a, b = ROOT / r["drop"], ROOT / r["keep"]
+        if a.is_file() and b.is_file() and a != b and NEWS in a.parents and a.read_bytes() == b.read_bytes():
+            out[r["drop"]] = r["keep"]
+    return out
+
+
+def clean(same):
+    text, gone, size = site_text(), 0, 0
+    for a in same:
+        if a in text:
+            continue              # 還有地方連到它，不刪
+        size += (ROOT / a).stat().st_size
+        (ROOT / a).unlink()
+        gone += 1
+    DEDUPE.unlink()
+    say(f"清掉 **{gone}** 個重複的附件，省下 {size / 1e6:.0f} MB。" + (f"另外 {len(same) - gone} 個還有別的頁面在用，保留。" if gone < len(same) else ""))
 
 
 def main():
     moved = merge() if MERGE.is_dir() else []
-    if FETCH.is_file():
-        fetch()
+    lists, same = sorted(FETCH.glob("fetch*.csv")), duplicates() if DEDUPE.is_file() else {}
+    links = fetch(lists) if lists else {}
+    if links or same:
+        relink(links, same)
+    if DEDUPE.is_file():
+        clean(same)
     todo = {p for p in [*NEWS.rglob("*"), *moved] if p.is_file() and p.suffix.lower() in KINDS and p.stat().st_size > MIN_SIZE}
     with cf.ProcessPoolExecutor() as pool:
         done = list(pool.map(shrink, sorted(todo), chunksize=4))
