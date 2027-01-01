@@ -502,7 +502,9 @@ def main():
 
     packages = [
         p for p in INCOMING.iterdir()
-        if p.is_dir() or p.is_symlink() or (p.is_file() and p.suffix.lower() == ".zip")
+        # 頁面資料更新包由 apply_site_update.py 處理，這裡不收
+        if p.name != "physics_site_update_package.zip"
+        and (p.is_dir() or p.is_symlink() or (p.is_file() and p.suffix.lower() == ".zip"))
     ]
 
     if not packages:
