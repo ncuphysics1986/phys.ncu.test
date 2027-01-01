@@ -381,6 +381,11 @@ body.nav-open{overflow:hidden}
 
 /* ── Annual meeting ── */
 .meeting-desc{font-size:.95rem;line-height:1.9;background:#fff;padding:20px 24px;border-radius:8px;box-shadow:var(--shadow);margin-bottom:24px}
+.meeting-info{display:flex;flex-wrap:wrap;align-items:flex-start;gap:18px 24px}
+.meeting-info>div{flex:1 1 240px;min-width:0}
+.meeting-info h2{font-size:1.05rem;line-height:1.6;color:var(--navy);margin:0 0 4px}
+.meeting-info img{display:block;width:150px;height:auto;border:1px solid var(--border);border-radius:6px}
+.meeting-links{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
 
 /* ── Scholarship link cards ── */
 .link-cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:16px}
@@ -432,6 +437,7 @@ body.nav-open{overflow:hidden}
 .prog-desc{font-size:.85rem;color:var(--muted);flex:1;line-height:1.7}
 .prog-link{font-size:.82rem;background:var(--navy);color:#fff;padding:5px 14px;border-radius:4px;text-decoration:none;white-space:nowrap}
 .prog-link:hover{background:var(--blue)}
+.past-note{margin-bottom:14px}
 
 /* ── Degree badges ── */
 .deg-badge{font-size:.7rem;font-weight:700;padding:2px 8px;border-radius:3px;white-space:nowrap;display:inline-block}
@@ -484,6 +490,15 @@ body.nav-open{overflow:hidden}
 .news-links-block{margin-top:12px;padding-top:10px;border-top:1px dashed var(--border)}
 .news-links-block a{display:block;font-size:.88rem;margin-bottom:5px;color:var(--blue);text-decoration:underline;word-break:break-all}
 .news-links-block a:hover{text-decoration:underline}
+.news-links-block .eml{display:block;font-size:.88rem;margin-bottom:5px}
+.news-imgs{display:flex;flex-wrap:wrap;align-items:flex-start;gap:12px;margin:10px 0}
+.news-imgs img{display:block;max-width:100%;max-height:80vh;border:1px solid var(--border);border-radius:4px}
+.news-search{flex:0 1 280px;min-width:0}
+/* 公告內文的表格：短的格子不換行，其餘依長短保留最小寬度，放不下時由 .table-wrap 左右捲動 */
+.news-table-wrap{margin:6px 0 16px}
+.news-table th,.news-table td{min-width:8em;overflow-wrap:anywhere}
+.news-table .long{min-width:15em}
+.news-table .short{min-width:0;white-space:nowrap}
 .news-src-link{margin-top:12px;text-align:right}
 .news-src-link a{font-size:.82rem;color:var(--blue);text-decoration:none}
 .news-src-link a:hover{text-decoration:underline}

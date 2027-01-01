@@ -100,6 +100,22 @@ function esc(v) {
     .replace(/>/g,'&gt;').replace(/"/g,'&quot;');
 }
 
+/* 儲存格裡每行一個「名稱｜網址」 → [{ name, url }] */
+function linkLines(v) {
+  return String(v ?? '').split('\n').map(x => {
+    const k = x.lastIndexOf('｜');
+    return { name:x.slice(0, Math.max(k, 0)).trim(), url:x.slice(k + 1).trim() };
+  }).filter(l => l.url);
+}
+
+/* 連結欄填的是信箱（mailto: 或直接填信箱）→ 取出地址，交給 emailSpan() 輸出；不是信箱回傳空字串 */
+function linkEmail(url) {
+  if (!/^mailto:|^[^\s\/:]+@[^\s\/]+$/i.test(url)) return '';
+  let s = url.replace(/^mailto:/i, '');
+  try { s = decodeURIComponent(s); } catch (_) {}
+  return (s.match(/[\w.+-]+@[\w-]+(?:\.[\w-]+)+/) || [s])[0];
+}
+
 /* 統一的顯示開關判斷 — 取代散落各處的 on==='TRUE'||'True'||1… 容錯碼。
    接受真布林、'TRUE'/'True'、1、'是'、'Y' 等為「顯示」；
    僅 false、'FALSE'、'否'、'0'、'N'、空白 視為「隱藏」。 */
@@ -132,6 +148,7 @@ let LANG = 'zh';
 const EN_HIDDEN_SECTIONS = new Set(['highschool']);
 const TITLE_SUFFIX = { zh: '｜國立中央大學物理學系', en: ' | Department of Physics, NCU' };
 const T_EN = {
+  ' 物理小年會':' Annual Physics Meeting','日期：':'Date: ','地點：':'Venue: ',' 海報':' poster',
   '讀取設定檔與資料中':'Loading site data','載入資料中':'Loading',
   '（此頁面暫無內容）':'(No content on this page yet)','（此分類暫無照片）':'(No photos in this category yet)',
   '← 返回列表':'← Back to list','暫無研究計畫資料':'No research project records yet','暫無著作資料':'No publication records yet',
@@ -1387,7 +1404,7 @@ function buildPastCourses(rows, table) {
   const count = n => en ? `${n} courses` : `${n} 門`;
   const total = [...groups.values()].reduce((sum, list) => sum + list.length, 0);
   return `<div class="emi-section-block"><h2 class="section-heading">${en ? 'Past Courses' : '歷年開設課程'} <span class="section-count">${count(total)}</span></h2>`
-    + `<p class="emi-note" style="margin-bottom:14px">${en ? 'Courses offered in past years. They may not be available every semester; for current offerings, please use the Course registration link at the top of this page.' : '這些是過去開設過的課程，不一定每學期都有開。當學期的開課請查本頁上方的「選課系統」。'}</p>`
+    + `<p class="emi-note past-note">${en ? 'Courses offered in past years. They may not be available every semester; for current offerings, please use the Course registration link at the top of this page.' : '這些是過去開設過的課程，不一定每學期都有開。當學期的開課請查本頁上方的「選課系統」。'}</p>`
     + '<div class="faq-list">' + [...groups].map(([g, list]) =>
       `<details class="faq-item"><summary class="faq-q">${esc(g)}${en ? ` (${list.length})` : `（${list.length}）`}</summary><div class="faq-a">${table(list, g)}</div></details>`).join('')
     + '</div></div>';
@@ -1433,10 +1450,11 @@ function renderAnnualMeeting(area, sheets) {
   const meetInfo  = sheets['物理小年會']  || [];
   const albumDefs = sheets['小年會相簿']  || [];
   const histRows  = sheets['歷年小年會']  || [];
+  const yearRows  = (sheets['小年會年度資訊'] || []).filter(r => String(r['年份']||'').trim());
   const descRow   = meetInfo.find(r => String(r['欄位']||'').includes('活動說明'));
   const desc      = descRow ? String(descRow['內容/路徑']||'') : '';
 
-  let html = `<div class="meeting-desc">${esc(desc).replace(/\\n/g,'<br>')}</div>`;
+  let html = `<div class="meeting-desc">${esc(desc).replace(/\\n|\n/g,'<br>')}</div>`;
 
   if (albumDefs.length) {
     html += `<div class="section-heading mt-24">${LANG === 'en' ? 'Photo Gallery' : '活動相簿'}</div><div class="tab-bar">`;
@@ -1460,13 +1478,21 @@ function renderAnnualMeeting(area, sheets) {
     if (!yearMap[yr][cls]) yearMap[yr][cls] = [];
     yearMap[yr][cls].push(r);
   });
-  const years = [...new Set(yearOrder)];
+  /* 年份 = 「小年會年度資訊」啟用的年份 ＋「歷年小年會」有名單的年份，新的排前面。
+     新增一屆：在「小年會年度資訊」填一列、啟用填 1；各班名單與合照加在「歷年小年會」。啟用填 0 則整年不顯示。 */
+  const info = {}, hidden = new Set();
+  yearRows.forEach(r => {
+    const y = String(r['年份']).trim();
+    if (rowEnabled(r)) info[y] = r; else hidden.add(y);
+  });
+  const years = [...new Set([...Object.keys(info), ...yearOrder])].filter(y => !hidden.has(y)).sort((a,b) => orderNum(b) - orderNum(a));
   html += '<div class="tab-bar">';
   years.forEach((y,i) => { html += `<button class="tab-btn${i===0?' tab-navy':''}" data-group="yr" data-panel="yr-${y}">${esc(y)}</button>`; });
   html += '</div>';
   years.forEach((y,i) => {
-    const classes = Object.keys(yearMap[y]);
+    const classes = Object.keys(yearMap[y] || {});
     html += `<div id="yr-${y}" class="tab-panel${i===0?' active':''}" data-group="yr">`;
+    if (info[y]) html += annualMeetingInfo(y, info[y]);
     if (classes.length > 1) {
       html += '<div class="tab-bar">';
       classes.forEach((c,ci) => { html += `<button class="tab-btn${ci===0?' tab-blue':''}" data-group="cls-${y}" data-panel="cls-${y}-${ci}" data-style="tab-blue">${esc(c)}</button>`; });
@@ -1482,18 +1508,34 @@ function renderAnnualMeeting(area, sheets) {
       const photoBase = custom ? custom.replace(/\.[^.\/]+$/,'') : `files/student/annual-meeting/previousmeeting/${y}/${c}`;
       html += '<div class="ameet-row">';
       html += `<div class="ameet-photo"><img src="${esc(photoSrc)}" data-base="${esc(photoBase)}" loading="lazy" alt="${esc(y)} ${esc(c)}" data-onerr="ameet"></div>`;
-      html += `<table class="data-table ameet-table"><thead><tr><th>${LANG === 'en' ? 'Team Members' : '組員'}</th><th>${LANG === 'en' ? 'Project Title' : '專題題目'}</th></tr></thead><tbody>`;
-      yearMap[y][c].forEach(r => {
-        const title = r['專題題目']||'', url = r['海報URL']||'';
-        html += `<tr><td>${esc(r['組員']||'')}</td><td>${url?`<a href="${esc(url)}" target="_blank" rel="noopener noreferrer">${esc(title)}</a>`:esc(title)}</td></tr>`;
-      });
-      html += '</tbody></table>';
+      const teams = rowsOfClass.filter(r => String(r['組員']||'').trim() || String(r['專題題目']||'').trim());
+      if (teams.length) {   /* 只有合照、還沒有名單的班級不畫空表格 */
+        html += `<table class="data-table ameet-table"><thead><tr><th>${LANG === 'en' ? 'Team Members' : '組員'}</th><th>${LANG === 'en' ? 'Project Title' : '專題題目'}</th></tr></thead><tbody>`;
+        teams.forEach(r => {
+          const title = r['專題題目']||'', url = r['海報URL']||'';
+          html += `<tr><td>${esc(r['組員']||'')}</td><td>${url?`<a href="${esc(url)}" target="_blank" rel="noopener noreferrer">${esc(title)}</a>`:esc(title)}</td></tr>`;
+        });
+        html += '</tbody></table>';
+      }
       html += '</div></div>';
     });
     html += '</div>';
   });
   area.innerHTML = html;
   initTabs(area);
+}
+
+/* 每屆小年會的資訊卡：日期、地點、連結（每行「名稱｜網址」）、海報縮圖 */
+function annualMeetingInfo(y, r) {
+  const name = `${y}${t(' 物理小年會')}`, poster = String(r['海報圖']||'').trim();
+  const line = (label, v) => String(v||'').trim() ? `<div>${t(label)}${esc(String(v).trim())}</div>` : '';
+  const date = typeof r['日期'] === 'number' ? newsFmtDate(r['日期']).replace(/-/g, '/') : r['日期'];   /* Excel 自動轉成日期時還原 */
+  const links = linkLines(r['連結']).filter(l => /^(https?:\/\/|files\/)/.test(l.url));
+  return `<div class="meeting-desc meeting-info">`
+    + (poster ? `<a href="${esc(poster)}" target="_blank" rel="noopener"><img src="${esc(poster)}" width="150" alt="${esc(name)}${t(' 海報')}" loading="lazy" decoding="async" data-onerr="hide"></a>` : '')
+    + `<div><h2>${esc(name)}</h2>${line('日期：', date)}${line('地點：', r['地點'])}`
+    + (links.length ? `<div class="meeting-links">${links.map(l => `<a class="prog-link" href="${esc(l.url)}" target="_blank" rel="noopener">${esc(l.name || l.url)}</a>`).join('')}</div>` : '')
+    + '</div></div>';
 }
 
 const CAROUSEL_MAX_BY_FOLDER = {"files/student/annual-meeting/alumni": 10, "files/student/annual-meeting/award": 16, "files/student/annual-meeting/banner": 4, "files/student/annual-meeting/oral": 28, "files/student/annual-meeting/poster": 28, "files/student/spaces/1FPLZ/images": 17, "files/student/spaces/7FMFR/images": 6, "files/student/spaces/ChenR/images": 6, "files/student/spaces/ExhR/images": 4, "files/student/spaces/StudyR/images": 1, "files/student/spaces/workshop/images": 4};
@@ -1746,19 +1788,87 @@ function parseNewsSheet(ws) {
       { slot:5, name:String(at(r,'連結5名稱')).trim(), url:String(at(r,'連結5網址')).trim() },
       { slot:6, name:String(at(r,'連結6名稱')).trim(), url:String(at(r,'連結6網址')).trim() },
       /* 更多連結：第 7 個以後，每行一個「名稱｜網址」 */
-      ...String(at(r,'更多連結')).split('\n').map((x, i) => {
-        const k = x.lastIndexOf('｜');
-        return { slot:7 + i, name:x.slice(0, Math.max(k, 0)).trim(), url:x.slice(k + 1).trim() };
-      }),
-    ].filter((l, i, a) => l.url && a.findIndex(x => x.url === l.url) === i),   /* 同一網址只列一次 */
+      ...linkLines(at(r,'更多連結')).map((l, i) => ({ slot:7 + i, ...l })),
+    ].filter((l, i, a) => l.url && !/^\s*javascript:/i.test(l.url) && a.findIndex(x => x.url === l.url) === i),   /* 同一網址只列一次 */
     imgs:  String(at(r,'圖片')).split('\n').map(x => x.trim()).filter(x => /^(https:\/\/|files\/)/.test(x)),   /* 每行一張 */
-    src:   String(at(r,'原始連結')).trim(),
+    src:   String(at(r,'原始連結')).trim().replace(/^https?:\/\/(www\.)?phy\.ncu\.edu\.tw\/.*$/i, ''),   /* 舊站的原始公告不再連出去，內容都已在本站 */
     pub:   String(at(r,'發布者')).trim(),
   }));
 }
 
+/* 公告內文的表格：連續兩行以上「| 欄 | 欄 |」就畫成表格。
+     標題列的下一行寫 |---|---|；格子裡 ^^ = 併到上一格、<< = 併到左邊那格、<br> = 換行。
+     標題列以外的格子，內容和某個連結的名稱相同時直接可以點，內文下方不再重複列出該連結。 */
+const NEWS_TABLE_LINE = /^\s*\|.*\|\s*$/;
+function newsBodyHTML(r, inTable) {
+  const plain = t => `<div class="news-body-text">${esc(t)}</div>`;
+  let html = '', text = [], table = [], count = 0;
+  const flushText = () => {
+    const part = text.join('\n').replace(/^\s*\n/, '').trimEnd();
+    if (part) html += plain(part);
+    text = [];
+  };
+  const flushTable = () => {
+    if (table.length > 1) { flushText(); html += newsTableHTML(table, r, inTable, ++count); }
+    else text.push(...table);
+    table = [];
+  };
+  r.body.split('\n').forEach(line => {
+    if (NEWS_TABLE_LINE.test(line)) table.push(line);
+    else { flushTable(); text.push(line); }
+  });
+  flushTable();
+  if (!count) return plain(r.body);
+  flushText();
+  return html;
+}
+function newsTableHTML(lines, r, inTable, count) {
+  const rows = lines.map(l => l.trim().slice(1, -1).split('|').map(c => c.trim()));
+  let head = rows.findIndex(c => c.every(x => /^:?-{3,}:?$/.test(x)));
+  if (head < 0) head = 0; else rows.splice(head, 1);
+  const n = Math.max(...rows.map(c => c.length)), key = t => t.replace(/<br>|\s+/g, '');
+  const cell = (v, isHead) => {
+    const link = t => {
+      const l = !isHead && key(t) && r.links.find(x => !inTable.has(x) && !linkEmail(x.url) && key(x.name) === key(t));
+      if (!l) return '';
+      inTable.add(l);
+      return `<a href="${esc(l.url)}" target="_blank" rel="noopener">${t.split('<br>').map(esc).join('<br>')}</a>`;
+    };
+    return link(v) || v.split('<br>').map(t => link(t) || esc(t)).join('<br>');
+  };
+  /* 短的格子不換行、長的格子保留最小寬度，手機上放不下時左右捲動 */
+  const fit = v => {
+    const n = Math.max(...v.split('<br>').map(l => [...l].reduce((sum, ch) => sum + (ch.charCodeAt(0) > 255 ? 1 : .55), 0)));
+    return n <= 10 ? ' class="short"' : n > 24 ? ' class="long"' : '';
+  };
+  const row = (c, y) => {
+    const tag = y < head ? 'th' : 'td', end = y < head ? head : rows.length;
+    let out = '';
+    for (let x = 0; x < n; x++) {
+      let v = c[x] ?? '', w = 1, h = 1;
+      if (v === '<<' && x) continue;
+      if (v === '^^' && y && y !== head) continue;
+      if (v === '<<' || v === '^^') v = '';
+      while (c[x + w] === '<<') w++;
+      while (y + h < end && rows[y + h][x] === '^^') h++;
+      out += `<${tag}${tag === 'th' ? ' scope="col"' : ''}${fit(v)}${w > 1 ? ` colspan="${w}"` : ''}${h > 1 ? ` rowspan="${h}"` : ''}>${cell(v, y < head)}</${tag}>`;
+    }
+    return `<tr>${out}</tr>`;
+  };
+  return `<div class="table-wrap news-table-wrap" tabindex="0" role="region" aria-label="${esc(r.title)}${count > 1 ? ` (${count})` : ''}"><table class="data-table news-table">`
+    + (head ? `<thead>${rows.slice(0, head).map((c, y) => row(c, y)).join('')}</thead>` : '')
+    + `<tbody>${rows.slice(head).map((c, y) => row(c, y + head)).join('')}</tbody></table></div>`;
+}
+/* 搜尋用的內文：拿掉表格符號 */
+function newsBodyWords(body) {
+  return body.split('\n').map(l => NEWS_TABLE_LINE.test(l) ? l.replace(/\||\^\^|<<|<br>|-{3,}/g, ' ') : l).join('\n');
+}
+
 /* 單則公告的條列卡片 HTML（展開式），newsRenderList 與 newslist 共用 */
 function newsItemHTML(r, showBadge, showSubcategory = true) {
+  const inTable = new Set();   /* 已放進內文表格的連結 */
+  const body = r.body ? newsBodyHTML(r, inTable) : '';
+  const links = r.links.filter(l => !inTable.has(l));
   return `<div class="news-item">
   <div class="news-item-row" role="button" tabindex="0" aria-expanded="false" data-act="newsToggle">
     ${showBadge ? `<span class="news-badge">${esc(newsCategoryLabel(r.cat))}</span>` : ''}
@@ -1767,9 +1877,9 @@ function newsItemHTML(r, showBadge, showSubcategory = true) {
   </div>
   <div class="news-item-body">
     <div class="news-meta-line">🗓 ${esc(newsFmtDate(r.date))}${r.pub ? (LANG === 'en' ? '　📋 Publisher: ' : '　📋 發布者：') + esc(r.pub) : ''}${showSubcategory && r.subs.length ? (LANG === 'en' ? '　🏷 Subcategory: ' : '　🏷 次分類：') + esc(r.subs.map(newsCategoryLabel).join(LANG === 'en' ? ', ' : '、')) : ''}</div>
-    ${r.body ? `<div class="news-body-text">${esc(r.body)}</div>` : r.imgs.length ? '' : `<div class="news-body-text" style="color:var(--muted)">${LANG === 'en' ? '(No description)' : '（無內文）'}</div>`}
-    ${r.imgs.length ? `<div style="display:flex;flex-wrap:wrap;align-items:flex-start;gap:12px;margin:10px 0">${r.imgs.map((u, i) => `<a href="${esc(u)}" target="_blank" rel="noopener"><img src="${esc(u)}" alt="${esc(r.title)}${LANG === 'en' ? ' – image ' : ' 附圖 '}${i + 1}" loading="lazy" decoding="async" data-onerr="hide" style="display:block;max-width:100%;max-height:80vh;border:1px solid var(--border);border-radius:4px"></a>`).join('')}</div>` : ''}
-    ${r.links.length ? `<div class="news-links-block">${r.links.map(l => `<a href="${esc(l.url)}" target="_blank" rel="noopener">🔗 ${esc(l.name || l.url)}</a>`).join('')}</div>` : ''}
+    ${body ? body : r.imgs.length ? '' : `<div class="news-body-text" style="color:var(--muted)">${LANG === 'en' ? '(No description)' : '（無內文）'}</div>`}
+    ${r.imgs.length ? `<div class="news-imgs">${r.imgs.map((u, i) => `<a href="${esc(u)}" target="_blank" rel="noopener"><img src="${esc(u)}" alt="${esc(r.title)}${LANG === 'en' ? ' – image ' : ' 附圖 '}${i + 1}" loading="lazy" decoding="async" data-onerr="hide"></a>`).join('')}</div>` : ''}
+    ${links.length ? `<div class="news-links-block">${links.map(l => linkEmail(l.url) ? emailSpan(linkEmail(l.url)) : `<a href="${esc(l.url)}" target="_blank" rel="noopener">🔗 ${esc(l.name || l.url)}</a>`).join('')}</div>` : ''}
     ${r.src ? `<div class="news-src-link"><a href="${esc(r.src)}" target="_blank" rel="noopener">${LANG === 'en' ? 'View original announcement' : '查看原始公告'} →</a></div>` : ''}
   </div>
 </div>`;
@@ -1790,7 +1900,7 @@ async function renderNews(area, sheets, sheetName) {
   area.innerHTML=`
 <h2 class="section-heading">${useEnglish?'All Announcements':'所有公告'} <span class="section-count" id="news-count">${rows.length}${useEnglish?' announcements':' 則'}</span></h2>
 <div class="news-toolbar">
-  <input type="search" class="news-year-sel" id="news-search" style="flex:0 1 280px;min-width:0" placeholder="${useEnglish?'Search announcements':'搜尋公告標題或內容'}" aria-label="${useEnglish?'Search announcements':'搜尋公告標題或內容'}">
+  <input type="search" class="news-year-sel news-search" id="news-search" placeholder="${useEnglish?'Search announcements':'搜尋公告標題或內容'}" aria-label="${useEnglish?'Search announcements':'搜尋公告標題或內容'}">
   <select class="news-year-sel" id="news-year" aria-label="${useEnglish?'Filter by year':'依年份篩選公告'}"><option value="">${useEnglish?'All Years':'全部年份'}</option>${years.map(y=>`<option value="${y}">${y}</option>`).join('')}</select>
 </div>
 <div id="news-list"></div>`;
@@ -1857,7 +1967,7 @@ function newsFiltered() {
   const words = String(newsState.q || '').toLowerCase().split(/\s+/).filter(Boolean);
   return all.filter(r => {
     if (words.length) {
-      const text = r.text || (r.text = [r.title, r.body, ...r.links.map(l => l.name)].join(' ').toLowerCase());
+      const text = r.text || (r.text = [r.title, newsBodyWords(r.body), ...r.links.map(l => l.name)].join(' ').toLowerCase());
       if (!words.every(w => text.includes(w))) return false;
     }
     if (cat !== '全部' && r.cat !== cat && !r.subs.includes(cat)) return false;
@@ -2637,9 +2747,9 @@ const physicsLinks = {
         "Undergraduate curriculum"
       ],
       [
-        "files/guide/map19.pdf",
-        "114 學年度大學部 EMI 課程地圖",
-        "2025–26 EMI map"
+        "files/guide/EMI課程地圖_115學年度.pdf",
+        "115 學年度 EMI 課程地圖",
+        "2026–27 EMI map"
       ]
     ],
     "course_pg": [
@@ -2654,9 +2764,9 @@ const physicsLinks = {
         "Course registration"
       ],
       [
-        "files/guide/map22.pdf",
-        "113 學年度研究所 EMI 課程地圖",
-        "2024–25 EMI map"
+        "files/guide/EMI課程地圖_115學年度.pdf",
+        "115 學年度 EMI 課程地圖",
+        "2026–27 EMI map"
       ]
     ],
     "space": [
