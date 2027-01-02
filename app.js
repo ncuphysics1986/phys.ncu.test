@@ -2412,7 +2412,7 @@ function renderLinkCards(area, sheets, sheetName, page) {
   const heading = page.cfg['頁首大標題'] || page.label || sheetName;
   const desc = page.cfg['說明文字'] || '';
 
-  let html = `<h2 class="section-heading">${esc(heading)} <span class="section-count">${data.rows.length} 項</span></h2>`;
+  let html = `<h2 class="section-heading">${esc(heading)} <span class="section-count">${data.rows.filter(r => String(data.at(r,'URL')).trim()).length} 項</span></h2>`;
   if (desc) html += `<p style="color:var(--muted);font-size:.88rem;margin:-12px 0 20px">${esc(desc)}</p>`;
   html += '<div class="portal-cards">';
   data.rows.forEach(r => {
@@ -2420,6 +2420,11 @@ function renderLinkCards(area, sheets, sheetName, page) {
     const url   = String(data.at(r,'URL')).trim();
     const note  = String(data.at(r,'說明')).trim();
     if (!title) return;
+    if (!url) {   /* 沒有網址＝告示：整列顯示、不能點；說明裡的信箱改用防蒐集寫法 */
+      const text = note.split(/([\w.+-]+@[\w.-]+\w)/).map((x,k) => k % 2 ? emailSpan(x) : esc(x)).join('');
+      html += `<div class="portal-card portal-notice"><div><div class="portal-card-title">${esc(title)}</div>${note ? `<div class="portal-card-desc">${text}</div>` : ''}</div></div>`;
+      return;
+    }
     const isPdf = /\.pdf(\?|$)/i.test(url);
     html += `<a class="portal-card" ${cardLinkAttrs(url)}>
   <div><div class="portal-card-title">${isPdf ? '📄 ' : ''}${esc(title)}</div>${note ? `<div class="portal-card-desc">${esc(note)}</div>` : ''}</div>
